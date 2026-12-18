@@ -3,589 +3,692 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Central Oficial de Recuperação &amp; Diagnóstico iPhone (CMD)</title>
+  <title>iCare Tech — Diagnóstico &amp; Suporte</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #090b10;
-      --panel: #111622;
-      --panel-2: #0d111a;
-      --border: #222c40;
+      --bg: #090c12;
+      --surface: #111622;
+      --border: #1e293b;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
     }
     body {
-      background: radial-gradient(circle at top, #132038 0%, var(--bg) 55%);
-      color: var(--text);
+      background-color: var(--bg);
+      color: #f1f5f9;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
     }
     .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    .glass {
-      background: rgba(17, 22, 34, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
+    .drawer-transition {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .terminal-scroll::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 6px;
     }
     .terminal-scroll::-webkit-scrollbar-thumb {
-      background: #2b3852;
+      background: #334155;
       border-radius: 999px;
     }
-    .terminal-scroll::-webkit-scrollbar-track {
-      background: #090c12;
+    #touch-canvas {
+      touch-action: none;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
-  <!-- Navbar -->
-  <header class="sticky top-0 z-30 glass">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold mono">
-          &gt;_
-        </div>
-        <div>
-          <span class="font-semibold tracking-tight text-white">iCare CMD &amp; Suporte</span>
-          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            Console Ativo
-          </span>
-        </div>
-      </div>
+<body class="min-h-screen flex flex-col">
 
-      <nav class="flex items-center gap-2 sm:gap-5 text-sm text-slate-300">
-        <a href="#cmd-section" class="hover:text-sky-400 transition">CMD</a>
-        <a href="#metodos-section" class="hover:text-sky-400 transition">Desbloqueio Oficial</a>
-        <a href="#duvidas-section" class="hover:text-sky-400 transition">Dúvidas</a>
-      </nav>
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 h-14 bg-[#0b101b]/95 backdrop-blur border-b border-slate-800 px-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <!-- Hamburger Menu Button -->
+      <button
+        id="menu-btn"
+        type="button"
+        aria-label="Abrir menu"
+        class="p-2 -ml-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span class="font-semibold tracking-tight text-white text-base">iCare Tech</span>
+      </div>
+    </div>
+
+    <div id="usb-header-badge" class="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-400 mono">
+      <span id="usb-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+      <span id="usb-badge-text">USB: Desconectado</span>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-    <!-- Hero -->
-    <section class="glass rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-      <div class="space-y-3 max-w-2xl">
-        <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/25">
-          <span>Procedimentos Legítimos + Diagnóstico Interativo no Navegador</span>
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
-          Recuperação de iPhone, Suporte a Dúvidas e Terminal de Testes
-        </h1>
-        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-          Use o <strong class="text-white">CMD</strong> para disparar testes reais no navegador (gerador de som/frequência, vibração, tela, toque e ambiente do dispositivo), consultar roteiros oficiais de recuperação e tirar dúvidas sem enrolação.
+  <!-- Sidebar Backdrop -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden"></div>
+
+  <!-- Slide-out Navigation Drawer -->
+  <aside
+    id="sidebar-drawer"
+    class="fixed top-0 left-0 z-50 h-full w-72 bg-[#0d121d] border-r border-slate-800 transform -translate-x-full drawer-transition flex flex-col justify-between shadow-2xl"
+  >
+    <div>
+      <div class="h-14 px-4 border-b border-slate-800 flex items-center justify-between">
+        <span class="font-semibold text-white text-sm tracking-wide uppercase">Menu de Ferramentas</span>
+        <button id="close-menu-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="p-3 space-y-1">
+        <button data-tab="usb" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition bg-sky-500/15 text-sky-400">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-3-3m3 3l3-3M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
+          </svg>
+          <span>Conexão USB &amp; Info</span>
+        </button>
+
+        <button data-tab="cmd" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-300 hover:bg-slate-800/70">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>CMD / Terminal</span>
+        </button>
+
+        <button data-tab="audio" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-300 hover:bg-slate-800/70">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
+          </svg>
+          <span>Teste de Som &amp; Vibração</span>
+        </button>
+
+        <button data-tab="screen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-300 hover:bg-slate-800/70">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Teste de Tela &amp; Touch</span>
+        </button>
+
+        <button data-tab="guide" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-300 hover:bg-slate-800/70">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Desbloqueio Oficial</span>
+        </button>
+
+        <button data-tab="faq" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-300 hover:bg-slate-800/70">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Dúvidas &amp; Suporte</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-500">
+      <p>Interface limpa focada em WebUSB real, áudio, tela e procedimentos legítimos.</p>
+    </div>
+  </aside>
+
+  <!-- Main Content (Single Clean View at a Time) -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+
+    <!-- TAB 1: USB & Device Info -->
+    <section id="tab-usb" class="tab-panel space-y-5">
+      <div>
+        <h1 class="text-xl font-bold text-white">Detecção USB Real</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Conecte um dispositivo via cabo USB (ou OTG) para ler Vendor ID, Product ID, fabricante e modelo direto pela API <strong>WebUSB</strong>.
         </p>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 shrink-0 text-xs">
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-          <div class="text-slate-400">Áudio / Alto-falante</div>
-          <div class="text-emerald-400 font-semibold mt-1 mono">WebAudio API</div>
+      <div class="bg-[#111622] border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div id="webusb-support-alert" class="hidden text-xs rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 p-3"></div>
+
+        <button
+          id="connect-usb-btn"
+          type="button"
+          class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-3-3m3 3l3-3M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
+          </svg>
+          <span>Conectar / Detectar Celular via USB</span>
+        </button>
+
+        <div id="usb-device-card" class="hidden rounded-xl bg-[#0a0f18] border border-slate-800 p-4 space-y-2.5 text-sm mono">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="text-slate-400">Status</span>
+            <span class="text-emerald-400 font-semibold">Conectado</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">Produto</span>
+            <span id="usb-product" class="text-white text-right truncate">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">Fabricante</span>
+            <span id="usb-manufacturer" class="text-white text-right truncate">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">Vendor ID</span>
+            <span id="usb-vid" class="text-sky-400">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">Product ID</span>
+            <span id="usb-pid" class="text-sky-400">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">Serial</span>
+            <span id="usb-serial" class="text-slate-200 text-right truncate">-</span>
+          </div>
         </div>
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-          <div class="text-slate-400">Comandos Rápidos</div>
-          <div class="text-sky-400 font-semibold mt-1 mono">12+ comandos</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-          <div class="text-slate-400">Bloqueio de Ativação</div>
-          <div class="text-amber-300 font-semibold mt-1 mono">Apenas Conta Apple</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-          <div class="text-slate-400">Atalhos de Teclado</div>
-          <div class="text-purple-300 font-semibold mt-1 mono">↑ / ↓ / Enter</div>
+      </div>
+
+      <div class="bg-[#111622] border border-slate-800 rounded-2xl p-5 space-y-2">
+        <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Log de Eventos USB</div>
+        <div id="usb-log" class="mono text-xs text-slate-300 space-y-1 max-h-36 overflow-y-auto terminal-scroll">
+          <div>[sistema] Aguardando conexão ou clique no botão acima...</div>
         </div>
       </div>
     </section>
 
-    <!-- CMD Section -->
-    <section id="cmd-section" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-white">CMD de Testes &amp; Diagnóstico</h2>
-          <p class="text-sm text-slate-400">
-            Digite <code class="text-sky-300">help</code> ou clique nos botões rápidos abaixo. Testes de áudio e tela rodam de verdade nesta aba.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-cmd="help" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">help</button>
-          <button type="button" data-cmd="som 440" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition">som 440Hz</button>
-          <button type="button" data-cmd="varredura-som" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition">varredura-som</button>
-          <button type="button" data-cmd="tela" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition">teste tela</button>
-          <button type="button" data-cmd="faceid" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">check faceid</button>
-          <button type="button" data-cmd="digital" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">check digital</button>
-          <button type="button" data-cmd="clear" class="quick-cmd px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">limpar</button>
-        </div>
+    <!-- TAB 2: CMD / Terminal -->
+    <section id="tab-cmd" class="tab-panel hidden space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">CMD de Diagnóstico</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Digite <code class="text-sky-400">help</code> para listar comandos de USB, som, vibração, tela e informações reais do aparelho.
+        </p>
       </div>
 
-      <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#070a0f] shadow-2xl">
-        <!-- Terminal Title Bar -->
-        <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
-            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-            <span class="ml-2 text-xs text-slate-400 mono">iphone-diag@web-cmd:~</span>
-          </div>
-          <span id="audio-status" class="text-xs text-slate-400 mono">Áudio: Pronto</span>
+      <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#070a10] shadow-xl">
+        <div class="px-4 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400 mono">
+          <span>root@icare-cmd:~</span>
+          <button id="cmd-clear-btn" type="button" class="hover:text-white transition">Limpar</button>
         </div>
 
-        <!-- Output -->
-        <div id="cmd-output" class="terminal-scroll p-4 sm:p-5 h-80 sm:h-96 overflow-y-auto space-y-2 text-xs sm:text-sm mono leading-relaxed"></div>
+        <div id="cmd-output" class="terminal-scroll p-4 h-80 overflow-y-auto space-y-1.5 text-xs sm:text-sm mono leading-relaxed"></div>
 
-        <!-- Input -->
-        <form id="cmd-form" class="border-t border-slate-800 bg-[#0b0f17] px-4 py-3 flex items-center gap-2.5">
-          <span class="text-emerald-400 font-bold mono select-none">C:\iPhone&gt;</span>
+        <form id="cmd-form" class="border-t border-slate-800 bg-[#0b1019] px-3 py-2.5 flex items-center gap-2">
+          <span class="text-emerald-400 font-bold mono select-none">&gt;</span>
           <input
             id="cmd-input"
             type="text"
             autocomplete="off"
             spellcheck="false"
-            placeholder="Digite um comando (ex: help, som 440, faceid, digital, tela, device, desbloqueio)..."
-            class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-xs sm:text-sm"
+            placeholder="Ex: help, usb, som 440, device, vibrar..."
+            class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-sm"
           />
-          <button
-            type="submit"
-            class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition shrink-0"
-          >
-            Executar
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs shrink-0">
+            OK
           </button>
         </form>
       </div>
     </section>
 
-    <!-- Official Unlock & Recovery Methods -->
-    <section id="metodos-section" class="space-y-4">
+    <!-- TAB 3: Audio & Vibration -->
+    <section id="tab-audio" class="tab-panel hidden space-y-4">
       <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-white">Caminhos Oficiais de Recuperação e Desbloqueio</h2>
-        <p class="text-sm text-slate-400">
-          Esqueceu o código de acesso ou o aparelho ficou indisponível? Estes são os caminhos legítimos suportados pela Apple.
-        </p>
+        <h1 class="text-xl font-bold text-white">Teste de Som &amp; Vibração</h1>
+        <p class="text-sm text-slate-400 mt-1">Usa a Web Audio API real para testar alto-falante, graves, agudos e distorção.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="glass rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">01 • Na Tela do Aparelho</div>
-          <h3 class="text-lg font-bold text-white">Apagar iPhone (iOS Compatível)</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Após tentativas repetidas com o código errado, se o iPhone estiver conectado à internet e com Buscar ativado, surge a opção <strong>Apagar iPhone</strong> no canto inferior. Exige a senha da Conta Apple vinculada.
-          </p>
+      <div class="bg-[#111622] border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400">Status do Áudio</span>
+          <span id="audio-status" class="mono text-sky-400">Pronto</span>
         </div>
 
-        <div class="glass rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">02 • Computador (Modo de Recuperação)</div>
-          <h3 class="text-lg font-bold text-white">Finder (Mac) ou Dispositivos Apple / iTunes (PC)</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Coloque o iPhone em <strong>Modo de Recuperação</strong>, conecte via cabo USB ao computador e escolha <strong>Restaurar</strong>. Apaga os dados locais e reinstala o iOS mais recente.
-          </p>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="runTone(220, 1200)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition">Grave (220 Hz)</button>
+          <button type="button" onclick="runTone(440, 1200)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition">Médio (440 Hz)</button>
+          <button type="button" onclick="runTone(1200, 1200)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition">Agudo (1200 Hz)</button>
+          <button type="button" onclick="runSweep()" class="py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-sm font-medium transition">Varredura Completa</button>
         </div>
 
-        <div class="glass rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-semibold uppercase tracking-wider text-amber-300">03 • Bloqueio de Ativação</div>
-          <h3 class="text-lg font-bold text-white">Remover Vínculo da Conta Apple</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Se pedir o e-mail e senha do dono anterior, o caminho oficial é pedir para o antigo proprietário remover o aparelho em <strong>icloud.com/find</strong> ou, sendo o dono original com nota fiscal válida, abrir solicitação de suporte com a Apple.
-          </p>
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="stopTone()" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-sm font-medium">Parar Áudio</button>
+          <button type="button" onclick="runVibrate()" class="flex-1 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-medium">Testar Vibração</button>
+        </div>
+        <p id="vibrate-msg" class="text-xs text-slate-400 mono text-center"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: Screen & Touch -->
+    <section id="tab-screen" class="tab-panel hidden space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Teste de Tela &amp; Touch</h1>
+        <p class="text-sm text-slate-400 mt-1">Verifique pixels mortos com cores sólidas em tela cheia ou teste a resposta ao toque desenhando abaixo.</p>
+      </div>
+
+      <button
+        id="open-fullscreen-color"
+        type="button"
+        class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition"
+      >
+        Abrir Teste de Cores em Tela Cheia
+      </button>
+
+      <div class="bg-[#111622] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Área de Teste de Touch (arraste o dedo aqui)</span>
+          <button id="clear-canvas-btn" type="button" class="text-sky-400 hover:underline">Limpar</button>
+        </div>
+        <canvas id="touch-canvas" class="w-full h-64 rounded-xl bg-[#070a10] border border-slate-800 cursor-crosshair"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 5: Official Guide -->
+    <section id="tab-guide" class="tab-panel hidden space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Desbloqueio &amp; Recuperação Oficial</h1>
+        <p class="text-sm text-slate-400 mt-1">Caminhos legítimos suportados pela Apple para recuperar o acesso.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="bg-[#111622] border border-slate-800 rounded-2xl p-4 space-y-1.5">
+          <div class="text-xs font-semibold text-sky-400 uppercase">01 • Na Tela do Aparelho</div>
+          <h2 class="font-semibold text-white">Opção "Apagar iPhone"</h2>
+          <p class="text-sm text-slate-300">Após tentativas incorretas de senha em iOS compatível e conectado à internet, toque em Apagar iPhone e confirme com a senha da Conta Apple.</p>
+        </div>
+
+        <div class="bg-[#111622] border border-slate-800 rounded-2xl p-4 space-y-1.5">
+          <div class="text-xs font-semibold text-emerald-400 uppercase">02 • Computador (USB)</div>
+          <h2 class="font-semibold text-white">Finder / Dispositivos Apple / iTunes</h2>
+          <p class="text-sm text-slate-300">Coloque o iPhone em Modo de Recuperação, conecte via cabo USB ao computador e clique em Restaurar para reinstalar o sistema.</p>
+        </div>
+
+        <div class="bg-[#111622] border border-slate-800 rounded-2xl p-4 space-y-1.5">
+          <div class="text-xs font-semibold text-amber-300 uppercase">03 • Bloqueio de Ativação</div>
+          <h2 class="font-semibold text-white">Remover Vínculo da Conta Apple</h2>
+          <p class="text-sm text-slate-300">O proprietário anterior pode remover remotamente em <strong>icloud.com/find</strong> ou o titular original pode acionar o suporte Apple com nota fiscal.</p>
         </div>
       </div>
     </section>
 
-    <!-- Doubt Support / FAQ -->
-    <section id="duvidas-section" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-white">Central de Dúvidas &amp; Suporte Rápido</h2>
-          <p class="text-sm text-slate-400">Filtre por assunto ou clique em uma pergunta para ver a resposta direta.</p>
-        </div>
-        <input
-          id="faq-search"
-          type="text"
-          placeholder="Buscar dúvida (ex: Face ID, iCloud, som, backup, cabo)..."
-          class="w-full sm:w-80 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
+    <!-- TAB 6: FAQ -->
+    <section id="tab-faq" class="tab-panel hidden space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Dúvidas &amp; Suporte</h1>
+        <p class="text-sm text-slate-400 mt-1">Respostas rápidas sobre conexão USB, bloqueio e testes.</p>
       </div>
 
-      <div id="faq-list" class="space-y-3"></div>
+      <div class="space-y-2.5">
+        <details class="bg-[#111622] border border-slate-800 rounded-xl p-4 group">
+          <summary class="cursor-pointer font-medium text-white text-sm list-none flex justify-between items-center">
+            Por que o navegador precisa que eu clique para detectar o USB?
+            <span class="text-sky-400 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="text-sm text-slate-300 mt-2.5 pt-2.5 border-t border-slate-800">
+            Por segurança, a API <strong>WebUSB</strong> só libera acesso ao dispositivo após você clicar no botão e selecionar o aparelho na janela do navegador. Depois de autorizado uma vez, ele detecta automaticamente quando você pluga ou despluga o cabo.
+          </p>
+        </details>
+
+        <details class="bg-[#111622] border border-slate-800 rounded-xl p-4 group">
+          <summary class="cursor-pointer font-medium text-white text-sm list-none flex justify-between items-center">
+            Funciona em qualquer navegador?
+            <span class="text-sky-400 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="text-sm text-slate-300 mt-2.5 pt-2.5 border-t border-slate-800">
+            O WebUSB funciona em navegadores baseados em Chromium (Chrome, Edge, Brave, Opera) via HTTPS — como o GitHub Pages. No Safari do iOS ele não é suportado.
+          </p>
+        </details>
+
+        <details class="bg-[#111622] border border-slate-800 rounded-xl p-4 group">
+          <summary class="cursor-pointer font-medium text-white text-sm list-none flex justify-between items-center">
+            Consigo tirar bloqueio de iCloud por aqui?
+            <span class="text-sky-400 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="text-sm text-slate-300 mt-2.5 pt-2.5 border-t border-slate-800">
+            Não. Nenhum site remove Bloqueio de Ativação sem a Conta Apple original ou validação da Apple com comprovante de compra.
+          </p>
+        </details>
+      </div>
     </section>
+
   </main>
 
-  <!-- Screen Test Overlay -->
-  <div id="screen-tester" class="fixed inset-0 z-50 hidden bg-black flex-col justify-between p-6">
-    <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
-      <span id="screen-test-label" class="font-semibold text-white">Teste de Tela: Cor Sólida (Branco)</span>
-      <div class="flex items-center gap-2">
-        <button id="next-screen-color" type="button" class="px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold">Próxima Cor</button>
-        <button id="close-screen-test" type="button" class="px-3 py-1 rounded-lg bg-rose-500 text-white font-semibold">Sair (ESC)</button>
-      </div>
+  <!-- Fullscreen Color Tester Overlay -->
+  <div id="color-overlay" class="fixed inset-0 z-50 hidden flex-col justify-between p-5 bg-white">
+    <div class="flex items-center justify-between bg-black/75 text-white px-4 py-2 rounded-xl text-xs">
+      <span id="color-label">Branco</span>
+      <button id="close-color-overlay" type="button" class="px-3 py-1 rounded-lg bg-rose-500 font-semibold">Sair</button>
     </div>
-    <p class="text-center text-xs bg-black/60 text-white py-2 px-4 rounded-full self-center">
-      Observe riscos, manchas escuras, pixels mortos ou falhas de brilho. Toque/clique na tela para alternar.
-    </p>
+    <p class="self-center bg-black/70 text-white text-xs px-4 py-1.5 rounded-full">Toque na tela para trocar de cor</p>
   </div>
 
-  <footer class="border-t border-slate-800/80 mt-14 py-6 text-center text-xs text-slate-400 px-4">
-    Ferramenta web de apoio técnico e diagnóstico de navegador. Não realiza bypass de segurança nem acessa hardware restrito do iOS diretamente pelo navegador.
-  </footer>
-
   <script>
-    // --- Web Audio API Sound Tester ---
+    // --- Sidebar Drawer Navigation ---
+    const menuBtn = document.getElementById("menu-btn");
+    const closeMenuBtn = document.getElementById("close-menu-btn");
+    const drawer = document.getElementById("sidebar-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const navItems = document.querySelectorAll(".nav-item");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    function openDrawer() {
+      drawer.classList.remove("-translate-x-full");
+      backdrop.classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      drawer.classList.add("-translate-x-full");
+      backdrop.classList.add("hidden");
+    }
+
+    menuBtn.addEventListener("click", openDrawer);
+    closeMenuBtn.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    function switchTab(tabId) {
+      tabPanels.forEach((p) => p.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove("hidden");
+
+      navItems.forEach((btn) => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add("bg-sky-500/15", "text-sky-400");
+          btn.classList.remove("text-slate-300");
+        } else {
+          btn.classList.remove("bg-sky-500/15", "text-sky-400");
+          btn.classList.add("text-slate-300");
+        }
+      });
+
+      closeDrawer();
+      if (tabId === "screen") resizeCanvas();
+    }
+
+    navItems.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // --- Real WebUSB Detection ---
+    const usbBtn = document.getElementById("connect-usb-btn");
+    const usbDot = document.getElementById("usb-dot");
+    const usbBadgeText = document.getElementById("usb-badge-text");
+    const usbCard = document.getElementById("usb-device-card");
+    const usbLog = document.getElementById("usb-log");
+    const usbAlert = document.getElementById("webusb-support-alert");
+    let connectedDevice = null;
+
+    function logUSB(msg, color = "text-slate-300") {
+      const time = new Date().toLocaleTimeString("pt-BR");
+      const div = document.createElement("div");
+      div.className = color;
+      div.textContent = `[${time}] ${msg}`;
+      usbLog.prepend(div);
+    }
+
+    function updateUSBUI(device) {
+      connectedDevice = device || null;
+      if (device) {
+        usbDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        usbBadgeText.textContent = "USB: Conectado";
+        usbCard.classList.remove("hidden");
+        document.getElementById("usb-product").textContent = device.productName || "Dispositivo USB";
+        document.getElementById("usb-manufacturer").textContent = device.manufacturerName || "Desconhecido";
+        document.getElementById("usb-vid").textContent = "0x" + device.vendorId.toString(16).toUpperCase().padStart(4, "0");
+        document.getElementById("usb-pid").textContent = "0x" + device.productId.toString(16).toUpperCase().padStart(4, "0");
+        document.getElementById("usb-serial").textContent = device.serialNumber || "Não informado";
+      } else {
+        usbDot.className = "w-2 h-2 rounded-full bg-slate-500";
+        usbBadgeText.textContent = "USB: Desconectado";
+        usbCard.classList.add("hidden");
+      }
+    }
+
+    if (!("usb" in navigator)) {
+      usbAlert.classList.remove("hidden");
+      usbAlert.textContent = "Seu navegador atual não suporta WebUSB. Para detecção USB real, abra este site no Chrome, Edge ou Brave.";
+      logUSB("WebUSB indisponível neste navegador.", "text-amber-300");
+    } else {
+      // Auto-detect previously authorized devices
+      navigator.usb.getDevices().then((devices) => {
+        if (devices.length > 0) {
+          updateUSBUI(devices[0]);
+          logUSB(`Dispositivo autorizado detectado: ${devices[0].productName || "USB"}`, "text-emerald-400");
+        }
+      });
+
+      navigator.usb.addEventListener("connect", (event) => {
+        updateUSBUI(event.device);
+        logUSB(`Conectado: ${event.device.productName || "Dispositivo USB"}`, "text-emerald-400");
+        printCmd(`USB conectado: ${event.device.productName || "Dispositivo"} (VID: 0x${event.device.vendorId.toString(16).toUpperCase()})`, "text-emerald-400");
+      });
+
+      navigator.usb.addEventListener("disconnect", (event) => {
+        if (connectedDevice === event.device) updateUSBUI(null);
+        logUSB(`Desconectado: ${event.device.productName || "Dispositivo USB"}`, "text-rose-400");
+        printCmd("USB desconectado.", "text-rose-400");
+      });
+    }
+
+    usbBtn.addEventListener("click", async () => {
+      if (!("usb" in navigator)) {
+        logUSB("Use Chrome/Edge/Brave em HTTPS para detectar via USB.", "text-amber-300");
+        return;
+      }
+      try {
+        const device = await navigator.usb.requestDevice({ filters: [] });
+        updateUSBUI(device);
+        logUSB(`Selecionado: ${device.productName || "Dispositivo"} (VID 0x${device.vendorId.toString(16).toUpperCase()})`, "text-emerald-400");
+      } catch (err) {
+        logUSB(`Ação cancelada ou bloqueada: ${err.message}`, "text-amber-300");
+      }
+    });
+
+    // --- Web Audio API ---
     let audioCtx = null;
     let activeOsc = null;
-    let activeGain = null;
-
-    function setAudioStatus(text, isPlaying = false) {
-      const el = document.getElementById("audio-status");
-      el.textContent = text;
-      el.className = isPlaying
-        ? "text-xs text-emerald-400 font-semibold mono"
-        : "text-xs text-slate-400 mono";
-    }
 
     function stopTone() {
-      try {
-        if (activeOsc) {
-          activeOsc.stop();
-          activeOsc.disconnect();
-          activeOsc = null;
-        }
-        if (activeGain) {
-          activeGain.disconnect();
-          activeGain = null;
-        }
-      } catch (_) {}
-      setAudioStatus("Áudio: Parado", false);
+      if (activeOsc) {
+        try { activeOsc.stop(); activeOsc.disconnect(); } catch (_) {}
+        activeOsc = null;
+      }
+      document.getElementById("audio-status").textContent = "Parado";
     }
 
-    function playTone(freq = 440, durationMs = 1200, type = "sine") {
+    function runTone(freq = 440, ms = 1200) {
       stopTone();
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        return { ok: false, msg: "Web Audio API não suportada neste navegador." };
-      }
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return "Web Audio não suportado.";
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
 
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = type;
+      osc.type = "sine";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
       gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + durationMs / 1000);
-
+      gain.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + ms / 1000);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-
       activeOsc = osc;
-      activeGain = gain;
-      setAudioStatus(`Áudio: Tocando ${freq} Hz`, true);
-
       osc.start();
-      osc.stop(audioCtx.currentTime + durationMs / 1000 + 0.02);
+      osc.stop(audioCtx.currentTime + ms / 1000 + 0.02);
+      document.getElementById("audio-status").textContent = `Tocando ${freq} Hz`;
       osc.onended = () => {
         if (activeOsc === osc) {
           activeOsc = null;
-          activeGain = null;
-          setAudioStatus("Áudio: Pronto", false);
+          document.getElementById("audio-status").textContent = "Pronto";
         }
       };
-
-      return { ok: true, msg: `Reproduzindo tom de ${freq} Hz por ${(durationMs / 1000).toFixed(1)}s (${type}). Verifique o volume do aparelho!` };
+      return `Reproduzindo ${freq} Hz por ${(ms / 1000).toFixed(1)}s.`;
     }
 
-    function runFrequencySweep() {
-      const freqs = [220, 440, 880, 1320, 2000];
-      freqs.forEach((f, idx) => {
-        setTimeout(() => {
-          playTone(f, 380, "sine");
-        }, idx * 450);
-      });
-      return "Iniciando varredura sonora (220Hz -> 440Hz -> 880Hz -> 1320Hz -> 2000Hz). Escute se há chiado ou distorção.";
+    function runSweep() {
+      [220, 440, 880, 1400, 2200].forEach((f, i) => setTimeout(() => runTone(f, 360), i * 420));
+      return "Varredura iniciada (220 Hz → 2200 Hz).";
     }
 
-    // --- CMD Engine ---
-    const outputEl = document.getElementById("cmd-output");
-    const inputEl = document.getElementById("cmd-input");
-    const formEl = document.getElementById("cmd-form");
+    function runVibrate() {
+      const msgEl = document.getElementById("vibrate-msg");
+      if (typeof navigator.vibrate === "function") {
+        navigator.vibrate([150, 80, 150]);
+        msgEl.textContent = "Pulso de vibração enviado.";
+        return "Pulso de vibração enviado.";
+      }
+      msgEl.textContent = "Vibração não suportada neste navegador/dispositivo.";
+      return "Vibração não suportada neste navegador/dispositivo.";
+    }
 
-    const history = [];
-    let historyIndex = -1;
+    // --- CMD Terminal ---
+    const cmdOut = document.getElementById("cmd-output");
+    const cmdInput = document.getElementById("cmd-input");
+    const cmdForm = document.getElementById("cmd-form");
 
-    function printLine(text, colorClass = "text-slate-200") {
+    function printCmd(text, cls = "text-slate-200") {
       const div = document.createElement("div");
-      div.className = `${colorClass} whitespace-pre-wrap break-words`;
+      div.className = `${cls} whitespace-pre-wrap break-words`;
       div.textContent = text;
-      outputEl.appendChild(div);
-      outputEl.scrollTop = outputEl.scrollHeight;
+      cmdOut.appendChild(div);
+      cmdOut.scrollTop = cmdOut.scrollHeight;
     }
 
-    const COMMANDS = {
+    const CMDS = {
       help() {
-        printLine("Comandos disponíveis no CMD:", "text-sky-300 font-semibold");
-        printLine("  help              -> Lista todos os comandos");
-        printLine("  som [hz] [ms]     -> Testa alto-falante/áudio (ex: som 440 1200)");
-        printLine("  varredura-som     -> Varre frequências graves, médias e agudas");
-        printLine("  parar-som         -> Interrompe o áudio imediatamente");
-        printLine("  vibrar            -> Testa vibração do dispositivo (quando suportada)");
-        printLine("  tela              -> Abre o teste visual de cores/pixels da tela");
-        printLine("  device            -> Mostra dados reais do navegador, tela e rede");
-        printLine("  faceid            -> Guia de verificação e falhas comuns do Face ID");
-        printLine("  digital           -> Guia de verificação e falhas comuns do Touch ID");
-        printLine("  desbloqueio       -> Passo a passo oficial de recuperação do iPhone");
-        printLine("  clear             -> Limpa a tela do terminal");
+        printCmd("Comandos disponíveis:", "text-sky-400 font-semibold");
+        printCmd("  usb          -> Status real do dispositivo USB conectado");
+        printCmd("  som [hz]     -> Toca frequência real (ex: som 440)");
+        printCmd("  varredura    -> Varredura de áudio (220Hz a 2200Hz)");
+        printCmd("  parar        -> Para o áudio");
+        printCmd("  vibrar       -> Testa vibração do aparelho");
+        printCmd("  device       -> Dados reais da tela e navegador");
+        printCmd("  clear        -> Limpa o terminal");
       },
-
-      som(args) {
-        const freq = Number(args[0]) || 440;
-        const duration = Number(args[1]) || 1200;
-        if (freq < 40 || freq > 16000) {
-          printLine("Use uma frequência entre 40 Hz e 16000 Hz (ex: som 440).", "text-amber-300");
+      usb() {
+        if (!connectedDevice) {
+          printCmd("Nenhum dispositivo USB conectado. Abra o menu (≡) > Conexão USB e autorize o cabo.", "text-amber-300");
           return;
         }
-        const res = playTone(freq, duration, "sine");
-        printLine(res.msg, res.ok ? "text-emerald-300" : "text-rose-300");
+        printCmd(`Produto: ${connectedDevice.productName || "USB"}`, "text-emerald-400");
+        printCmd(`Fabricante: ${connectedDevice.manufacturerName || "Desconhecido"}`);
+        printCmd(`VID: 0x${connectedDevice.vendorId.toString(16).toUpperCase()} | PID: 0x${connectedDevice.productId.toString(16).toUpperCase()}`);
       },
-
-      "varredura-som"() {
-        printLine(runFrequencySweep(), "text-sky-300");
+      som(args) {
+        const f = Number(args[0]) || 440;
+        printCmd(runTone(f, 1200), "text-emerald-300");
       },
-
-      "parar-som"() {
+      varredura() {
+        printCmd(runSweep(), "text-sky-300");
+      },
+      parar() {
         stopTone();
-        printLine("Áudio interrompido.", "text-slate-300");
+        printCmd("Áudio parado.");
       },
-
       vibrar() {
-        if (typeof navigator.vibrate === "function") {
-          const ok = navigator.vibrate([180, 90, 180]);
-          printLine(
-            ok ? "Pulso de vibração enviado ao dispositivo." : "Vibração bloqueada ou indisponível neste dispositivo.",
-            ok ? "text-emerald-300" : "text-amber-300"
-          );
-        } else {
-          printLine("API de vibração não disponível neste navegador/SO (comum no Safari iOS e desktops).", "text-amber-300");
-        }
+        printCmd(runVibrate(), "text-sky-300");
       },
-
-      tela() {
-        openScreenTester();
-        printLine("Teste de tela aberto em tela cheia. Pressione ESC ou clique em Sair para fechar.", "text-purple-300");
-      },
-
       device() {
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        const info = [
-          `Plataforma: ${navigator.platform || "Não informada"}`,
-          `Resolução física/CSS: ${window.screen.width}x${window.screen.height} | Viewport: ${window.innerWidth}x${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`,
-          `Toque suportado: ${navigator.maxTouchPoints > 0 ? `Sim (${navigator.maxTouchPoints} pontos)` : "Não"}`,
-          `Conexão online: ${navigator.onLine ? "Online" : "Offline"}${conn && conn.effectiveType ? ` (${conn.effectiveType})` : ""}`,
-          `User-Agent: ${navigator.userAgent}`
-        ];
-        printLine("Diagnóstico do ambiente atual:", "text-sky-300 font-semibold");
-        info.forEach((line) => printLine("  • " + line, "text-slate-200"));
+        printCmd(`Tela: ${screen.width}x${screen.height} (DPR ${window.devicePixelRatio || 1})`, "text-sky-300");
+        printCmd(`Touch: ${navigator.maxTouchPoints > 0 ? navigator.maxTouchPoints + " pontos" : "Não"}`);
+        printCmd(`Rede: ${navigator.onLine ? "Online" : "Offline"}`);
       },
-
-      faceid() {
-        printLine("[CHECK FACE ID — ORIENTAÇÃO TÉCNICA]", "text-amber-300 font-semibold");
-        printLine("  • Limpe a região superior frontal (câmera TrueDepth) e evite películas grossas ou mal alinhadas cobrindo os sensores.");
-        printLine("  • Se o iOS exibir aviso de problema na câmera TrueDepth ou o Face ID não reconhecer em nenhum ângulo, o módulo biométrico pode ter falha de hardware.");
-        printLine("  • Dica: teste em ambiente com boa iluminação e sem óculos escuros muito densos.");
-      },
-
-      digital() {
-        printLine("[CHECK TOUCH ID / DIGITAL — ORIENTAÇÃO TÉCNICA]", "text-amber-300 font-semibold");
-        printLine("  • Limpe o botão de início / sensor biométrico e deixe o dedo seco (sem suor, creme ou umidade).");
-        printLine("  • Se houver troca paralela do botão ou dano no cabo flex, o Touch ID pode parar de ler digitais por pareamento de segurança da Apple.");
-        printLine("  • Tente remover e cadastrar a digital novamente em Ajustes > Touch ID e Código.");
-      },
-
-      desbloqueio() {
-        printLine("[RECUPERAÇÃO OFICIAL DE IPHONE BLOQUEADO]", "text-emerald-300 font-semibold");
-        printLine("  1. Sem código de acesso: use 'Apagar iPhone' na tela (se disponível) ou Modo de Recuperação via Finder / Dispositivos Apple / iTunes.");
-        printLine("  2. Com Bloqueio de Ativação: exige a Conta Apple original. Se comprou usado bloqueado, peça a remoção remota ao vendedor.");
-        printLine("  3. Após restaurar, recupere seu backup do iCloud ou computador caso tenha feito antes.");
-      },
-
       clear() {
-        outputEl.innerHTML = "";
+        cmdOut.innerHTML = "";
       }
     };
 
-    function executeCommand(raw) {
-      const trimmed = raw.trim();
-      if (!trimmed) return;
-
-      history.unshift(trimmed);
-      historyIndex = -1;
-
-      printLine(`C:\\iPhone> ${trimmed}`, "text-emerald-400");
-
-      const parts = trimmed.split(/\s+/);
-      const cmd = parts[0].toLowerCase();
-      const args = parts.slice(1);
-
-      if (COMMANDS[cmd]) {
-        COMMANDS[cmd](args);
-      } else {
-        printLine(`Comando '${cmd}' não reconhecido. Digite 'help' para ver os comandos válidos.`, "text-rose-300");
-      }
-    }
-
-    formEl.addEventListener("submit", (e) => {
+    cmdForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      executeCommand(inputEl.value);
-      inputEl.value = "";
+      const raw = cmdInput.value.trim();
+      cmdInput.value = "";
+      if (!raw) return;
+      printCmd(`> ${raw}`, "text-emerald-400");
+      const [cmd, ...args] = raw.split(/\s+/);
+      if (CMDS[cmd.toLowerCase()]) CMDS[cmd.toLowerCase()](args);
+      else printCmd(`Comando '${cmd}' não encontrado. Digite 'help'.`, "text-rose-300");
     });
 
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        if (history.length > 0 && historyIndex < history.length - 1) {
-          historyIndex++;
-          inputEl.value = history[historyIndex];
-        }
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        if (historyIndex > 0) {
-          historyIndex--;
-          inputEl.value = history[historyIndex];
-        } else {
-          historyIndex = -1;
-          inputEl.value = "";
-        }
-      }
+    document.getElementById("cmd-clear-btn").addEventListener("click", () => CMDS.clear());
+    printCmd("Terminal pronto. Digite 'help' para ver os comandos.", "text-sky-400");
+
+    // --- Touch Canvas ---
+    const canvas = document.getElementById("touch-canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 300;
+      canvas.height = rect.height || 250;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    function endDraw() { drawing = false; }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: true });
+    canvas.addEventListener("touchmove", moveDraw, { passive: true });
+    canvas.addEventListener("touchend", endDraw);
+
+    document.getElementById("clear-canvas-btn").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
-    document.querySelectorAll(".quick-cmd").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cmd = btn.getAttribute("data-cmd");
-        executeCommand(cmd);
-      });
-    });
-
-    // --- Screen Tester Modal ---
-    const screenTester = document.getElementById("screen-tester");
-    const screenLabel = document.getElementById("screen-test-label");
-    const nextColorBtn = document.getElementById("next-screen-color");
-    const closeScreenBtn = document.getElementById("close-screen-test");
-
-    const SCREEN_MODES = [
-      { bg: "#ffffff", name: "Branco Puro (manchas / brilho)" },
-      { bg: "#000000", name: "Preto Puro (vazamento de luz / pixels acesos)" },
-      { bg: "#ff0000", name: "Vermelho Sólido (subpixels)" },
-      { bg: "#00ff00", name: "Verde Sólido (subpixels)" },
-      { bg: "#0000ff", name: "Azul Sólido (subpixels)" }
+    // --- Fullscreen Color Overlay ---
+    const colorOverlay = document.getElementById("color-overlay");
+    const colorLabel = document.getElementById("color-label");
+    const colors = [
+      { hex: "#ffffff", name: "Branco" },
+      { hex: "#000000", name: "Preto" },
+      { hex: "#ff0000", name: "Vermelho" },
+      { hex: "#00ff00", name: "Verde" },
+      { hex: "#0000ff", name: "Azul" }
     ];
-    let colorIdx = 0;
+    let cIdx = 0;
 
-    function applyScreenMode() {
-      const mode = SCREEN_MODES[colorIdx];
-      screenTester.style.backgroundColor = mode.bg;
-      screenLabel.textContent = `Teste de Tela: ${mode.name}`;
+    function applyColor() {
+      colorOverlay.style.backgroundColor = colors[cIdx].hex;
+      colorLabel.textContent = colors[cIdx].name;
     }
 
-    function openScreenTester() {
-      colorIdx = 0;
-      applyScreenMode();
-      screenTester.classList.remove("hidden");
-      screenTester.classList.add("flex");
-    }
+    document.getElementById("open-fullscreen-color").addEventListener("click", () => {
+      cIdx = 0;
+      applyColor();
+      colorOverlay.classList.remove("hidden");
+      colorOverlay.classList.add("flex");
+    });
 
-    function closeScreenTester() {
-      screenTester.classList.add("hidden");
-      screenTester.classList.remove("flex");
-      screenTester.style.backgroundColor = "#000000";
-    }
-
-    nextColorBtn.addEventListener("click", (e) => {
+    document.getElementById("close-color-overlay").addEventListener("click", (e) => {
       e.stopPropagation();
-      colorIdx = (colorIdx + 1) % SCREEN_MODES.length;
-      applyScreenMode();
+      colorOverlay.classList.add("hidden");
+      colorOverlay.classList.remove("flex");
     });
 
-    closeScreenBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeScreenTester();
+    colorOverlay.addEventListener("click", () => {
+      cIdx = (cIdx + 1) % colors.length;
+      applyColor();
     });
-
-    screenTester.addEventListener("click", () => {
-      colorIdx = (colorIdx + 1) % SCREEN_MODES.length;
-      applyScreenMode();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !screenTester.classList.contains("hidden")) {
-        closeScreenTester();
-      }
-    });
-
-    // --- Doubt / FAQ ---
-    const FAQS = [
-      {
-        q: "Um site consegue desbloquear iCloud / Bloqueio de Ativação sem a senha?",
-        a: "Não. O Bloqueio de Ativação fica vinculado à Conta Apple nos servidores da Apple. Desconfie de promessas milagrosas por navegador ou 'ferramentas mágicas'. O caminho oficial é usar a conta do proprietário ou acionar o suporte oficial com comprovante de compra."
-      },
-      {
-        q: "Restaurar o iPhone pelo computador apaga minhas fotos e apps?",
-        a: "Sim, o procedimento de restauração apaga os dados e ajustes do aparelho para reinstalar o iOS. Se você tinha backup no iCloud ou no computador, dá para restaurar os dados durante a configuração inicial."
-      },
-      {
-        q: "Por que o CMD aqui não faz diagnóstico profundo igual a uma assistência técnica?",
-        a: "Porque o navegador roda isolado do sistema operacional do iPhone. Aqui você consegue testar som via Web Audio, cor/pixels da tela, vibração (quando liberada) e dados do ambiente, além de consultar o checklist de Face ID, Touch ID e recuperação."
-      },
-      {
-        q: "O som do iPhone está baixo ou abafado: como saber se é sujeira ou alto-falante?",
-        a: "Rode 'varredura-som' no CMD com volume médio e observe se há distorção ou estalo. Sujeira na grade inferior ou na saída superior costuma abafar o som; limpeza cuidadosa e verificação de volume/modo silencioso ajudam a diagnosticar."
-      },
-      {
-        q: "O iPhone não entra em Modo de Recuperação: o que costuma falhar?",
-        a: "Na maioria das vezes é cabo USB com problema de dados (só carrega), porta USB com mau contato ou sequência/tempo dos botões diferente entre modelos com Face ID e modelos com botão de início."
-      }
-    ];
-
-    const faqList = document.getElementById("faq-list");
-    const faqSearch = document.getElementById("faq-search");
-
-    function renderFaqs(filter = "") {
-      const term = filter.trim().toLowerCase();
-      const filtered = FAQS.filter(
-        (item) => item.q.toLowerCase().includes(term) || item.a.toLowerCase().includes(term)
-      );
-
-      faqList.innerHTML = "";
-      if (filtered.length === 0) {
-        faqList.innerHTML = `<div class="glass rounded-xl p-4 text-sm text-slate-400">Nenhuma dúvida encontrada para "${filter}".</div>`;
-        return;
-      }
-
-      filtered.forEach((item) => {
-        const details = document.createElement("details");
-        details.className = "glass rounded-xl p-4 group";
-        details.innerHTML = `
-          <summary class="cursor-pointer font-semibold text-white text-sm sm:text-base list-none flex items-center justify-between gap-3">
-            <span>${item.q}</span>
-            <span class="text-sky-400 text-lg leading-none group-open:rotate-45 transition-transform">+</span>
-          </summary>
-          <p class="mt-3 text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-3">${item.a}</p>
-        `;
-        faqList.appendChild(details);
-      });
-    }
-
-    faqSearch.addEventListener("input", (e) => renderFaqs(e.target.value));
-
-    // Boot message
-    printLine("Bem-vindo ao iCare CMD. Digite 'help' para ver os comandos ou clique em 'som 440Hz' para testar o áudio.", "text-sky-300");
-    renderFaqs();
   </script>
 </body>
 </html>
