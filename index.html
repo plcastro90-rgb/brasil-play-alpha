@@ -3,95 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iCare Diagnostics — Painel Profissional</title>
+  <title>Painel Web Completo — Câmera, Tela, Áudio, USB &amp; Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0071e3;
-      --primary-hover: #005bb5;
-    }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .card-shadow {
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-    .drawer-transition {
-      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .terminal-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .terminal-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-    #touch-canvas {
-      touch-action: none;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <button
-        id="menu-btn"
-        type="button"
-        aria-label="Abrir menu"
-        class="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
-      >
+      <button id="menu-btn" type="button" aria-label="Abrir menu" class="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#0071e3] text-white flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-          </svg>
-        </div>
-        <div>
-          <span class="font-semibold text-slate-900 text-sm sm:text-base tracking-tight block leading-none">iCare Diagnostics</span>
-          <span class="text-[11px] text-slate-500 block mt-0.5">Central Técnica &amp; USB</span>
-        </div>
+      <div>
+        <span class="font-semibold text-slate-900 text-sm sm:text-base block leading-none">Painel Web</span>
+        <span class="text-[11px] text-slate-500 block mt-0.5">Diagnóstico direto no navegador</span>
       </div>
     </div>
 
-    <div id="usb-header-badge" class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600">
-      <span id="usb-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-      <span id="usb-badge-text">USB Desconectado</span>
+    <div class="flex items-center gap-2.5">
+      <div id="usb-badge" class="hidden sm:flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600">
+        <span id="usb-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="usb-text">USB Off</span>
+      </div>
+      <span id="status-pill" class="text-xs font-medium px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0071e3]">
+        Câmera
+      </span>
     </div>
   </header>
 
-  <!-- Sidebar Backdrop -->
-  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[2px] hidden"></div>
+  <!-- Fundo escuro ao abrir menu -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/30 hidden"></div>
 
-  <!-- Slide-out Navigation Drawer -->
-  <aside
-    id="sidebar-drawer"
-    class="fixed top-0 left-0 z-50 h-full w-72 bg-white border-r border-slate-200 transform -translate-x-full drawer-transition flex flex-col justify-between shadow-2xl"
-  >
+  <!-- Menu lateral -->
+  <aside id="sidebar-drawer" class="fixed top-0 left-0 z-50 h-full w-72 bg-white border-r border-slate-200 transform -translate-x-full drawer-transition flex flex-col justify-between shadow-2xl">
     <div>
       <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
-        <span class="font-semibold text-slate-900 text-sm">Ferramentas</span>
-        <button id="close-menu-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+        <span class="font-semibold text-slate-900 text-sm">Módulos</span>
+        <button id="close-menu-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -99,659 +54,220 @@
       </div>
 
       <nav class="p-3 space-y-1">
-        <button data-tab="usb" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition bg-blue-50 text-[#0071e3]">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-3-3m3 3l3-3M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
-          </svg>
-          <span>Conexão USB</span>
+        <button data-tab="camera" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left bg-blue-50 text-[#0071e3]">
+          <span>Câmera</span>
         </button>
-
-        <button data-tab="cmd" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span>Terminal CMD</span>
+        <button data-tab="screen" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Captura de Tela</span>
         </button>
-
-        <button data-tab="audio" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
-          </svg>
-          <span>Áudio &amp; Vibração</span>
+        <button data-tab="audio" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Teste de Áudio</span>
         </button>
-
-        <button data-tab="screen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          <span>Tela &amp; Touch</span>
+        <button data-tab="guide" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Guia de Botões</span>
         </button>
-
-        <button data-tab="guide" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-          <span>Recuperação Oficial</span>
+        <button data-tab="usb" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Leitura USB</span>
         </button>
-
-        <button data-tab="faq" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Dúvidas Frequentes</span>
+        <button data-tab="console" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Console</span>
         </button>
       </nav>
     </div>
 
     <div class="p-4 border-t border-slate-100 text-xs text-slate-500">
-      Painel limpo para suporte técnico e diagnóstico via navegador.
+      HTML + CSS + JS puro no navegador.
     </div>
   </aside>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <!-- Conteúdo principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
 
-    <!-- TAB 1: USB Connection -->
-    <section id="tab-usb" class="tab-panel space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow">
-        <div class="flex flex-col md:flex-row items-center gap-8">
-          <!-- Custom Inline SVG Illustration -->
-          <div class="w-48 h-48 shrink-0 flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-100">
-            <svg viewBox="0 0 200 200" class="w-40 h-40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Soft backdrop ring -->
-              <circle cx="100" cy="100" r="76" fill="#eff6ff" />
-              <circle cx="100" cy="100" r="62" stroke="#bfdbfe" stroke-width="2" stroke-dasharray="6 6" />
-              <!-- Smartphone body -->
-              <rect x="64" y="34" width="72" height="122" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="4" />
-              <!-- Screen -->
-              <rect x="70" y="42" width="60" height="106" rx="8" fill="#f1f5f9" />
-              <!-- Dynamic Island / Notch -->
-              <rect x="86" y="47" width="28" height="6" rx="3" fill="#0f172a" />
-              <!-- Check / USB Signal icon on screen -->
-              <circle cx="100" cy="95" r="18" fill="#dbeafe" />
-              <path d="M92 95l5 5 11-11" stroke="#0071e3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-              <!-- USB Cable -->
-              <path d="M100 156v24" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
-              <rect x="92" y="152" width="16" height="14" rx="3" fill="#0071e3" />
-              <path d="M96 180h8" stroke="#64748b" stroke-width="3" stroke-linecap="round" />
-            </svg>
-          </div>
-
-          <!-- Content -->
-          <div class="flex-1 text-center md:text-left space-y-4">
-            <div class="space-y-1.5">
-              <span class="inline-block text-xs font-semibold uppercase tracking-wider text-[#0071e3]">Diagnóstico via Cabo</span>
-              <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Conexão USB do Dispositivo</h1>
-              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Conecte o aparelho via cabo USB ou adaptador OTG para identificar fabricante, Vendor ID, Product ID e monitorar conexão em tempo real.
-              </p>
-            </div>
-
-            <div id="webusb-support-alert" class="hidden text-xs text-left rounded-xl bg-amber-50 border border-amber-200 text-amber-800 p-3.5"></div>
-
-            <button
-              id="connect-usb-btn"
-              type="button"
-              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-3-3m3 3l3-3M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
-              </svg>
-              <span>Conectar via USB</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Detected Device Info -->
-        <div id="usb-device-card" class="hidden mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs text-slate-500">Produto</div>
-            <div id="usb-product" class="text-sm font-semibold text-slate-900 mt-1 truncate">-</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs text-slate-500">Fabricante</div>
-            <div id="usb-manufacturer" class="text-sm font-semibold text-slate-900 mt-1 truncate">-</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs text-slate-500">Vendor ID / Product ID</div>
-            <div class="text-sm font-semibold text-[#0071e3] mono mt-1"><span id="usb-vid">-</span> : <span id="usb-pid">-</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Event Log -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-3">
-        <h2 class="text-sm font-semibold text-slate-900">Registro de Eventos USB</h2>
-        <div id="usb-log" class="mono text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-4 space-y-1.5 max-h-40 overflow-y-auto terminal-scroll">
-          <div>[sistema] Pronto. Aguardando dispositivo USB...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: Terminal CMD -->
-    <section id="tab-cmd" class="tab-panel hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Terminal CMD</h1>
-            <p class="text-sm text-slate-600 mt-1">Execute comandos reais de USB, áudio, vibração e diagnóstico do navegador.</p>
-          </div>
-          <button id="cmd-clear-btn" type="button" class="self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
-            Limpar console
-          </button>
-        </div>
-
-        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-          <div class="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span class="ml-2 text-xs text-slate-400 mono">icare-diagnostics — shell</span>
-          </div>
-
-          <div id="cmd-output" class="terminal-scroll p-4 h-80 overflow-y-auto space-y-1.5 text-xs sm:text-sm mono leading-relaxed text-slate-200"></div>
-
-          <form id="cmd-form" class="border-t border-slate-800 bg-slate-950 px-4 py-3 flex items-center gap-2.5">
-            <span class="text-sky-400 font-semibold mono select-none">&gt;</span>
-            <input
-              id="cmd-input"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Digite: help, usb, som 440, varredura, vibrar, device..."
-              class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-sm"
-            />
-            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0071e3] hover:bg-[#005bb5] text-white font-medium text-xs transition shrink-0">
-              Executar
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Audio & Vibration -->
-    <section id="tab-audio" class="tab-panel hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Áudio &amp; Vibração</h1>
-            <p class="text-sm text-slate-600 mt-1">Teste real de frequências para verificar alto-falantes e distorção.</p>
-          </div>
-          <span id="audio-status" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#0071e3] mono">Pronto</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <button type="button" onclick="runTone(220, 1200)" class="p-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition">
-            <div class="text-sm font-semibold text-slate-900">Grave (220 Hz)</div>
-            <div class="text-xs text-slate-500 mt-0.5">Testa resposta de baixa frequência</div>
-          </button>
-          <button type="button" onclick="runTone(440, 1200)" class="p-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition">
-            <div class="text-sm font-semibold text-slate-900">Médio (440 Hz)</div>
-            <div class="text-xs text-slate-500 mt-0.5">Tom de referência padrão</div>
-          </button>
-          <button type="button" onclick="runTone(1200, 1200)" class="p-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition">
-            <div class="text-sm font-semibold text-slate-900">Agudo (1200 Hz)</div>
-            <div class="text-xs text-slate-500 mt-0.5">Identifica chiados e obstruções</div>
-          </button>
-          <button type="button" onclick="runSweep()" class="p-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-left transition">
-            <div class="text-sm font-semibold text-[#0071e3]">Varredura Completa</div>
-            <div class="text-xs text-blue-700/80 mt-0.5">220 Hz até 2200 Hz em sequência</div>
-          </button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <button type="button" onclick="stopTone()" class="flex-1 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-medium transition">
-            Parar Áudio
-          </button>
-          <button type="button" onclick="runVibrate()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-medium transition">
-            Testar Vibração
-          </button>
-        </div>
-        <p id="vibrate-msg" class="text-xs text-slate-500 mono text-center"></p>
-      </div>
-    </section>
-
-    <!-- TAB 4: Screen & Touch -->
-    <section id="tab-screen" class="tab-panel hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow space-y-6">
+    <!-- Câmera -->
+    <section id="tab-camera" class="tab-panel space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Tela &amp; Touch</h1>
-            <p class="text-sm text-slate-600 mt-1">Inspecione pixels com cores sólidas ou teste a resposta ao toque no quadro abaixo.</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Câmera</h1>
+            <p class="text-sm text-slate-600 mt-1">Abre o feed da câmera pelo navegador e alterna entre traseira e frontal.</p>
           </div>
-          <button
-            id="open-fullscreen-color"
-            type="button"
-            class="px-5 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white font-medium text-sm transition shrink-0"
-          >
-            Cores em Tela Cheia
+          <div class="flex flex-wrap gap-2">
+            <button id="cam-start" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Ligar</button>
+            <button id="cam-switch" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition">Alternar</button>
+            <button id="cam-stop" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition">Parar</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video flex items-center justify-center relative">
+          <video id="cam-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
+          <span id="cam-placeholder" class="text-xs text-slate-400 mono">Câmera desligada</span>
+        </div>
+        <p id="cam-status" class="text-xs text-slate-500 mono"></p>
+      </div>
+    </section>
+
+    <!-- Captura de Tela -->
+    <section id="tab-screen" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Captura de Tela</h1>
+            <p class="text-sm text-slate-600 mt-1">Compartilha tela, janela ou aba usando <code class="mono">getDisplayMedia</code>.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="screen-start" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Iniciar</button>
+            <button id="screen-stop" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Parar</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video flex items-center justify-center">
+          <video id="screen-video" autoplay playsinline class="w-full h-full object-contain"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Áudio -->
+    <section id="tab-audio" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Áudio</h1>
+        <p class="text-sm text-slate-600">Dispara tons de teste em frequências fixas via Web Audio API.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" data-freq="220" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">220 Hz</button>
+          <button type="button" data-freq="440" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">440 Hz</button>
+          <button type="button" data-freq="1000" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">1000 Hz</button>
+          <button type="button" data-freq="2500" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">2500 Hz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guia de Botões -->
+    <section id="tab-guide" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Guia de Sequência de Botões</h1>
+          <p class="text-sm text-slate-600 mt-1">Consulta rápida pra colocar iPhone em modo de recuperação antes de conectar no software do PC.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-model="modern" class="model-btn px-4 py-2 rounded-xl text-xs font-semibold bg-[#0071e3] text-white">Sem botão Home (8 / X / 11–16)</button>
+          <button type="button" data-model="iphone7" class="model-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">iPhone 7 / 7 Plus</button>
+          <button type="button" data-model="legacy" class="model-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">SE (1ª) / 6s ou anterior</button>
+        </div>
+
+        <ol id="model-steps" class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-5"></ol>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+          <div class="font-semibold">Lembrete antes de restaurar pelo PC:</div>
+          <p>• O processo de restauração apaga os dados do aparelho e exige software desktop compatível + cabo USB confiável.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leitura USB -->
+    <section id="tab-usb" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Leitura USB (WebUSB)</h1>
+            <p class="text-sm text-slate-600 mt-1">Solicita permissão no navegador para ler identificação básica (VID/PID e produto) quando suportado.</p>
+          </div>
+          <button id="usb-request" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition shrink-0">
+            Solicitar USB
           </button>
         </div>
 
-        <div class="space-y-3">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <span>Desenhe ou arraste o dedo para testar falhas no touch</span>
-            <button id="clear-canvas-btn" type="button" class="text-[#0071e3] font-medium hover:underline">Limpar área</button>
-          </div>
-          <canvas id="touch-canvas" class="w-full h-72 rounded-xl bg-slate-50 border border-slate-200 cursor-crosshair"></canvas>
+        <div id="usb-card" class="p-4 rounded-xl bg-slate-50 border border-slate-200 mono text-xs sm:text-sm text-slate-700">
+          Nenhum dispositivo USB autorizado no momento.
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: Official Recovery -->
-    <section id="tab-guide" class="tab-panel hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Recuperação Oficial</h1>
-          <p class="text-sm text-slate-600 mt-1">Procedimentos legítimos para recuperar acesso a um iPhone bloqueado.</p>
+    <!-- Console -->
+    <section id="tab-console" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Console do Navegador</h1>
+            <p class="text-sm text-slate-600 mt-1">Comandos locais: <code class="mono">help</code>, <code class="mono">cam</code>, <code class="mono">usb</code>, <code class="mono">som 440</code>, <code class="mono">clear</code>.</p>
+          </div>
+          <button id="console-clear" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">Limpar</button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="text-xs font-semibold text-[#0071e3] uppercase tracking-wider">Passo 01</div>
-            <h2 class="text-base font-semibold text-slate-900">Apagar na Tela</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Após tentativas incorretas em iOS compatível e conectado à internet, toque em <strong>Apagar iPhone</strong> e confirme com a Conta Apple.
-            </p>
-          </div>
-
-          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="text-xs font-semibold text-[#0071e3] uppercase tracking-wider">Passo 02</div>
-            <h2 class="text-base font-semibold text-slate-900">Modo Recuperação</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Conecte o aparelho via cabo USB ao computador com <strong>Finder</strong>, <strong>Dispositivos Apple</strong> ou <strong>iTunes</strong> e escolha Restaurar.
-            </p>
-          </div>
-
-          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="text-xs font-semibold text-[#0071e3] uppercase tracking-wider">Passo 03</div>
-            <h2 class="text-base font-semibold text-slate-900">Bloqueio de Ativação</h2>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Exige remoção pelo proprietário anterior em <strong>icloud.com/find</strong> ou abertura de suporte na Apple com nota fiscal válida.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 6: FAQ -->
-    <section id="tab-faq" class="tab-panel hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-shadow space-y-5">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Dúvidas Frequentes</h1>
-          <p class="text-sm text-slate-600 mt-1">Informações técnicas sobre WebUSB, limites do navegador e segurança.</p>
-        </div>
-
-        <div class="space-y-3">
-          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 group">
-            <summary class="cursor-pointer font-semibold text-slate-900 text-sm list-none flex justify-between items-center gap-4">
-              Como funciona a detecção USB pelo navegador?
-              <span class="text-[#0071e3] text-lg leading-none group-open:rotate-45 transition-transform">+</span>
-            </summary>
-            <p class="text-sm text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
-              A API <strong>WebUSB</strong> permite que navegadores baseados em Chromium (Chrome, Edge e Brave) em HTTPS identifiquem dispositivos USB conectados após você autorizar uma vez pelo botão.
-            </p>
-          </details>
-
-          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 group">
-            <summary class="cursor-pointer font-semibold text-slate-900 text-sm list-none flex justify-between items-center gap-4">
-              Por que não funciona no Safari do iPhone?
-              <span class="text-[#0071e3] text-lg leading-none group-open:rotate-45 transition-transform">+</span>
-            </summary>
-            <p class="text-sm text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
-              A Apple não implementa WebUSB no Safari/WebKit do iOS por política de segurança. Para detectar um celular via cabo USB, abra o site no computador ou Android usando Chrome, Edge ou Brave.
-            </p>
-          </details>
-
-          <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 group">
-            <summary class="cursor-pointer font-semibold text-slate-900 text-sm list-none flex justify-between items-center gap-4">
-              Este site remove Bloqueio de Ativação (iCloud)?
-              <span class="text-[#0071e3] text-lg leading-none group-open:rotate-45 transition-transform">+</span>
-            </summary>
-            <p class="text-sm text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
-              Não. O Bloqueio de Ativação é validado diretamente nos servidores da Apple e só é removido pela conta original vinculada ou mediante comprovação oficial de compra.
-            </p>
-          </details>
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
+          <div id="console-out" class="terminal-scroll p-4 h-72 overflow-y-auto space-y-1 text-xs sm:text-sm mono text-slate-200"></div>
+          <form id="console-form" class="border-t border-slate-800 bg-black px-4 py-3 flex items-center gap-2">
+            <span class="text-sky-400 font-semibold mono">&gt;</span>
+            <input id="console-in" type="text" autocomplete="off" placeholder="Digite help, cam, usb, som 440 ou clear..." class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-sm" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0071e3] text-white text-xs font-medium">Enviar</button>
+          </form>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white py-5 px-4 text-center text-xs text-slate-500">
-    iCare Diagnostics — Ferramenta web de apoio técnico e diagnóstico de navegador.
-  </footer>
-
-  <!-- Fullscreen Color Tester Overlay -->
-  <div id="color-overlay" class="fixed inset-0 z-50 hidden flex-col justify-between p-5 bg-white">
-    <div class="flex items-center justify-between bg-slate-900/85 text-white px-4 py-2.5 rounded-xl text-xs">
-      <span id="color-label" class="font-medium">Branco</span>
-      <button id="close-color-overlay" type="button" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 font-semibold transition">Sair</button>
-    </div>
-    <p class="self-center bg-slate-900/80 text-white text-xs px-4 py-2 rounded-full">Toque em qualquer ponto da tela para alternar a cor</p>
-  </div>
-
+  <script src="app.js"></script>
   <script>
-    // --- Sidebar Navigation ---
-    const menuBtn = document.getElementById("menu-btn");
-    const closeMenuBtn = document.getElementById("close-menu-btn");
-    const drawer = document.getElementById("sidebar-drawer");
-    const backdrop = document.getElementById("drawer-backdrop");
-    const navItems = document.querySelectorAll(".nav-item");
-    const tabPanels = document.querySelectorAll(".tab-panel");
+    // Incremento direto para a aba Leitura USB e comando 'usb' no console
+    (function () {
+      const usbBtn = document.getElementById("usb-request");
+      const usbCard = document.getElementById("usb-card");
+      const usbDot = document.getElementById("usb-dot");
+      const usbText = document.getElementById("usb-text");
+      const consoleOut = document.getElementById("console-out");
+      const consoleIn = document.getElementById("console-in");
+      let activeUsb = null;
 
-    function openDrawer() {
-      drawer.classList.remove("-translate-x-full");
-      backdrop.classList.remove("hidden");
-    }
-
-    function closeDrawer() {
-      drawer.classList.add("-translate-x-full");
-      backdrop.classList.add("hidden");
-    }
-
-    menuBtn.addEventListener("click", openDrawer);
-    closeMenuBtn.addEventListener("click", closeDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-
-    function switchTab(tabId) {
-      tabPanels.forEach((p) => p.classList.add("hidden"));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.remove("hidden");
-
-      navItems.forEach((btn) => {
-        if (btn.dataset.tab === tabId) {
-          btn.classList.add("bg-blue-50", "text-[#0071e3]");
-          btn.classList.remove("text-slate-600");
-        } else {
-          btn.classList.remove("bg-blue-50", "text-[#0071e3]");
-          btn.classList.add("text-slate-600");
-        }
-      });
-
-      closeDrawer();
-      if (tabId === "screen") resizeCanvas();
-    }
-
-    navItems.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-
-    // --- Real WebUSB Detection ---
-    const usbBtn = document.getElementById("connect-usb-btn");
-    const usbDot = document.getElementById("usb-dot");
-    const usbBadgeText = document.getElementById("usb-badge-text");
-    const usbBadge = document.getElementById("usb-header-badge");
-    const usbCard = document.getElementById("usb-device-card");
-    const usbLog = document.getElementById("usb-log");
-    const usbAlert = document.getElementById("webusb-support-alert");
-    let connectedDevice = null;
-
-    function logUSB(msg, color = "text-slate-600") {
-      const time = new Date().toLocaleTimeString("pt-BR");
-      const div = document.createElement("div");
-      div.className = color;
-      div.textContent = `[${time}] ${msg}`;
-      usbLog.prepend(div);
-    }
-
-    function updateUSBUI(device) {
-      connectedDevice = device || null;
-      if (device) {
-        usbDot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        usbBadgeText.textContent = "USB Conectado";
-        usbBadge.className = "flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700";
-        usbCard.classList.remove("hidden");
-        document.getElementById("usb-product").textContent = device.productName || "Dispositivo USB";
-        document.getElementById("usb-manufacturer").textContent = device.manufacturerName || "Desconhecido";
-        document.getElementById("usb-vid").textContent = "0x" + device.vendorId.toString(16).toUpperCase().padStart(4, "0");
-        document.getElementById("usb-pid").textContent = "0x" + device.productId.toString(16).toUpperCase().padStart(4, "0");
-      } else {
-        usbDot.className = "w-2 h-2 rounded-full bg-slate-400";
-        usbBadgeText.textContent = "USB Desconectado";
-        usbBadge.className = "flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600";
-        usbCard.classList.add("hidden");
-      }
-    }
-
-    if (!("usb" in navigator)) {
-      usbAlert.classList.remove("hidden");
-      usbAlert.textContent = "WebUSB não está disponível neste navegador. Use Chrome, Edge ou Brave (via HTTPS) para detecção USB real.";
-      logUSB("WebUSB indisponível neste navegador.", "text-amber-700");
-    } else {
-      navigator.usb.getDevices().then((devices) => {
-        if (devices.length > 0) {
-          updateUSBUI(devices[0]);
-          logUSB(`Dispositivo autorizado detectado: ${devices[0].productName || "USB"}`, "text-emerald-700");
-        }
-      });
-
-      navigator.usb.addEventListener("connect", (event) => {
-        updateUSBUI(event.device);
-        logUSB(`Conectado: ${event.device.productName || "Dispositivo USB"}`, "text-emerald-700");
-        printCmd(`USB conectado: ${event.device.productName || "Dispositivo"} (VID: 0x${event.device.vendorId.toString(16).toUpperCase()})`, "text-emerald-400");
-      });
-
-      navigator.usb.addEventListener("disconnect", (event) => {
-        if (connectedDevice === event.device) updateUSBUI(null);
-        logUSB(`Desconectado: ${event.device.productName || "Dispositivo USB"}`, "text-rose-700");
-        printCmd("USB desconectado.", "text-rose-400");
-      });
-    }
-
-    usbBtn.addEventListener("click", async () => {
-      if (!("usb" in navigator)) {
-        logUSB("Use Chrome, Edge ou Brave em HTTPS para conectar via USB.", "text-amber-700");
-        return;
-      }
-      try {
-        const device = await navigator.usb.requestDevice({ filters: [] });
-        updateUSBUI(device);
-        logUSB(`Conectado manualmente: ${device.productName || "Dispositivo"} (VID 0x${device.vendorId.toString(16).toUpperCase()})`, "text-emerald-700");
-      } catch (err) {
-        logUSB(`Seleção cancelada: ${err.message}`, "text-amber-700");
-      }
-    });
-
-    // --- Web Audio API ---
-    let audioCtx = null;
-    let activeOsc = null;
-
-    function stopTone() {
-      if (activeOsc) {
-        try { activeOsc.stop(); activeOsc.disconnect(); } catch (_) {}
-        activeOsc = null;
-      }
-      document.getElementById("audio-status").textContent = "Parado";
-    }
-
-    function runTone(freq = 440, ms = 1200) {
-      stopTone();
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return "Web Audio não suportado.";
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + ms / 1000);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      activeOsc = osc;
-      osc.start();
-      osc.stop(audioCtx.currentTime + ms / 1000 + 0.02);
-      document.getElementById("audio-status").textContent = `Tocando ${freq} Hz`;
-      osc.onended = () => {
-        if (activeOsc === osc) {
-          activeOsc = null;
-          document.getElementById("audio-status").textContent = "Pronto";
-        }
-      };
-      return `Reproduzindo ${freq} Hz por ${(ms / 1000).toFixed(1)}s.`;
-    }
-
-    function runSweep() {
-      [220, 440, 880, 1400, 2200].forEach((f, i) => setTimeout(() => runTone(f, 360), i * 420));
-      return "Varredura iniciada (220 Hz → 2200 Hz).";
-    }
-
-    function runVibrate() {
-      const msgEl = document.getElementById("vibrate-msg");
-      if (typeof navigator.vibrate === "function") {
-        navigator.vibrate([150, 80, 150]);
-        msgEl.textContent = "Pulso de vibração enviado.";
-        return "Pulso de vibração enviado.";
-      }
-      msgEl.textContent = "Vibração não suportada neste dispositivo/navegador.";
-      return "Vibração não suportada neste dispositivo/navegador.";
-    }
-
-    // --- CMD Terminal ---
-    const cmdOut = document.getElementById("cmd-output");
-    const cmdInput = document.getElementById("cmd-input");
-    const cmdForm = document.getElementById("cmd-form");
-
-    function printCmd(text, cls = "text-slate-200") {
-      const div = document.createElement("div");
-      div.className = `${cls} whitespace-pre-wrap break-words`;
-      div.textContent = text;
-      cmdOut.appendChild(div);
-      cmdOut.scrollTop = cmdOut.scrollHeight;
-    }
-
-    const CMDS = {
-      help() {
-        printCmd("Comandos disponíveis:", "text-sky-400 font-semibold");
-        printCmd("  usb          -> Status real do dispositivo USB conectado");
-        printCmd("  som [hz]     -> Toca frequência real (ex: som 440)");
-        printCmd("  varredura    -> Varredura de áudio (220Hz a 2200Hz)");
-        printCmd("  parar        -> Para o áudio");
-        printCmd("  vibrar       -> Testa vibração do aparelho");
-        printCmd("  device       -> Dados reais da tela e navegador");
-        printCmd("  clear        -> Limpa o terminal");
-      },
-      usb() {
-        if (!connectedDevice) {
-          printCmd("Nenhum dispositivo USB conectado. Abra o menu (≡) > Conexão USB.", "text-amber-300");
+      function renderUsb(dev) {
+        activeUsb = dev || null;
+        if (!dev) {
+          if (usbDot) usbDot.className = "w-2 h-2 rounded-full bg-slate-400";
+          if (usbText) usbText.textContent = "USB Off";
+          if (usbCard) usbCard.textContent = "Nenhum dispositivo USB autorizado no momento.";
           return;
         }
-        printCmd(`Produto: ${connectedDevice.productName || "USB"}`, "text-emerald-400");
-        printCmd(`Fabricante: ${connectedDevice.manufacturerName || "Desconhecido"}`);
-        printCmd(`VID: 0x${connectedDevice.vendorId.toString(16).toUpperCase()} | PID: 0x${connectedDevice.productId.toString(16).toUpperCase()}`);
-      },
-      som(args) {
-        const f = Number(args[0]) || 440;
-        printCmd(runTone(f, 1200), "text-emerald-300");
-      },
-      varredura() { printCmd(runSweep(), "text-sky-300"); },
-      parar() { stopTone(); printCmd("Áudio parado."); },
-      vibrar() { printCmd(runVibrate(), "text-sky-300"); },
-      device() {
-        printCmd(`Tela: ${screen.width}x${screen.height} (DPR ${window.devicePixelRatio || 1})`, "text-sky-300");
-        printCmd(`Touch: ${navigator.maxTouchPoints > 0 ? navigator.maxTouchPoints + " pontos" : "Não"}`);
-        printCmd(`Rede: ${navigator.onLine ? "Online" : "Offline"}`);
-      },
-      clear() { cmdOut.innerHTML = ""; }
-    };
+        const vid = "0x" + dev.vendorId.toString(16).toUpperCase().padStart(4, "0");
+        const pid = "0x" + dev.productId.toString(16).toUpperCase().padStart(4, "0");
+        if (usbDot) usbDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (usbText) usbText.textContent = "USB Ativo";
+        if (usbCard) {
+          usbCard.textContent = `Produto: ${dev.productName || "Dispositivo USB"} | VID: ${vid} | PID: ${pid} | Serial: ${dev.serialNumber || "N/A"}`;
+        }
+      }
 
-    cmdForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const raw = cmdInput.value.trim();
-      cmdInput.value = "";
-      if (!raw) return;
-      printCmd(`> ${raw}`, "text-sky-400");
-      const [cmd, ...args] = raw.split(/\s+/);
-      if (CMDS[cmd.toLowerCase()]) CMDS[cmd.toLowerCase()](args);
-      else printCmd(`Comando '${cmd}' não encontrado. Digite 'help'.`, "text-rose-400");
-    });
+      if (usbBtn) {
+        usbBtn.addEventListener("click", async () => {
+          if (!("usb" in navigator)) {
+            if (usbCard) usbCard.textContent = "WebUSB não suportado neste navegador.";
+            return;
+          }
+          try {
+            const dev = await navigator.usb.requestDevice({ filters: [] });
+            renderUsb(dev);
+          } catch (_) {}
+        });
+      }
 
-    document.getElementById("cmd-clear-btn").addEventListener("click", () => CMDS.clear());
-    printCmd("Terminal pronto. Digite 'help' para listar os comandos.", "text-sky-400");
+      if ("usb" in navigator) {
+        navigator.usb.addEventListener("disconnect", (e) => {
+          if (activeUsb === e.device) renderUsb(null);
+        });
+      }
 
-    // --- Touch Canvas ---
-    const canvas = document.getElementById("touch-canvas");
-    const ctx = canvas.getContext("2d");
-    let drawing = false;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width || 300;
-      canvas.height = rect.height || 260;
-      ctx.strokeStyle = "#0071e3";
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const pt = e.touches ? e.touches[0] : e;
-      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
-    }
-
-    function startDraw(e) {
-      drawing = true;
-      const p = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-    }
-
-    function moveDraw(e) {
-      if (!drawing) return;
-      const p = getPos(e);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-    }
-
-    function endDraw() { drawing = false; }
-
-    canvas.addEventListener("mousedown", startDraw);
-    canvas.addEventListener("mousemove", moveDraw);
-    window.addEventListener("mouseup", endDraw);
-    canvas.addEventListener("touchstart", startDraw, { passive: true });
-    canvas.addEventListener("touchmove", moveDraw, { passive: true });
-    canvas.addEventListener("touchend", endDraw);
-
-    document.getElementById("clear-canvas-btn").addEventListener("click", () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    });
-
-    // --- Fullscreen Color Overlay ---
-    const colorOverlay = document.getElementById("color-overlay");
-    const colorLabel = document.getElementById("color-label");
-    const colors = [
-      { hex: "#ffffff", name: "Branco" },
-      { hex: "#000000", name: "Preto" },
-      { hex: "#ef4444", name: "Vermelho" },
-      { hex: "#22c55e", name: "Verde" },
-      { hex: "#3b82f6", name: "Azul" }
-    ];
-    let cIdx = 0;
-
-    function applyColor() {
-      colorOverlay.style.backgroundColor = colors[cIdx].hex;
-      colorLabel.textContent = colors[cIdx].name;
-    }
-
-    document.getElementById("open-fullscreen-color").addEventListener("click", () => {
-      cIdx = 0;
-      applyColor();
-      colorOverlay.classList.remove("hidden");
-      colorOverlay.classList.add("flex");
-    });
-
-    document.getElementById("close-color-overlay").addEventListener("click", (e) => {
-      e.stopPropagation();
-      colorOverlay.classList.add("hidden");
-      colorOverlay.classList.remove("flex");
-    });
-
-    colorOverlay.addEventListener("click", () => {
-      cIdx = (cIdx + 1) % colors.length;
-      applyColor();
-    });
+      if (consoleIn && consoleOut) {
+        consoleIn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && consoleIn.value.trim().toLowerCase() === "usb") {
+            const line = document.createElement("div");
+            line.className = "text-emerald-300";
+            line.textContent = activeUsb
+              ? `USB autorizado: ${activeUsb.productName || "USB"} (VID 0x${activeUsb.vendorId.toString(16).toUpperCase()})`
+              : "Nenhum USB autorizado na sessão.";
+            consoleOut.appendChild(line);
+            consoleOut.scrollTop = consoleOut.scrollHeight;
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>
