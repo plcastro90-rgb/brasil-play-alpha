@@ -199,9 +199,28 @@ document.getElementById("screen-stop").addEventListener("click", () => {
   screenStatus.textContent = "Captura desligada.";
 });
 
-// Teste de frequência de áudio (Web Audio API)
+// Teste de frequência de áudio contínuo (Web Audio API)
 const audioStatus = document.getElementById("audio-status");
 let audioCtx = null;
+let activeOsc = null;
+let activeGain = null;
+
+function stopTone() {
+  if (activeOsc) {
+    try {
+      activeOsc.stop();
+      activeOsc.disconnect();
+    } catch (_) {}
+    activeOsc = null;
+  }
+  if (activeGain) {
+    try {
+      activeGain.disconnect();
+    } catch (_) {}
+    activeGain = null;
+  }
+  if (audioStatus) audioStatus.textContent = "Som parado.";
+}
 
 function playTone(hz) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -209,55 +228,87 @@ function playTone(hz) {
     if (audioStatus) audioStatus.textContent = "Web Audio API indisponível.";
     return;
   }
+  stopTone();
   if (!audioCtx) audioCtx = new AudioContextClass();
   if (audioCtx.state === "suspended") audioCtx.resume();
+
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
-  osc.frequency.value = hz;
-  gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(hz, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start();
-  osc.stop(audioCtx.currentTime + 0.9);
-  if (audioStatus) audioStatus.textContent = `Tom disparado: ${hz} Hz.`;
+
+  activeOsc = osc;
+  activeGain = gain;
+  if (audioStatus) audioStatus.textContent = `Tocando continuamente: ${hz} Hz (clique em Parar Som para encerrar).`;
 }
 
 document.querySelectorAll(".freq-btn").forEach((btn) => {
   btn.addEventListener("click", () => playTone(Number(btn.dataset.freq)));
 });
 
-// Teste de vibração (Vibration API)
-const vibStatus = document.getElementById("vib-status");
-const VIB_PATTERNS = {
-  short: 150,
-  long: 600,
-  double: [140, 90, 140]
-};
+const audioStopBtn = document.getElementById("audio-stop");
+if (audioStopBtn) {
+  audioStopBtn.addEventListener("click", stopTone);
+}
 
-function triggerVibration(mode) {
+// Teste de vibração contínuo até parar (Vibration API)
+const vibStatus = document.getElementById("vib-status");
+const VIB_CONFIG = {
+  short: { pulse: 200, interval: 420 },
+  long: { pulse: 600, interval: 850 },
+  double: { pulse: [180, 90, 180], interval: 680 }
+};
+let vibTimer = null;
+
+function stopVibration() {
+  if (vibTimer) {
+    clearInterval(vibTimer);
+    vibTimer = null;
+  }
+  if (typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(0);
+    } catch (_) {}
+  }
+  if (vibStatus) vibStatus.textContent = "Vibração parada.";
+}
+
+function triggerVibration(mode = "long") {
   if (typeof navigator.vibrate !== "function") {
     if (vibStatus) vibStatus.textContent = "Vibration API não suportada neste navegador/dispositivo.";
     return false;
   }
-  const pattern = VIB_PATTERNS[mode] ?? 200;
-  const ok = navigator.vibrate(pattern);
+  stopVibration();
+  const cfg = VIB_CONFIG[mode] || VIB_CONFIG.long;
+
+  const sendPulse = () => {
+    try {
+      navigator.vibrate(0);
+      return navigator.vibrate(cfg.pulse);
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const firstOk = sendPulse();
+  vibTimer = setInterval(sendPulse, cfg.interval);
   if (vibStatus) {
-    vibStatus.textContent = ok
-      ? `Vibração enviada (${mode}).`
-      : "Vibração bloqueada ou sem suporte no dispositivo.";
+    vibStatus.textContent = firstOk
+      ? `Vibração contínua ativa (${mode}) — clique em Parar para encerrar.`
+      : "Pulso contínuo iniciado (se não sentir no aparelho, o Android/navegador bloqueou o motor háptico).";
   }
-  return ok;
+  return firstOk;
 }
 
 document.querySelectorAll(".vib-btn").forEach((btn) => {
   btn.addEventListener("click", () => triggerVibration(btn.dataset.pattern));
 });
 
-document.getElementById("vib-stop").addEventListener("click", () => {
-  if (typeof navigator.vibrate === "function") navigator.vibrate(0);
-  if (vibStatus) vibStatus.textContent = "Vibração parada.";
-});
+document.getElementById("vib-stop").addEventListener("click", stopVibration);
 
 // Face ID / Biometria via WebAuthn (autenticador da plataforma)
 const bioOutput = document.getElementById("bio-output");
@@ -509,12 +560,22 @@ document.getElementById("cmd-form").addEventListener("submit", (e) => {
       "text-emerald-300"
     );
   } else if (cmd === "som") {
-    const hz = Number(arg) || 440;
-    playTone(hz);
-    writeLog(`Tocando ${hz} Hz...`, "text-emerald-300");
+    if (arg === "stop" || arg === "parar" || arg === "off") {
+      stopTone();
+      writeLog("Som parado.", "text-emerald-300");
+    } else {
+      const hz = Number(arg) || 440;
+      playTone(hz);
+      writeLog(`Tocando continuamente ${hz} Hz (use 'som parar' para desligar)...`, "text-emerald-300");
+    }
   } else if (cmd === "vib") {
-    triggerVibration(arg || "short");
-    writeLog(`Comando vib (${arg || "short"}) executado.`, "text-emerald-300");
+    if (arg === "stop" || arg === "parar" || arg === "off") {
+      stopVibration();
+      writeLog("Vibração parada.", "text-emerald-300");
+    } else {
+      triggerVibration(arg || "long");
+      writeLog(`Vibração contínua (${arg || "long"}) iniciada (use 'vib parar' para desligar).`, "text-emerald-300");
+    }
   } else if (cmd === "bio") {
     writeLog("Acionando teste biométrico...", "text-emerald-300");
     runBiometricTest();
