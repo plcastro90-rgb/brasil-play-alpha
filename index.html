@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Web Completo — Câmera, Tela, Áudio, USB &amp; Console</title>
+  <title>Painel Web — Câmera, Tela, Áudio, USB &amp; Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -207,67 +207,5 @@
   </main>
 
   <script src="app.js"></script>
-  <script>
-    // Incremento direto para a aba Leitura USB e comando 'usb' no console
-    (function () {
-      const usbBtn = document.getElementById("usb-request");
-      const usbCard = document.getElementById("usb-card");
-      const usbDot = document.getElementById("usb-dot");
-      const usbText = document.getElementById("usb-text");
-      const consoleOut = document.getElementById("console-out");
-      const consoleIn = document.getElementById("console-in");
-      let activeUsb = null;
-
-      function renderUsb(dev) {
-        activeUsb = dev || null;
-        if (!dev) {
-          if (usbDot) usbDot.className = "w-2 h-2 rounded-full bg-slate-400";
-          if (usbText) usbText.textContent = "USB Off";
-          if (usbCard) usbCard.textContent = "Nenhum dispositivo USB autorizado no momento.";
-          return;
-        }
-        const vid = "0x" + dev.vendorId.toString(16).toUpperCase().padStart(4, "0");
-        const pid = "0x" + dev.productId.toString(16).toUpperCase().padStart(4, "0");
-        if (usbDot) usbDot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        if (usbText) usbText.textContent = "USB Ativo";
-        if (usbCard) {
-          usbCard.textContent = `Produto: ${dev.productName || "Dispositivo USB"} | VID: ${vid} | PID: ${pid} | Serial: ${dev.serialNumber || "N/A"}`;
-        }
-      }
-
-      if (usbBtn) {
-        usbBtn.addEventListener("click", async () => {
-          if (!("usb" in navigator)) {
-            if (usbCard) usbCard.textContent = "WebUSB não suportado neste navegador.";
-            return;
-          }
-          try {
-            const dev = await navigator.usb.requestDevice({ filters: [] });
-            renderUsb(dev);
-          } catch (_) {}
-        });
-      }
-
-      if ("usb" in navigator) {
-        navigator.usb.addEventListener("disconnect", (e) => {
-          if (activeUsb === e.device) renderUsb(null);
-        });
-      }
-
-      if (consoleIn && consoleOut) {
-        consoleIn.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && consoleIn.value.trim().toLowerCase() === "usb") {
-            const line = document.createElement("div");
-            line.className = "text-emerald-300";
-            line.textContent = activeUsb
-              ? `USB autorizado: ${activeUsb.productName || "USB"} (VID 0x${activeUsb.vendorId.toString(16).toUpperCase()})`
-              : "Nenhum USB autorizado na sessão.";
-            consoleOut.appendChild(line);
-            consoleOut.scrollTop = consoleOut.scrollHeight;
-          }
-        });
-      }
-    })();
-  </script>
 </body>
 </html>
