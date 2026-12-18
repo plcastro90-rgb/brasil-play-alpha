@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Web — Câmera, Tela, Áudio, USB &amp; Console</title>
+  <title>CMD Web — Câmera, Tela, Áudio, Vibração, Biometria, USB &amp; Sensores</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +23,7 @@
 
       <div>
         <span class="font-semibold text-slate-900 text-sm sm:text-base block leading-none">Painel Web</span>
-        <span class="text-[11px] text-slate-500 block mt-0.5">Diagnóstico direto no navegador</span>
+        <span class="text-[11px] text-slate-500 block mt-0.5">Diagnóstico completo no navegador</span>
       </div>
     </div>
 
@@ -43,7 +43,7 @@
 
   <!-- Menu lateral -->
   <aside id="sidebar-drawer" class="fixed top-0 left-0 z-50 h-full w-72 bg-white border-r border-slate-200 transform -translate-x-full drawer-transition flex flex-col justify-between shadow-2xl">
-    <div>
+    <div class="overflow-y-auto">
       <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
         <span class="font-semibold text-slate-900 text-sm">Módulos</span>
         <button id="close-menu-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -63,14 +63,23 @@
         <button data-tab="audio" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
           <span>Teste de Áudio</span>
         </button>
+        <button data-tab="vibration" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Teste de Vibração</span>
+        </button>
+        <button data-tab="biometrics" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Face ID / Biometria</span>
+        </button>
+        <button data-tab="sensors" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>Sensores &amp; Sistema</span>
+        </button>
         <button data-tab="guide" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
           <span>Guia de Botões</span>
         </button>
         <button data-tab="usb" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
           <span>Leitura USB</span>
         </button>
-        <button data-tab="console" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
-          <span>Console</span>
+        <button data-tab="cmd" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50">
+          <span>CMD</span>
         </button>
       </nav>
     </div>
@@ -89,18 +98,22 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Câmera</h1>
-            <p class="text-sm text-slate-600 mt-1">Abre o feed da câmera pelo navegador e alterna entre traseira e frontal.</p>
+            <p class="text-sm text-slate-600 mt-1">Seleciona e abre câmera do PC, USB/webcam externa ou alterna entre disponíveis.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cam-select" aria-label="Selecionar câmera" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-sm font-medium max-w-[240px] focus:outline-none">
+              <option value="">Câmera padrão / USB</option>
+            </select>
+            <button id="cam-refresh" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition">Listar</button>
             <button id="cam-start" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Ligar</button>
             <button id="cam-switch" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition">Alternar</button>
             <button id="cam-stop" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition">Parar</button>
           </div>
         </div>
 
-        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video flex items-center justify-center relative">
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video relative">
           <video id="cam-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
-          <span id="cam-placeholder" class="text-xs text-slate-400 mono">Câmera desligada</span>
+          <span id="cam-placeholder" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 mono pointer-events-none">Câmera desligada</span>
         </div>
         <p id="cam-status" class="text-xs text-slate-500 mono"></p>
       </div>
@@ -112,7 +125,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Captura de Tela</h1>
-            <p class="text-sm text-slate-600 mt-1">Compartilha tela, janela ou aba usando <code class="mono">getDisplayMedia</code>.</p>
+            <p class="text-sm text-slate-600 mt-1">Compartilha tela, janela ou aba usando <code class="mono">getDisplayMedia</code> (varia por navegador/SO).</p>
           </div>
           <div class="flex gap-2">
             <button id="screen-start" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Iniciar</button>
@@ -120,9 +133,11 @@
           </div>
         </div>
 
-        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video flex items-center justify-center">
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video relative">
           <video id="screen-video" autoplay playsinline class="w-full h-full object-contain"></video>
+          <span id="screen-placeholder" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 mono pointer-events-none">Nenhuma captura ativa</span>
         </div>
+        <p id="screen-status" class="text-xs text-slate-500 mono"></p>
       </div>
     </section>
 
@@ -136,6 +151,64 @@
           <button type="button" data-freq="440" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">440 Hz</button>
           <button type="button" data-freq="1000" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">1000 Hz</button>
           <button type="button" data-freq="2500" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">2500 Hz</button>
+        </div>
+        <p id="audio-status" class="text-xs text-slate-500 mono"></p>
+      </div>
+    </section>
+
+    <!-- Vibração -->
+    <section id="tab-vibration" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Vibração</h1>
+          <p class="text-sm text-slate-600 mt-1">Aciona o motor háptico via Vibration API (<code class="mono">navigator.vibrate</code> — disponível em navegadores/aparelhos compatíveis).</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" data-pattern="short" class="vib-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Curto (150ms)</button>
+          <button type="button" data-pattern="long" class="vib-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Longo (600ms)</button>
+          <button type="button" data-pattern="double" class="vib-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Duplo</button>
+          <button type="button" id="vib-stop" class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold">Parar</button>
+        </div>
+        <p id="vib-status" class="text-xs text-slate-500 mono"></p>
+      </div>
+    </section>
+
+    <!-- Face ID / Biometria -->
+    <section id="tab-biometrics" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Face ID / Biometria (WebAuthn)</h1>
+          <p class="text-sm text-slate-600 mt-1">Testa o autenticador biométrico local do aparelho (Face ID, Touch ID ou biometria Android) via WebAuthn em contexto seguro (<code class="mono">https</code> ou <code class="mono">localhost</code>).</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="bio-check" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition">Verificar Suporte</button>
+          <button id="bio-test" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Testar Biometria / Face ID</button>
+        </div>
+
+        <div id="bio-output" class="p-4 rounded-xl bg-slate-50 border border-slate-200 mono text-xs sm:text-sm text-slate-700">
+          Aguardando teste biométrico...
+        </div>
+      </div>
+    </section>
+
+    <!-- Sensores & Sistema -->
+    <section id="tab-sensors" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Sensores &amp; Sistema</h1>
+            <p class="text-sm text-slate-600 mt-1">Leitura de movimento/orientação, bateria, rede e dados básicos da tela/navegador.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="sensor-start" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#005bb5] text-white text-sm font-semibold transition">Ler Sensores</button>
+            <button id="sensor-stop" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Parar Sensores</button>
+          </div>
+        </div>
+
+        <div id="sys-info" class="p-4 rounded-xl bg-slate-50 border border-slate-200 mono text-xs text-slate-700 space-y-1"></div>
+        <div id="motion-info" class="p-4 rounded-xl bg-slate-950 border border-slate-200 mono text-xs text-emerald-300 space-y-1">
+          Acelerômetro / Orientação: parado.
         </div>
       </div>
     </section>
@@ -182,22 +255,22 @@
       </div>
     </section>
 
-    <!-- Console -->
-    <section id="tab-console" class="tab-panel hidden space-y-6">
+    <!-- CMD -->
+    <section id="tab-cmd" class="tab-panel hidden space-y-6">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Console do Navegador</h1>
-            <p class="text-sm text-slate-600 mt-1">Comandos locais: <code class="mono">help</code>, <code class="mono">cam</code>, <code class="mono">usb</code>, <code class="mono">som 440</code>, <code class="mono">clear</code>.</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">CMD</h1>
+            <p class="text-sm text-slate-600 mt-1">Comandos locais: <code class="mono">help</code>, <code class="mono">cam</code>, <code class="mono">cams</code>, <code class="mono">usb</code>, <code class="mono">som 440</code>, <code class="mono">vib</code>, <code class="mono">bio</code>, <code class="mono">clear</code>.</p>
           </div>
-          <button id="console-clear" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">Limpar</button>
+          <button id="cmd-clear" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">Limpar</button>
         </div>
 
         <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
-          <div id="console-out" class="terminal-scroll p-4 h-72 overflow-y-auto space-y-1 text-xs sm:text-sm mono text-slate-200"></div>
-          <form id="console-form" class="border-t border-slate-800 bg-black px-4 py-3 flex items-center gap-2">
+          <div id="cmd-out" class="terminal-scroll p-4 h-72 overflow-y-auto space-y-1 text-xs sm:text-sm mono text-slate-200"></div>
+          <form id="cmd-form" class="border-t border-slate-800 bg-black px-4 py-3 flex items-center gap-2">
             <span class="text-sky-400 font-semibold mono">&gt;</span>
-            <input id="console-in" type="text" autocomplete="off" placeholder="Digite help, cam, usb, som 440 ou clear..." class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-sm" />
+            <input id="cmd-in" type="text" autocomplete="off" placeholder="Digite help, cam, cams, usb, som 440, vib, bio ou clear..." class="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none mono text-sm" />
             <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0071e3] text-white text-xs font-medium">Enviar</button>
           </form>
         </div>
