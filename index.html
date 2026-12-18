@@ -144,15 +144,20 @@
     <!-- Áudio -->
     <section id="tab-audio" class="tab-panel hidden space-y-6">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Áudio</h1>
-        <p class="text-sm text-slate-600">Dispara tons de teste em frequências fixas via Web Audio API.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Áudio</h1>
+            <p class="text-sm text-slate-600 mt-1">Som contínuo na frequência escolhida até você clicar em <strong>Parar Som</strong>.</p>
+          </div>
+          <button id="audio-stop" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition shrink-0">Parar Som</button>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button type="button" data-freq="220" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">220 Hz</button>
           <button type="button" data-freq="440" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">440 Hz</button>
           <button type="button" data-freq="1000" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">1000 Hz</button>
           <button type="button" data-freq="2500" class="freq-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">2500 Hz</button>
         </div>
-        <p id="audio-status" class="text-xs text-slate-500 mono"></p>
+        <p id="audio-status" class="text-xs text-slate-500 mono">Som parado.</p>
       </div>
     </section>
 
@@ -161,7 +166,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
         <div>
           <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teste de Vibração</h1>
-          <p class="text-sm text-slate-600 mt-1">Aciona o motor háptico via Vibration API (<code class="mono">navigator.vibrate</code> — disponível em navegadores/aparelhos compatíveis).</p>
+          <p class="text-sm text-slate-600 mt-1">Dispara pulsos contínuos no motor de vibração para testar aparelho com tela danificada até clicar em <strong>Parar</strong>.</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button type="button" data-pattern="short" class="vib-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Curto (150ms)</button>
@@ -169,7 +174,7 @@
           <button type="button" data-pattern="double" class="vib-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Duplo</button>
           <button type="button" id="vib-stop" class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold">Parar</button>
         </div>
-        <p id="vib-status" class="text-xs text-slate-500 mono"></p>
+        <p id="vib-status" class="text-xs text-slate-500 mono">Vibração parada.</p>
       </div>
     </section>
 
