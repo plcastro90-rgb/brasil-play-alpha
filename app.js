@@ -21,23 +21,28 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
     document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.add("hidden"));
-    document.getElementById(`tab-${target}`).classList.remove("hidden");
+    const targetPanel = document.getElementById(`tab-${target}`);
+    if (targetPanel) targetPanel.classList.remove("hidden");
 
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-slate-600 hover:bg-slate-50";
     });
     btn.className = "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left bg-blue-50 text-[#0071e3]";
     statusPill.textContent = btn.textContent.trim();
+    if (target === "sensors") refreshSystemInfo();
+    if (target === "camera") refreshCameras(true);
     closeDrawer();
   });
 });
 
-// Teste de câmera (getUserMedia)
+// Teste de câmera (getUserMedia + enumerateDevices para câmera USB / externa)
 const camVideo = document.getElementById("cam-video");
 const camStatus = document.getElementById("cam-status");
 const camPlaceholder = document.getElementById("cam-placeholder");
+const camSelect = document.getElementById("cam-select");
 let camStream = null;
 let facingMode = "environment";
+let videoDevices = [];
 
 function stopCamera() {
   if (camStream) {
@@ -48,66 +53,164 @@ function stopCamera() {
   camPlaceholder.classList.remove("hidden");
 }
 
-async function startCamera() {
+async function refreshCameras(preserveSelection = true) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+    camStatus.textContent = "enumerateDevices indisponível neste navegador.";
+    return [];
+  }
+  const prevId = preserveSelection && camSelect ? camSelect.value : "";
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  videoDevices = devices.filter((d) => d.kind === "videoinput");
+
+  if (camSelect) {
+    camSelect.innerHTML = "";
+    if (videoDevices.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Câmera padrão / USB";
+      camSelect.appendChild(opt);
+    } else {
+      videoDevices.forEach((dev, idx) => {
+        const opt = document.createElement("option");
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `Câmera ${idx + 1} (${dev.deviceId.slice(0, 8)}...)`;
+        camSelect.appendChild(opt);
+      });
+      if (prevId && videoDevices.some((d) => d.deviceId === prevId)) {
+        camSelect.value = prevId;
+      } else {
+        const external = videoDevices.find((d) =>
+          /usb|external|webcam|capture|cam link|hdmi|uvc/i.test(d.label || "")
+        );
+        if (external) camSelect.value = external.deviceId;
+      }
+    }
+  }
+  return videoDevices;
+}
+
+async function startCamera(deviceIdOverride = null) {
   stopCamera();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     camStatus.textContent = "getUserMedia indisponível neste navegador.";
     return;
   }
+
+  const chosenId = deviceIdOverride || (camSelect ? camSelect.value : "");
+  const videoConstraint = chosenId
+    ? { deviceId: { exact: chosenId } }
+    : { facingMode };
+
   try {
     camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode },
+      video: videoConstraint,
       audio: false
     });
     camVideo.srcObject = camStream;
     camPlaceholder.classList.add("hidden");
-    camStatus.textContent = `Ativa (${facingMode === "environment" ? "traseira" : "frontal"}).`;
+
+    const devs = await refreshCameras(true);
+    const activeTrack = camStream.getVideoTracks()[0];
+    const activeDeviceId = activeTrack?.getSettings()?.deviceId || chosenId;
+    const matched = devs.find((d) => d.deviceId === activeDeviceId);
+    const activeLabel = matched?.label || activeTrack?.label || (chosenId ? "Câmera selecionada" : facingMode);
+
+    if (camSelect && activeDeviceId && devs.some((d) => d.deviceId === activeDeviceId)) {
+      camSelect.value = activeDeviceId;
+    }
+    camStatus.textContent = `Ativa: ${activeLabel}`;
   } catch (err) {
     camStatus.textContent = `Falha ao abrir câmera: ${err.message}`;
   }
 }
 
-document.getElementById("cam-start").addEventListener("click", startCamera);
+document.getElementById("cam-refresh").addEventListener("click", async () => {
+  const devs = await refreshCameras(true);
+  camStatus.textContent = `${devs.length} câmera(s) encontrada(s). Selecione e clique em Ligar.`;
+});
+
+camSelect.addEventListener("change", () => {
+  if (camSelect.value) {
+    startCamera(camSelect.value);
+  }
+});
+
+document.getElementById("cam-start").addEventListener("click", () => startCamera());
 document.getElementById("cam-stop").addEventListener("click", () => {
   stopCamera();
   camStatus.textContent = "Câmera desligada.";
 });
-document.getElementById("cam-switch").addEventListener("click", () => {
+document.getElementById("cam-switch").addEventListener("click", async () => {
+  const devs = videoDevices.length ? videoDevices : await refreshCameras(true);
+  if (devs.length > 1 && camSelect) {
+    const idx = devs.findIndex((d) => d.deviceId === camSelect.value);
+    const next = devs[(idx + 1) % devs.length];
+    camSelect.value = next.deviceId;
+    startCamera(next.deviceId);
+    return;
+  }
+  if (camSelect) camSelect.value = "";
   facingMode = facingMode === "environment" ? "user" : "environment";
   startCamera();
 });
 
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener("devicechange", () => refreshCameras(true));
+}
+refreshCameras(false);
+
 // Captura de tela (getDisplayMedia)
 const screenVideo = document.getElementById("screen-video");
+const screenPlaceholder = document.getElementById("screen-placeholder");
+const screenStatus = document.getElementById("screen-status");
 let screenStream = null;
 
-document.getElementById("screen-start").addEventListener("click", async () => {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    alert("Captura de tela não suportada neste navegador.");
-    return;
-  }
-  try {
-    if (screenStream) {
-      screenStream.getTracks().forEach((track) => track.stop());
-    }
-    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-    screenVideo.srcObject = screenStream;
-  } catch (_) {}
-});
-
-document.getElementById("screen-stop").addEventListener("click", () => {
+function stopScreen() {
   if (screenStream) {
     screenStream.getTracks().forEach((track) => track.stop());
     screenStream = null;
   }
   screenVideo.srcObject = null;
+  screenPlaceholder.classList.remove("hidden");
+}
+
+document.getElementById("screen-start").addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    screenStatus.textContent = "getDisplayMedia não suportado neste navegador/dispositivo.";
+    return;
+  }
+  try {
+    stopScreen();
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    screenVideo.srcObject = screenStream;
+    screenPlaceholder.classList.add("hidden");
+    screenStatus.textContent = "Captura de tela ativa.";
+    screenStream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      stopScreen();
+      screenStatus.textContent = "Captura encerrada.";
+    });
+  } catch (err) {
+    screenStatus.textContent = `Captura cancelada ou indisponível: ${err.message}`;
+  }
+});
+
+document.getElementById("screen-stop").addEventListener("click", () => {
+  stopScreen();
+  screenStatus.textContent = "Captura desligada.";
 });
 
 // Teste de frequência de áudio (Web Audio API)
+const audioStatus = document.getElementById("audio-status");
 let audioCtx = null;
+
 function playTone(hz) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    if (audioStatus) audioStatus.textContent = "Web Audio API indisponível.";
+    return;
+  }
   if (!audioCtx) audioCtx = new AudioContextClass();
+  if (audioCtx.state === "suspended") audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.frequency.value = hz;
@@ -117,11 +220,169 @@ function playTone(hz) {
   gain.connect(audioCtx.destination);
   osc.start();
   osc.stop(audioCtx.currentTime + 0.9);
+  if (audioStatus) audioStatus.textContent = `Tom disparado: ${hz} Hz.`;
 }
 
 document.querySelectorAll(".freq-btn").forEach((btn) => {
   btn.addEventListener("click", () => playTone(Number(btn.dataset.freq)));
 });
+
+// Teste de vibração (Vibration API)
+const vibStatus = document.getElementById("vib-status");
+const VIB_PATTERNS = {
+  short: 150,
+  long: 600,
+  double: [140, 90, 140]
+};
+
+function triggerVibration(mode) {
+  if (typeof navigator.vibrate !== "function") {
+    if (vibStatus) vibStatus.textContent = "Vibration API não suportada neste navegador/dispositivo.";
+    return false;
+  }
+  const pattern = VIB_PATTERNS[mode] ?? 200;
+  const ok = navigator.vibrate(pattern);
+  if (vibStatus) {
+    vibStatus.textContent = ok
+      ? `Vibração enviada (${mode}).`
+      : "Vibração bloqueada ou sem suporte no dispositivo.";
+  }
+  return ok;
+}
+
+document.querySelectorAll(".vib-btn").forEach((btn) => {
+  btn.addEventListener("click", () => triggerVibration(btn.dataset.pattern));
+});
+
+document.getElementById("vib-stop").addEventListener("click", () => {
+  if (typeof navigator.vibrate === "function") navigator.vibrate(0);
+  if (vibStatus) vibStatus.textContent = "Vibração parada.";
+});
+
+// Face ID / Biometria via WebAuthn (autenticador da plataforma)
+const bioOutput = document.getElementById("bio-output");
+
+async function checkBiometricsSupport() {
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    bioOutput.textContent = "WebAuthn não disponível neste navegador.";
+    return false;
+  }
+  if (!window.isSecureContext) {
+    bioOutput.textContent = "Requer contexto seguro (HTTPS ou localhost) para testar biometria.";
+    return false;
+  }
+  try {
+    const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    bioOutput.textContent = available
+      ? "Autenticador biométrico da plataforma disponível (Face ID / Touch ID / Biometria do aparelho)."
+      : "Autenticador biométrico da plataforma não detectado ou não configurado neste aparelho.";
+    return available;
+  } catch (err) {
+    bioOutput.textContent = `Erro ao verificar biometria: ${err.message}`;
+    return false;
+  }
+}
+
+async function runBiometricTest() {
+  const supported = await checkBiometricsSupport();
+  if (!supported) return;
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: "Painel Web Diagnóstico" },
+        user: { id: userId, name: "diag@local", displayName: "Teste Local" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required"
+        },
+        timeout: 45000
+      }
+    });
+    bioOutput.textContent = cred
+      ? "Sucesso: prompt biométrico (Face ID / Touch ID / Biometria) validado localmente."
+      : "Teste biométrico concluído sem credencial.";
+  } catch (err) {
+    bioOutput.textContent = `Falha/cancelado no teste biométrico: ${err.message}`;
+  }
+}
+
+document.getElementById("bio-check").addEventListener("click", checkBiometricsSupport);
+document.getElementById("bio-test").addEventListener("click", runBiometricTest);
+
+// Sensores & Sistema
+const sysInfoEl = document.getElementById("sys-info");
+const motionInfoEl = document.getElementById("motion-info");
+let motionActive = false;
+
+async function refreshSystemInfo() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  let batText = "Bateria: indisponível";
+  if (typeof navigator.getBattery === "function") {
+    try {
+      const b = await navigator.getBattery();
+      batText = `Bateria: ${Math.round(b.level * 100)}% (${b.charging ? "carregando" : "na bateria"})`;
+    } catch (_) {}
+  }
+  const netText = `Rede: ${navigator.onLine ? "Online" : "Offline"}${conn?.effectiveType ? ` (${conn.effectiveType})` : ""}`;
+  const screenText = `Tela: ${window.screen.width}x${window.screen.height} @ ${window.devicePixelRatio || 1}x | Idioma: ${navigator.language}`;
+  const uaText = `Agente: ${navigator.userAgent}`;
+  if (sysInfoEl) {
+    sysInfoEl.innerHTML = [
+      `<div>${batText}</div>`,
+      `<div>${netText}</div>`,
+      `<div>${screenText}</div>`,
+      `<div class="break-all">${uaText}</div>`
+    ].join("");
+  }
+}
+
+function handleMotion(e) {
+  const a = e.accelerationIncludingGravity || {};
+  motionInfoEl.textContent =
+    `Aceleração (c/ gravidade): X=${(a.x ?? 0).toFixed(2)} | Y=${(a.y ?? 0).toFixed(2)} | Z=${(a.z ?? 0).toFixed(2)}`;
+}
+
+function handleOrientation(e) {
+  const existing = motionInfoEl.textContent.split("\n")[0];
+  motionInfoEl.textContent =
+    `${existing}\nOrientação: alpha=${(e.alpha ?? 0).toFixed(1)}° | beta=${(e.beta ?? 0).toFixed(1)}° | gamma=${(e.gamma ?? 0).toFixed(1)}°`;
+}
+
+async function startSensors() {
+  await refreshSystemInfo();
+  if (motionActive) return;
+  if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+    try {
+      const res = await DeviceMotionEvent.requestPermission();
+      if (res !== "granted") {
+        motionInfoEl.textContent = "Permissão de sensores negada no iOS.";
+        return;
+      }
+    } catch (err) {
+      motionInfoEl.textContent = `Erro permissão sensores: ${err.message}`;
+      return;
+    }
+  }
+  window.addEventListener("devicemotion", handleMotion);
+  window.addEventListener("deviceorientation", handleOrientation);
+  motionActive = true;
+  motionInfoEl.textContent = "Sensores ativos — mova o aparelho...";
+}
+
+function stopSensors() {
+  window.removeEventListener("devicemotion", handleMotion);
+  window.removeEventListener("deviceorientation", handleOrientation);
+  motionActive = false;
+  motionInfoEl.textContent = "Acelerômetro / Orientação: parado.";
+}
+
+document.getElementById("sensor-start").addEventListener("click", startSensors);
+document.getElementById("sensor-stop").addEventListener("click", stopSensors);
+refreshSystemInfo();
 
 // Guia de botões por modelo
 const STEPS = {
@@ -202,36 +463,44 @@ if ("usb" in navigator) {
   });
 }
 
-// Console local
-const consoleOut = document.getElementById("console-out");
-const consoleIn = document.getElementById("console-in");
+// CMD local
+const cmdOut = document.getElementById("cmd-out");
+const cmdIn = document.getElementById("cmd-in");
 
 function writeLog(text, colorClass = "text-slate-200") {
   const line = document.createElement("div");
   line.className = colorClass;
   line.textContent = text;
-  consoleOut.appendChild(line);
-  consoleOut.scrollTop = consoleOut.scrollHeight;
+  cmdOut.appendChild(line);
+  cmdOut.scrollTop = cmdOut.scrollHeight;
 }
 
-document.getElementById("console-clear").addEventListener("click", () => {
-  consoleOut.innerHTML = "";
+document.getElementById("cmd-clear").addEventListener("click", () => {
+  cmdOut.innerHTML = "";
 });
 
-document.getElementById("console-form").addEventListener("submit", (e) => {
+document.getElementById("cmd-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const raw = consoleIn.value.trim();
-  consoleIn.value = "";
+  const raw = cmdIn.value.trim();
+  cmdIn.value = "";
   if (!raw) return;
 
   writeLog(`> ${raw}`, "text-sky-400");
   const [cmd, arg] = raw.toLowerCase().split(/\s+/);
 
   if (cmd === "help") {
-    writeLog("Comandos disponíveis: help, cam, usb, som [hz], clear");
+    writeLog("Comandos: help, cam, cams, usb, som [hz], vib, bio, clear");
   } else if (cmd === "cam") {
-    startCamera();
+    startCamera(arg || null);
     writeLog("Abrindo câmera...", "text-emerald-300");
+  } else if (cmd === "cams") {
+    refreshCameras(true).then((devs) => {
+      if (!devs.length) {
+        writeLog("Nenhuma câmera encontrada.", "text-amber-300");
+      } else {
+        devs.forEach((d, i) => writeLog(`[${i}] ${d.label || "Sem nome"} -> ${d.deviceId}`, "text-emerald-300"));
+      }
+    });
   } else if (cmd === "usb") {
     writeLog(
       activeUsb
@@ -243,11 +512,17 @@ document.getElementById("console-form").addEventListener("submit", (e) => {
     const hz = Number(arg) || 440;
     playTone(hz);
     writeLog(`Tocando ${hz} Hz...`, "text-emerald-300");
+  } else if (cmd === "vib") {
+    triggerVibration(arg || "short");
+    writeLog(`Comando vib (${arg || "short"}) executado.`, "text-emerald-300");
+  } else if (cmd === "bio") {
+    writeLog("Acionando teste biométrico...", "text-emerald-300");
+    runBiometricTest();
   } else if (cmd === "clear") {
-    consoleOut.innerHTML = "";
+    cmdOut.innerHTML = "";
   } else {
     writeLog("Comando desconhecido. Digite 'help'.", "text-rose-400");
   }
 });
 
-writeLog("Console pronto. Digite 'help'.", "text-sky-400");
+writeLog("CMD pronto. Digite 'help'.", "text-sky-400");
