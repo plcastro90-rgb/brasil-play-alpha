@@ -53,10 +53,7 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <button type="button" data-open-modal="firebaseModal" class="btn-secondary flex-1 text-xs py-2 px-2">
-          <i data-lucide="database" class="w-3.5 h-3.5 text-[#34D399]"></i> Firebase
-        </button>
-        <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary flex-1 text-xs py-2 px-2">
+        <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary flex-1 text-xs py-2.5 px-3">
           Entrar
         </button>
       </div>
@@ -79,9 +76,6 @@
         <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
           <i data-lucide="disc" class="w-4 h-4 text-[#34D399]"></i>
           <span class="hidden sm:inline">Anilhas</span>
-        </button>
-        <button type="button" data-open-modal="firebaseModal" class="mobile-only btn-secondary text-xs py-2 px-2.5" title="Configurar Firebase">
-          <i data-lucide="database" class="w-4 h-4 text-[#34D399]"></i>
         </button>
         <button type="button" data-open-modal="authModal" class="btn-primary text-xs py-2 px-3" id="topAuthBtn">
           <i data-lucide="user" class="w-4 h-4"></i>
@@ -465,25 +459,6 @@
     </div>
   </div>
 
-  <!-- MODAL: FIREBASE (OVERRIDE OPCIONAL) -->
-  <div id="firebaseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-lg p-6 space-y-4 relative animate-in">
-      <button type="button" data-close-modal="firebaseModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div>
-        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Configuração Firebase</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">O projeto padrão já vem conectado automaticamente. Só altere aqui se quiser testar outro projeto.</p>
-      </div>
-      <textarea id="firebaseConfigInput" rows="7" class="w-full font-mono text-xs" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
-      <div class="flex gap-2 justify-end">
-        <button type="button" data-action="clear-fb" class="btn-secondary text-xs text-red-400">Voltar ao Padrão</button>
-        <button type="button" data-action="save-fb" class="btn-primary text-xs">Salvar Override</button>
-      </div>
-      <p id="fbStatusMsg" class="text-xs text-[#9CB0A5]"></p>
-    </div>
-  </div>
-
   <!-- MODAL: ANILHAS -->
   <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-4 relative animate-in">
@@ -703,19 +678,6 @@
         localStorage.removeItem(STORAGE_KEY);
         state = structuredClone(defaultState);
         renderAll();
-      } else if (act === "save-fb") {
-        const txt = document.getElementById("firebaseConfigInput").value.trim();
-        try {
-          JSON.parse(txt);
-          localStorage.setItem(FB_CONFIG_KEY, txt);
-          document.getElementById("fbStatusMsg").textContent = "Salvo! Recarregando conexão...";
-          setTimeout(() => location.reload(), 500);
-        } catch {
-          document.getElementById("fbStatusMsg").textContent = "JSON inválido. Confira as aspas e chaves.";
-        }
-      } else if (act === "clear-fb") {
-        localStorage.removeItem(FB_CONFIG_KEY);
-        location.reload();
       } else if (act === "google-login") {
         if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
         try {
@@ -759,7 +721,10 @@
     function initFirebaseFromStorage() {
       const raw = localStorage.getItem(FB_CONFIG_KEY);
       const cfg = getActiveFirebaseConfig();
-      document.getElementById("firebaseConfigInput").value = raw || JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+      const fbInput = document.getElementById("firebaseConfigInput");
+      if (fbInput) {
+        fbInput.value = raw || JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+      }
 
       try {
         const app = initializeApp(cfg);
