@@ -308,10 +308,11 @@
       <section id="tab-feed" class="tab-section hidden space-y-6 animate-in">
         <div>
           <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Comunidade & Resultados</h2>
-          <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária.</p>
+          <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária em tempo real.</p>
         </div>
 
         <form id="feedForm" class="card p-5 space-y-4">
+          <input type="number" id="postAge" placeholder="Sua idade (ex: 22)" min="12" max="100" class="w-full" value="20" required />
           <textarea id="postText" rows="2" placeholder="Mandou algum PR hoje? Conta pra rapaziada..." class="w-full resize-none" required></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="btn-secondary text-xs cursor-pointer">
@@ -487,7 +488,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const STORAGE_KEY = "apex_academy_state_v2";
     const FB_CONFIG_KEY = "apex_academy_fb_config";
@@ -508,18 +509,7 @@
       activeSplit: 0,
       diet: null,
       sessions: [],
-      weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }],
-      posts: [
-        {
-          id: "welcome-1",
-          author: "Apex Academy",
-          date: "Hoje",
-          text: "Bem-vindo ao APEX ACADEMY! Monte sua planilha no questionário, calcule sua dieta e poste seus PRs aqui.",
-          image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80",
-          likes: 12,
-          liked: false
-        }
-      ]
+      weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
     };
 
     let state = loadLocalState();
@@ -527,6 +517,8 @@
     let volumeChartInst = null, weightChartInst = null;
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null;
+    let unsubscribeFeed = null;
+    const commentUnsubs = new Map();
 
     function loadLocalState() {
       try {
@@ -597,7 +589,7 @@
       if (tab === "dashboard" || tab === "history") renderCharts();
     }
 
-    // Delegação global de cliques (funciona no PC e no celular)
+    // Delegação global de cliques
     document.addEventListener("click", async (e) => {
       const tabBtn = e.target.closest("[data-tab]");
       if (tabBtn) {
@@ -648,16 +640,9 @@
         persistState();
         renderDiet();
       } else if (act === "toggle-like") {
-        const p = state.posts.find(x => x.id === actionBtn.dataset.id);
-        if (!p) return;
-        p.liked = !p.liked;
-        p.likes += p.liked ? 1 : -1;
-        persistState();
-        renderFeed();
+        await togglePostLike(actionBtn.dataset.id);
       } else if (act === "delete-post") {
-        state.posts = state.posts.filter(x => x.id !== actionBtn.dataset.id);
-        persistState();
-        renderFeed();
+        await deletePost(actionBtn.dataset.id);
       } else if (act === "toggle-timer") {
         timerPaused = !timerPaused;
         document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause");
@@ -698,7 +683,7 @@
       }
     });
 
-    // Delegação para inputs de séries no Logger
+    // Logger
     document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
       const target = e.target;
       if (!target.dataset.ei) return;
@@ -717,21 +702,17 @@
       }
     });
 
-    // Firebase (já inicia automático com DEFAULT_FB_CONFIG)
+    // Firebase Init
     function initFirebaseFromStorage() {
       const raw = localStorage.getItem(FB_CONFIG_KEY);
       const cfg = getActiveFirebaseConfig();
-      const fbInput = document.getElementById("firebaseConfigInput");
-      if (fbInput) {
-        fbInput.value = raw || JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
-      }
 
       try {
         const app = initializeApp(cfg);
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
         document.getElementById("connBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Firebase Online`;
-        document.getElementById("sidebarSyncStatus").textContent = raw ? "Nuvem (Override)" : "Nuvem Conectada";
+        document.getElementById("sidebarSyncStatus").textContent = "Nuvem Conectada";
 
         onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
@@ -783,6 +764,204 @@
 
     function setAuthMsg(msg) {
       document.getElementById("authFeedback").textContent = msg;
+    }
+
+    // Compressão de Imagem
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("postImageInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingPostImage = compressed;
+        const img = document.getElementById("postImgPreview");
+        img.src = compressed;
+        img.classList.remove("hidden");
+        document.getElementById("postImgLabel").textContent = "Foto ok";
+      } catch {
+        alert("Erro ao comprimir imagem.");
+      }
+    });
+
+    document.getElementById("feedForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!fbDb) return alert("Conecte-se ao Firebase para postar.");
+      const text = document.getElementById("postText").value.trim();
+      const age = document.getElementById("postAge").value || "20";
+      const name = currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : state.profile.name;
+      if (!text) return;
+
+      try {
+        await addDoc(collection(fbDb, "apex_academy_posts"), {
+          authorUid: currentUser ? currentUser.uid : "local",
+          authorName: name,
+          authorAge: age,
+          text,
+          image: pendingPostImage || null,
+          likesCount: 0,
+          likedBy: [],
+          createdAt: serverTimestamp()
+        });
+        pendingPostImage = null;
+        e.target.reset();
+        document.getElementById("postImgPreview").classList.add("hidden");
+        document.getElementById("postImgLabel").textContent = "Adicionar foto";
+      } catch (err) {
+        alert("Erro ao salvar post:", err);
+      }
+    });
+
+    async function togglePostLike(postId) {
+      if (!currentUser || !fbDb) return alert("Faça login para curtir.");
+      const postRef = doc(fbDb, "apex_academy_posts", postId);
+      const uid = currentUser.uid;
+      const snap = await getDoc(postRef);
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const liked = data.likedBy && data.likedBy.includes(uid);
+      await updateDoc(postRef, {
+        likedBy: liked ? arrayRemove(uid) : arrayUnion(uid),
+        likesCount: liked ? Math.max(0, data.likesCount - 1) : data.likesCount + 1
+      });
+    }
+
+    async function deletePost(postId) {
+      if (!currentUser || !fbDb) return;
+      await deleteDoc(doc(fbDb, "apex_academy_posts", postId));
+    }
+
+    // Submissão de comentário
+    document.addEventListener("submit", async (e) => {
+      if (!e.target.id || !e.target.id.startsWith("commentForm-")) return;
+      e.preventDefault();
+      const postId = e.target.id.replace("commentForm-", "");
+      const input = e.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text || !currentUser || !fbDb) return;
+
+      const name = currentUser.displayName || currentUser.email.split("@")[0];
+      await addDoc(collection(fbDb, "apex_academy_posts", postId, "comments"), {
+        authorUid: currentUser.uid,
+        authorName: name,
+        authorAge: "20",
+        text,
+        createdAt: serverTimestamp()
+      });
+      input.value = "";
+    });
+
+    function subscribeFeedRealtime() {
+      if (!fbDb) return;
+      if (unsubscribeFeed) unsubscribeFeed();
+
+      // Limpa listeners antigos de comentários
+      commentUnsubs.forEach(unsub => unsub());
+      commentUnsubs.clear();
+
+      const q = query(
+        collection(fbDb, "apex_academy_posts"),
+        orderBy("createdAt", "desc")
+      );
+
+      unsubscribeFeed = onSnapshot(q, (snap) => {
+        const posts = [];
+        snap.forEach((d) => {
+          posts.push({ id: d.id, ...d.data() });
+        });
+        renderRealtimeFeed(posts);
+      });
+    }
+
+    function renderRealtimeFeed(posts) {
+      const container = document.getElementById("feedPostsContainer");
+      if (posts.length === 0) {
+        container.innerHTML = `<p class="text-center text-[#677A70] py-6">Nenhum post no momento. Seja o primeiro!</p>`;
+        return;
+      }
+
+      container.innerHTML = posts.map(p => {
+        const liked = currentUser && p.likedBy && p.likedBy.includes(currentUser.uid);
+        const canDelete = currentUser && (p.authorUid === currentUser.uid);
+        return `
+          <article class="card p-5 space-y-3" id="post-${p.id}">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-bold text-[#E8F1EC] text-sm">${p.authorName}, ${p.authorAge} anos</p>
+                <p class="text-[11px] text-[#677A70]">Membro Apex</p>
+              </div>
+              ${canDelete ? `
+                <button type="button" data-action="delete-post" data-id="${p.id}" class="text-[#677A70] hover:text-red-400">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ""}
+            </div>
+            <p class="text-sm text-[#E8F1EC]">${p.text}</p>
+            ${p.image ? `<img src="${p.image}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" />` : ""}
+            <button type="button" data-action="toggle-like" data-id="${p.id}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
+              <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${p.likesCount || 0}
+            </button>
+            <div id="commentsList-${p.id}" class="space-y-2 pt-2 border-t border-[#233029]"></div>
+            <form id="commentForm-${p.id}" class="flex gap-2 pt-1">
+              <input type="text" placeholder="Comentar..." class="flex-1 text-xs py-1.5" />
+              <button type="submit" class="btn-primary px-3 text-xs">OK</button>
+            </form>
+          </article>
+        `;
+      });
+
+      lucide.createIcons();
+      attachCommentListeners(posts);
+    }
+
+    function attachCommentListeners(posts) {
+      posts.forEach(p => {
+        if (commentUnsubs.has(p.id)) {
+          commentUnsubs.get(p.id)();
+        }
+        const q = query(
+          collection(fbDb, "apex_academy_posts", p.id, "comments"),
+          orderBy("createdAt", "asc")
+        );
+        const unsub = onSnapshot(q, (cs) => {
+          const list = document.getElementById(`commentsList-${p.id}`);
+          if (!list) return;
+          if (cs.empty) {
+            list.innerHTML = "";
+            return;
+          }
+          list.innerHTML = cs.docs.map(c => {
+            const cd = c.data();
+            return `
+              <div class="p-2 rounded-lg bg-[#0B0F0D] text-xs">
+                <span class="font-semibold text-[#34D399]">${cd.authorName}:</span>
+                <span class="text-[#9CB0A5]">${cd.text}</span>
+              </div>
+            `;
+          }).join("");
+        });
+        commentUnsubs.set(p.id, unsub);
+      });
     }
 
     // Treinos
@@ -1010,63 +1189,6 @@
       `).join("");
     }
 
-    // Feed
-    document.getElementById("postImageInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        pendingPostImage = ev.target.result;
-        const img = document.getElementById("postImgPreview");
-        img.src = pendingPostImage;
-        img.classList.remove("hidden");
-        document.getElementById("postImgLabel").textContent = file.name.slice(0, 18);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("feedForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = document.getElementById("postText").value.trim();
-      if (!text) return;
-      state.posts.unshift({
-        id: Date.now().toString(),
-        author: currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : state.profile.name,
-        date: new Date().toLocaleDateString("pt-BR"),
-        text,
-        image: pendingPostImage,
-        likes: 0,
-        liked: false
-      });
-      pendingPostImage = null;
-      e.target.reset();
-      document.getElementById("postImgPreview").classList.add("hidden");
-      document.getElementById("postImgLabel").textContent = "Adicionar foto";
-      persistState();
-      renderFeed();
-    });
-
-    function renderFeed() {
-      document.getElementById("feedPostsContainer").innerHTML = state.posts.map(p => `
-        <article class="card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="font-bold text-[#E8F1EC] text-sm">${p.author}</p>
-              <p class="text-[11px] text-[#677A70]">${p.date}</p>
-            </div>
-            <button type="button" data-action="delete-post" data-id="${p.id}" class="text-[#677A70] hover:text-red-400">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <p class="text-sm text-[#E8F1EC]">${p.text}</p>
-          ${p.image ? `<img src="${p.image}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" />` : ""}
-          <button type="button" data-action="toggle-like" data-id="${p.id}" class="btn-secondary text-xs py-1.5 px-3 ${p.liked ? 'border-[#34D399] text-[#34D399]' : ''}">
-            <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${p.likes}
-          </button>
-        </article>
-      `).join("");
-    }
-
     // Peso & Backup
     document.getElementById("weightForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1197,7 +1319,6 @@
       renderDashboard();
       renderWorkout();
       renderDiet();
-      renderFeed();
       renderCharts();
       updateAuthUI();
       lucide.createIcons();
@@ -1205,6 +1326,7 @@
 
     renderAll();
     initFirebaseFromStorage();
+    subscribeFeedRealtime();
   </script>
 </body>
 </html>
