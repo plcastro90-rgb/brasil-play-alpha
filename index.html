@@ -1,237 +1,1972 @@
+```html
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FORJA Academia | Treino e dieta personalizados</title>
-<meta name="description" content="Treino e dieta montados para você, com registro de cargas, cronômetro de descanso e acompanhamento de evolução.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERDANT IRON | Performance, Treino & Nutrição</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0B0F0D',
+                        surface: '#121815',
+                        surfaceHover: '#18211C',
+                        borderSubtle: '#233029',
+                        sage: '#2E9E63',
+                        emeraldSoft: '#34D399',
+                        emeraldMuted: '#1B4332',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Paleta Black & Green refinada e confortável aos olhos */
+        :root {
+            --bg-main: #0B0F0D;
+            --bg-card: #121815;
+            --bg-elevated: #18211C;
+            --border-subtle: #233029;
+            --accent: #2E9E63;
+            --accent-bright: #34D399;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-main);
+            color: #E6ECE8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .tabular { font-variant-numeric: tabular-nums; }
+        
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0B0F0D; }
+        ::-webkit-scrollbar-thumb { background: #233029; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2E9E63; }
+
+        /* Cards e superfícies */
+        .v-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .v-card:hover {
+            border-color: rgba(46, 158, 99, 0.45);
+        }
+        .v-card-elevated {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.875rem;
+        }
+        .v-btn-primary {
+            background: linear-gradient(135deg, #2E9E63 0%, #237A4D 100%);
+            color: #F4F9F6;
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            transition: all 0.2s ease;
+        }
+        .v-btn-primary:hover {
+            background: linear-gradient(135deg, #34B370 0%, #2E9E63 100%);
+            box-shadow: 0 4px 16px rgba(46, 158, 99, 0.28);
+            transform: translateY(-1px);
+        }
+        .v-btn-ghost {
+            background-color: #18211C;
+            color: #D1DDD6;
+            border: 1px solid #233029;
+            transition: all 0.2s ease;
+        }
+        .v-btn-ghost:hover {
+            border-color: #2E9E63;
+            color: #FFFFFF;
+        }
+        .v-input {
+            background-color: #0E1310;
+            border: 1px solid #233029;
+            color: #F0F5F2;
+            border-radius: 0.75rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .v-input:focus {
+            outline: none;
+            border-color: #2E9E63;
+            box-shadow: 0 0 0 3px rgba(46, 158, 99, 0.14);
+        }
+
+        /* Animação suave de abas */
+        .tab-view {
+            animation: fadeUp 0.24s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sidebar ativa */
+        .nav-item.active {
+            background-color: rgba(46, 158, 99, 0.13);
+            color: #34D399;
+            border-color: rgba(46, 158, 99, 0.35);
+        }
+        .mob-nav-item.active {
+            color: #34D399;
+        }
+        /* Overlays de imagem refinados */
+        .hero-overlay {
+            background: linear-gradient(95deg, rgba(11, 15, 13, 0.94) 0%, rgba(11, 15, 13, 0.78) 55%, rgba(27, 67, 50, 0.55) 100%);
+        }
+        .card-img-overlay {
+            background: linear-gradient(180deg, rgba(11, 15, 13, 0.15) 0%, rgba(18, 24, 21, 0.96) 100%);
+        }
+    </style>
 </head>
-<body>
-<header class="nav">
-<div class="logo">FOR<b>J</b>A</div>
-<nav id="lnav"><a href="#como">Como funciona</a><a href="#recursos">Recursos</a><a href="#faq">Dúvidas</a></nav>
-<div class="who"><span id="uname" class="hide"></span><img id="av" class="hide" alt=""><button class="gh sm hide" data-a="logout" id="bout">Sair</button><button class="p" data-a="login" id="bin">Entrar com Google</button></div>
-</header>
+<body class="min-h-screen flex flex-col lg:flex-row">
 
-<div id="land">
-<section class="hero">
-<div>
-<h1>Treino e dieta que se encaixam na sua vida.</h1>
-<p>Responda um questionário de 2 minutos e receba sua planilha de treino e seu plano alimentar. Depois, registre cada série, acompanhe suas cargas e veja a evolução semana a semana.</p>
-<div class="row"><button class="p" data-a="login">Criar meu plano grátis</button><button class="gh" onclick="document.getElementById('como').scrollIntoView()">Ver como funciona</button></div>
-<div class="err" id="err"></div>
-</div>
-<div class="mock" aria-hidden="true"><div class="ph"></div>
-<h3>Hoje: Superior A</h3><p style="margin:4px 0 14px;font-size:.9rem">5 exercícios · cerca de 45 min</p>
-<ul><li>Supino reto<em>4 x 8-12</em></li><li>Puxada frontal<em>4 x 8-12</em></li><li>Desenvolvimento<em>3 x 8-12</em></li></ul>
-<div class="bar" style="margin-top:14px"><i style="width:62%"></i></div><p class="note" style="margin-top:8px">3 de 5 exercícios concluídos</p></div>
-</section>
-<div class="stats"><div>2 min<small>para montar seu plano</small></div><div>2 a 6 dias<small>de treino por semana</small></div><div>3 metas<small>massa, força, emagrecer</small></div></div>
-<section class="sec" id="como"><h2>Do questionário ao treino em três passos</h2>
-<div class="grid">
-<div class="card"><div class="step">1</div><h3>Conte sobre você</h3><p>Objetivo, nível, rotina, limitações e preferências alimentares.</p></div>
-<div class="card"><div class="step">2</div><h3>Receba seu plano</h3><p>Treino dividido na semana e dieta com calorias, macros e refeições.</p></div>
-<div class="card"><div class="step">3</div><h3>Treine e registre</h3><p>Anote carga e repetições, use o cronômetro e bata seus recordes.</p></div></div></section>
-<section class="sec" id="recursos"><h2>Ferramentas para o treino de verdade</h2>
-<div class="grid">
-<div class="card gl"><h3>Diário de treino</h3><p>Séries, cargas e repetições salvas, com a última carga já preenchida.</p></div>
-<div class="card gl"><h3>Cronômetro de descanso</h3><p>Dispara sozinho ao concluir cada série, no tempo do seu objetivo.</p></div>
-<div class="card gl"><h3>Recordes pessoais</h3><p>O site avisa quando você supera sua melhor carga em um exercício.</p></div>
-<div class="card"><h3>Dieta do dia</h3><p>Marque as refeições, troque opções e controle a água.</p></div>
-<div class="card"><h3>Gráficos de evolução</h3><p>Peso e frequência de treinos ao longo das semanas.</p></div>
-<div class="card"><h3>Calculadoras e backup</h3><p>Estimativa de 1RM, IMC e exportação dos seus dados.</p></div></div></section>
-<section class="sec" id="faq"><h2>Dúvidas comuns</h2>
-<details><summary>Preciso de cartão ou pagamento?</summary><p>Não. Você entra com sua conta Google e usa tudo.</p></details>
-<details><summary>Meus dados ficam salvos?</summary><p>Sim, na sua conta quando a sincronização em nuvem está ativa, e sempre neste navegador. Você também pode exportar um backup.</p></details>
-<details><summary>O plano substitui um profissional?</summary><p>Não. Ele é uma base inteligente. Para condições de saúde, procure um educador físico e um nutricionista.</p></details></section>
-<div class="cta"><h2>Seu próximo treino começa agora.</h2><p>Entre com o Google, responda o questionário e treine hoje.</p><button class="p" data-a="login">Entrar com Google</button></div>
-</div>
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-<div id="appw" class="app hide">
-<aside class="side" id="side"></aside>
-<main class="main" id="m"></main>
-</div>
-<footer>FORJA Academia. Planos e estimativas gerais, sem substituir avaliação de profissionais de educação física e nutrição.</footer>
-<div id="rest" class="hide"><span>Descanso</span><b id="rt">0:00</b><button class="gh sm" data-a="skip">Pular</button></div>
-<div id="toast" class="hide" role="status"></div>
+    <!-- ======================================================= -->
+    <!-- SIDEBAR DESKTOP                                         -->
+    <!-- ======================================================= -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#0E1310] border-r border-borderSubtle z-30">
+        <!-- Brand -->
+        <div class="h-18 px-5 py-5 flex items-center gap-3 border-b border-borderSubtle">
+            <div class="w-10 h-10 rounded-xl bg-emeraldMuted/70 border border-sage/40 flex items-center justify-center text-emeraldSoft">
+                <i class="fa-solid fa-leaf text-lg"></i>
+            </div>
+            <div class="leading-tight">
+                <span class="font-display font-extrabold text-lg tracking-tight text-white block">VERDANT <span class="text-emeraldSoft">IRON</span></span>
+                <span class="text-[11px] text-gray-400 font-medium">Performance & Nutrição</span>
+            </div>
+        </div>
 
-<script type="module">
-/* ===== FIREBASE: cole aqui o config do seu app web (Authentication > Google + Firestore) ===== */
-const cfg={apiKey:"",authDomain:"",projectId:"",appId:""};
-/* ====================================================================================== */
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let U=null,D={},V='painel',sess=null,fb=null,tm=null,tmr=0,svT;
-const iso=t=>new Date(t).toLocaleDateString('sv');
-const today=()=>iso(Date.now());
+        <!-- Menu -->
+        <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-gray-300 hover:bg-surfaceHover hover:text-white transition-all">
+                <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                <span>Visão Geral</span>
+            </button>
+            <button data-tab="treino" onclick="switchTab('treino')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-gray-300 hover:bg-surfaceHover hover:text-white transition-all">
+                <i class="fa-solid fa-dumbbell w-5 text-center"></i>
+                <span>Treino & Logger</span>
+            </button>
+            <button data-tab="dieta" onclick="switchTab('dieta')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-gray-300 hover:bg-surfaceHover hover:text-white transition-all">
+                <i class="fa-solid fa-utensils w-5 text-center"></i>
+                <span>Nutrição & Dieta</span>
+            </button>
+            <button data-tab="comunidade" onclick="switchTab('comunidade')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-gray-300 hover:bg-surfaceHover hover:text-white transition-all">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span>Comunidade</span>
+            </button>
+            <button data-tab="historico" onclick="switchTab('historico')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-gray-300 hover:bg-surfaceHover hover:text-white transition-all">
+                <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                <span>Histórico & Peso</span>
+            </button>
+        </nav>
 
-/* ---------- Auth e dados ---------- */
-(async()=>{
- if(!cfg.apiKey){const d=localStorage.getItem('f2demo');if(d)setUser(JSON.parse(d));return}
- try{
-  const[a,au,fs]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}.js`)));
-  const app=a.initializeApp(cfg);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
-  au.onAuthStateChanged(fb.auth,u=>setUser(u&&{id:u.uid,name:u.displayName||u.email,photo:u.photoURL}));
- }catch(e){$('#err').textContent='Não foi possível carregar o login. Verifique a conexão.'}
-})();
-async function login(){
- $('#err').textContent='';
- if(!fb){const u={id:'demo',name:'Visitante',photo:''};localStorage.setItem('f2demo',JSON.stringify(u));setUser(u);return}
- try{await fb.au.signInWithPopup(fb.auth,new fb.au.GoogleAuthProvider())}
- catch(e){$('#err').textContent='Login não concluído. Confira se o domínio está autorizado no Firebase.'}
-}
-async function logout(){if(fb)await fb.au.signOut(fb.auth);else{localStorage.removeItem('f2demo');setUser(null)}}
-async function setUser(u){
- U=u;D={};sess=null;stopRest();
- if(u){D=JSON.parse(localStorage.getItem('f2:'+u.id)||'{}');
-  if(fb)try{const s=await fb.fs.getDoc(fb.fs.doc(fb.db,'users',u.id));if(s.exists()){const r=JSON.parse(s.data().d);if((r.u||0)>(D.u||0))D=r}}catch(e){}}
- const on=!!u;$('#land').classList.toggle('hide',on);$('#appw').classList.toggle('hide',!on);
- $('#lnav').classList.toggle('hide',on);$('#bin').classList.toggle('hide',on);$('#bout').classList.toggle('hide',!on);
- $('#uname').classList.toggle('hide',!on);$('#av').classList.toggle('hide',!on||!u?.photo);
- if(on){$('#uname').textContent=u.name.split(' ')[0];$('#av').src=u.photo||'';go(D.prof?'painel':'perfil')}
-}
-function save(){
- D.u=Date.now();localStorage.setItem('f2:'+U.id,JSON.stringify(D));
- if(fb){clearTimeout(svT);svT=setTimeout(()=>fb.fs.setDoc(fb.fs.doc(fb.db,'users',U.id),{d:JSON.stringify(D)}).catch(()=>{}),800)}
-}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.add('hide'),3200)}
+        <!-- Ferramentas & Conta -->
+        <div class="p-3 border-t border-borderSubtle space-y-2">
+            <button onclick="openPlateCalcModal()" class="w-full v-btn-ghost py-2 px-3 rounded-xl text-xs font-medium flex items-center gap-2.5">
+                <i class="fa-solid fa-calculator text-emeraldSoft"></i>
+                <span>Calculadora de Anilhas</span>
+            </button>
+            <button onclick="openFirebaseConfigModal()" class="w-full v-btn-ghost py-2 px-3 rounded-xl text-xs font-medium flex items-center gap-2.5">
+                <i class="fa-solid fa-database text-sage"></i>
+                <span id="sync-status-label">Modo Local Ativo</span>
+            </button>
 
-/* ---------- Geradores ---------- */
-const G={peito:["Supino reto","Supino inclinado com halteres","Crucifixo","Crossover"],costas:["Puxada frontal","Remada curvada","Remada baixa","Pulldown com triângulo"],
-pernas:["Agachamento livre","Leg press","Cadeira extensora","Mesa flexora","Stiff"],ombros:["Desenvolvimento com halteres","Elevação lateral","Elevação frontal"],
-biceps:["Rosca direta","Rosca martelo"],triceps:["Tríceps corda","Tríceps testa"],core:["Prancha","Abdominal infra"]};
-const H={peito:["Flexão de braço","Flexão com pés elevados","Flexão diamante"],costas:["Remada com mochila","Remada invertida na mesa","Superman"],
-pernas:["Agachamento livre","Afundo","Agachamento búlgaro","Ponte de glúteo"],ombros:["Pike push-up","Elevação lateral com garrafas"],biceps:["Rosca com mochila","Rosca com garrafas"],
-triceps:["Mergulho na cadeira","Tríceps francês com mochila"],core:["Prancha","Abdominal infra"]};
-const BAN={joelho:["Agachamento livre","Leg press","Cadeira extensora","Afundo","Agachamento búlgaro"],ombro:["Desenvolvimento com halteres","Elevação frontal","Supino inclinado com halteres","Pike push-up","Crucifixo"],lombar:["Stiff","Remada curvada","Agachamento livre","Superman"]};
-const SAFE={joelho:"Ponte de glúteo",ombro:"Elevação lateral leve",lombar:"Remada apoiada no banco"};
-const SP={2:["Corpo todo A","Corpo todo B"],3:["Corpo todo A","Corpo todo B","Corpo todo C"],4:["Superior A","Inferior A","Superior B","Inferior B"],5:["Empurrar","Puxar","Pernas","Superior","Inferior"],6:["Empurrar","Puxar","Pernas","Empurrar","Puxar","Pernas"]};
-const GR={"Corpo":["peito","costas","pernas","ombros","core"],"Superior":["peito","costas","ombros","triceps","biceps"],"Inferior":["pernas","pernas","pernas","core"],"Empurrar":["peito","peito","ombros","triceps"],"Puxar":["costas","costas","biceps","biceps"],"Pernas":["pernas","pernas","pernas","core"]};
-const SC={hip:["8-12",75],emag:["12-15",45],for:["3-6",120]};
-function mkPlan(p){
- const lv=+p.niv,mx=+p.tmp+1+lv,src=p.loc==='home'?H:G,ban=BAN[p.lim]||[],[rp,rs]=SC[p.obj];
- const st=Math.max(2,(p.obj==='for'?4:3)+(lv==2?1:0)-(lv==0?1:0));
- return SP[p.dias].map((name,i)=>{const g=GR[Object.keys(GR).find(k=>name.startsWith(k))],u={},ex=[];
-  g.forEach(k=>{if(ex.length>=mx)return;const pool=src[k].filter(e=>!ban.includes(e)),j=u[k]??i%Math.max(pool.length,1);u[k]=j+1;
-   const n=pool.length?pool[j%pool.length]:SAFE[p.lim];if(!ex.some(x=>x.n===n))ex.push({n,sets:k==='core'?3:st,reps:k==='core'?'30-45 s':rp,rest:k==='core'?30:rs})});
-  if(p.obj==='emag')ex.push({n:p.loc==='home'?'Corrida no lugar':'Esteira ou bicicleta',sets:1,reps:'15-20 min',rest:0});
-  return{name,ex}});
-}
-const F={cafe:[["Ovos mexidos e pão integral","glu"],["Iogurte natural com aveia e banana","lac glu"],["Tapioca com ovo e café",""],["Mingau de aveia e fruta","glu"],["Cuscuz com ovo",""]],
-prin:[["Arroz, feijão, frango grelhado e salada","veg"],["Batata-doce, patinho e legumes","veg"],["Arroz integral, tofu grelhado e brócolis",""],["Macarrão integral, carne moída e salada","veg glu"],["Arroz, feijão, ovos e legumes",""],["Arroz, peixe assado e legumes","veg"],["Lentilha, quinoa e legumes",""]],
-lan:[["Fruta com pasta de amendoim",""],["Sanduíche de frango desfiado","veg glu"],["Iogurte com granola","lac glu"],["Castanhas e fruta",""],["Tapioca com queijo","lac"],["Ovos cozidos e fruta",""]]};
-const MN={3:["Café da manhã","Almoço","Jantar"],4:["Café da manhã","Almoço","Lanche","Jantar"],5:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar"],6:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar","Ceia"]};
-const MT={3:"cpp",4:"cplp",5:"clplp",6:"clplpl"};
-const MP={3:[.3,.4,.3],4:[.25,.35,.15,.25],5:[.22,.12,.3,.14,.22],6:[.2,.1,.27,.12,.21,.1]};
-function mkDiet(p){
- const w=+p.peso,bmr=10*w+6.25*+p.alt-5*+p.idade+(p.sex==='m'?5:-161),kcal=Math.round(bmr*+p.atv+ +p.meta);
- const pr=Math.round(w*(+p.meta<0?2:1.8)),ft=Math.round(w*.9),cb=Math.max(50,Math.round((kcal-pr*4-ft*9)/4)),n=+p.ref;
- const meals=MN[n].map((nm,i)=>{const t={c:'cafe',p:'prin',l:'lan'}[MT[n][i]],o=F[t].filter(x=>!x[1].split(' ').includes(p.res)).map(x=>x[0]);
-  return{nm,kcal:Math.round(kcal*MP[n][i]),opts:o,i:(i+ +p.idade)%o.length}});
- return{kcal,pr,cb,ft,meals,agua:Math.round(w*35)/1000};
-}
+            <div class="pt-2 flex items-center gap-3 px-2 py-2 rounded-xl bg-surface border border-borderSubtle">
+                <div id="side-user-avatar" class="w-9 h-9 rounded-full bg-emeraldMuted flex items-center justify-center text-emeraldSoft font-bold text-xs shrink-0">VI</div>
+                <div class="flex-1 min-w-0">
+                    <p id="side-user-name" class="text-xs font-semibold text-white truncate">Atleta</p>
+                    <p id="side-user-email" class="text-[11px] text-gray-400 truncate">Conta local</p>
+                </div>
+                <button onclick="openAuthModal()" title="Conta / Login" class="text-gray-400 hover:text-emeraldSoft p-1.5">
+                    <i class="fa-solid fa-right-to-bracket text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
 
-/* ---------- Telas ---------- */
-const NAV=[['painel','Painel'],['treino','Treino'],['dieta','Dieta'],['prog','Progresso'],['tools','Ferramentas'],['perfil','Meu perfil']];
-function go(v){if(!D.prof)v='perfil';V=v;$('#side').innerHTML=NAV.map(([k,t])=>`<button data-a="go" data-v="${k}" class="${k===v?'on':''}">${t}</button>`).join('');
- $('#m').innerHTML=VW[v]();scrollTo(0,0)}
-const sel=(n,l,o,v)=>`<label>${l}<select name="${n}">${o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></label>`;
-const num=(n,l,v,a,b,s)=>`<label>${l}<input name="${n}" type="number" min="${a}" max="${b}" step="${s||1}" value="${v}" required></label>`;
-const weekCount=()=>(D.logs||[]).filter(l=>Date.now()-l.t<7*864e5).length;
-const VW={
-perfil(){const p=D.prof||{nome:(U.name||'').split(' ')[0],sex:'m',idade:25,peso:75,alt:175,obj:'hip',niv:0,dias:3,loc:'gym',tmp:4,lim:'',atv:1.375,meta:300,ref:5,res:''};
- return`<h2>${D.prof?'Meu perfil':'Vamos montar seu plano'}</h2><p>Um questionário só gera seu treino e sua dieta. Você pode refazer quando quiser.</p>
-<form id="fO" style="display:block"><fieldset><legend>Sobre você</legend><div class="fg">
-<label>Nome<input name="nome" maxlength="30" value="${E(p.nome)}" required></label>${sel('sex','Sexo',[['m','Masculino'],['f','Feminino']],p.sex)}
-${num('idade','Idade',p.idade,14,90)}${num('peso','Peso (kg)',p.peso,35,250,.1)}${num('alt','Altura (cm)',p.alt,130,230)}</div></fieldset>
-<fieldset><legend>Treino</legend><div class="fg">
-${sel('obj','Objetivo',[['hip','Ganhar massa'],['emag','Emagrecer'],['for','Ganhar força']],p.obj)}${sel('niv','Nível',[[0,'Iniciante'],[1,'Intermediário'],[2,'Avançado']],p.niv)}
-${sel('dias','Dias por semana',[2,3,4,5,6].map(x=>[x,x]),p.dias)}${sel('loc','Local',[['gym','Academia'],['home','Em casa']],p.loc)}
-${sel('tmp','Tempo por treino',[[3,'30 min'],[4,'45 min'],[5,'60 min ou mais']],p.tmp)}${sel('lim','Limitação',[['','Nenhuma'],['joelho','Joelho'],['ombro','Ombro'],['lombar','Lombar']],p.lim)}</div></fieldset>
-<fieldset><legend>Dieta</legend><div class="fg">
-${sel('atv','Atividade no dia a dia',[[1.2,'Sedentário'],[1.375,'Leve'],[1.55,'Moderada'],[1.725,'Alta']],p.atv)}${sel('meta','Meta',[[300,'Ganhar massa'],[-400,'Emagrecer'],[0,'Manter peso']],p.meta)}
-${sel('ref','Refeições por dia',[3,4,5,6].map(x=>[x,x]),p.ref)}${sel('res','Restrição',[['','Nenhuma'],['veg','Vegetariano'],['lac','Sem lactose'],['glu','Sem glúten']],p.res)}</div></fieldset>
-<button class="p">${D.prof?'Atualizar plano':'Gerar treino e dieta'}</button><p class="note" style="margin-top:10px">Atualizar o plano substitui treino e dieta atuais. Seu histórico é mantido.</p></form>`},
-painel(){const l=D.logs||[],set=new Set(l.map(x=>iso(x.t))),dias=[...Array(28)].map((_,i)=>iso(Date.now()-(27-i)*864e5));
- const w=(D.w||[])[0],ni=l.length%D.plan.length,nx=D.plan[ni];
- return`<h2>Olá, ${E(D.prof.nome)}</h2><p>Seu painel de hoje.</p>
-<div class="kp"><div class="card"><b>${weekCount()}/${D.prof.dias}</b><small>treinos na semana</small></div><div class="card"><b>${l.length}</b><small>treinos no total</small></div>
-<div class="card"><b>${w?w.p.toFixed(1):D.prof.peso} kg</b><small>peso atual</small></div><div class="card"><b>${D.diet.kcal}</b><small>kcal por dia</small></div></div>
-<div class="card gl"><h3>Próximo treino: ${E(nx.name)}</h3><p style="margin:6px 0 14px">${nx.ex.length} exercícios. A última carga de cada um já vem preenchida.</p><button class="p" data-a="start" data-v="${ni}">Iniciar treino</button></div>
-<div class="card" style="margin-top:14px"><h3>Últimas 4 semanas</h3><div class="heat">${dias.map(d=>`<i class="${set.has(d)?'on':''}" title="${d}"></i>`).join('')}</div></div>`},
-treino(){
- if(sess)return renderSess();
- const i=+(D.sel||0),d=D.plan[i]||D.plan[0];
- return`<h2>Meu treino</h2><p>Escolha o dia e inicie para registrar suas séries.</p>
-<div class="tabs">${D.plan.map((x,k)=>`<button data-a="day" data-v="${k}" class="${k==i?'on':''}">Dia ${k+1}</button>`).join('')}</div>
-<div class="card gl"><h3>${E(d.name)}</h3><ul style="padding:0">${d.ex.map(e=>`<li><span>${E(e.n)}</span><em>${e.sets} x ${E(e.reps)}</em></li>`).join('')}</ul>
-<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="p" data-a="start" data-v="${i}">Iniciar este treino</button><button class="gh" data-a="print">Imprimir planilha</button></div></div>`},
-dieta(){const t=D.today&&D.today.d===today()?D.today:D.today={d:today(),m:[],w:0},df=D.diet;
- const done=t.m.filter(Boolean).length;
- return`<h2>Minha dieta</h2><p>Meta diária calculada para você. Marque o que já comeu.</p>
-<div class="kp"><div class="card"><b>${df.kcal}</b><small>kcal</small></div><div class="card"><b>${df.pr} g</b><small>proteína</small></div><div class="card"><b>${df.cb} g</b><small>carboidrato</small></div><div class="card"><b>${df.ft} g</b><small>gordura</small></div></div>
-<div class="card gl" style="margin-bottom:14px"><div class="meal"><h3>Água: ${(t.w/1000).toFixed(2)} de ${df.agua.toFixed(1)} L</h3><div><button class="gh sm" data-a="water" data-v="-250">-250</button> <button class="sm" data-a="water" data-v="250">+250 ml</button></div></div><div class="bar" style="margin-top:12px"><i style="width:${Math.min(100,t.w/df.agua/10)}%"></i></div></div>
-<p class="note" style="margin-bottom:10px">${done} de ${df.meals.length} refeições feitas</p>
-<div class="grid" style="margin-top:0">${df.meals.map((m,k)=>`<div class="card meal ${t.m[k]?'done':''}"><div><h3>${m.nm}</h3><b style="font-weight:500">${E(m.opts[m.i])}</b><p class="note">${m.kcal} kcal</p><button class="gh sm" style="margin-top:8px" data-a="swap" data-v="${k}">Trocar opção</button></div><button class="chk ${t.m[k]?'on':''}" data-a="meal" data-v="${k}" aria-label="Marcar refeição">${t.m[k]?'✓':''}</button></div>`).join('')}</div>`},
-prog(){const w=D.w||[],l=(D.logs||[]).slice().reverse().slice(0,8),pr=Object.entries(D.pr||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
- return`<h2>Progresso</h2><p>Registre seu peso e acompanhe a evolução.</p>
-<div class="card gl"><form id="fW"><label>Peso (kg)<input name="p" type="number" step=".1" min="30" max="300" required></label><label>Cintura em cm (opcional)<input name="c" type="number" step=".5" min="40" max="200"></label><button class="p">Registrar</button></form><div style="margin-top:16px">${chart(w)}</div>
-${w.slice(0,5).map((x,i)=>`<li><span>${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${x.p.toFixed(1)} kg${x.c?` · cintura ${x.c} cm`:''} <button class="gh sm" data-a="delw" data-v="${i}">Excluir</button></span></li>`).join('')}</div>
-<div class="grid"><div class="card"><h3>Recordes de carga</h3><ul style="padding:0;margin-top:8px">${pr.map(([n,k])=>`<li><span>${E(n)}</span><em>${k} kg</em></li>`).join('')||'<p>Conclua séries com carga para ver seus recordes.</p>'}</ul></div>
-<div class="card"><h3>Últimos treinos</h3><ul style="padding:0;margin-top:8px">${l.map(x=>`<li><span>${new Date(x.t).toLocaleDateString('pt-BR')} · ${E(x.day)}</span><em>${Math.round(x.vol)} kg</em></li>`).join('')||'<p>Nenhum treino registrado ainda.</p>'}</ul></div></div>
-<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="gh" data-a="exp">Exportar backup</button><label class="btn gh" style="cursor:pointer;display:inline-block">Importar backup<input type="file" id="imp" accept="application/json" class="hide"></label></div>`},
-tools(){return`<h2>Ferramentas</h2><p>Cálculos rápidos para o dia a dia.</p><div class="grid" style="margin-top:0">
-<div class="card gl"><h3>Estimativa de 1RM</h3><div class="fg" style="margin:12px 0"><label>Carga (kg)<input id="k1" type="number" value="60"></label><label>Repetições<input id="r1" type="number" value="8"></label></div><b id="o1" style="font:800 1.8rem 'Bricolage Grotesque';color:var(--g)"></b><p class="note">Fórmula de Epley. Vale para até cerca de 10 repetições.</p></div>
-<div class="card gl"><h3>IMC</h3><div class="fg" style="margin:12px 0"><label>Peso (kg)<input id="k2" type="number" value="${D.prof.peso}"></label><label>Altura (cm)<input id="r2" type="number" value="${D.prof.alt}"></label></div><b id="o2" style="font:800 1.8rem 'Bricolage Grotesque';color:var(--g)"></b><p class="note">O IMC é uma referência geral e não mede composição corporal.</p></div></div>`}
-};
-function chart(w){const p=[...w].reverse();if(p.length<2)return'<p class="note">Registre pelo menos dois pesos para ver o gráfico.</p>';
- const W=600,Hh=160,v=p.map(x=>x.p),mn=Math.min(...v)-1,mx=Math.max(...v)+1,xy=p.map((x,i)=>[20+i*(W-40)/(p.length-1),Hh-20-(x.p-mn)/(mx-mn)*(Hh-40)]);
- return`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Gráfico de peso"><polyline points="${xy.join(' ')}" fill="none" stroke="#5fcf9b" stroke-width="3" stroke-linejoin="round"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="#0a0e0c" stroke="#5fcf9b" stroke-width="2"/>`).join('')}</svg>`}
+    <!-- ======================================================= -->
+    <!-- HEADER MOBILE                                           -->
+    <!-- ======================================================= -->
+    <header class="lg:hidden sticky top-0 z-30 bg-[#0E1310]/95 backdrop-blur border-b border-borderSubtle px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emeraldMuted border border-sage/40 flex items-center justify-center text-emeraldSoft">
+                <i class="fa-solid fa-leaf text-sm"></i>
+            </div>
+            <span class="font-display font-extrabold text-base text-white">VERDANT <span class="text-emeraldSoft">IRON</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openPlateCalcModal()" class="p-2 rounded-lg bg-surface border border-borderSubtle text-gray-300" title="Calculadora de Anilhas">
+                <i class="fa-solid fa-calculator text-sm"></i>
+            </button>
+            <button onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-emeraldMuted/70 border border-sage/40 text-emeraldSoft text-xs font-semibold">
+                <i class="fa-solid fa-user mr-1"></i>Conta
+            </button>
+        </div>
+    </header>
 
-/* ---------- Sessão de treino ---------- */
-const lastKg=n=>(D.last||{})[n]||'';
-function renderSess(){const s=sess;
- return`<h2>${E(D.plan[s.i].name)}</h2><p>Preencha carga e repetições e toque no visto para concluir a série.</p>
-${s.ex.map((e,x)=>`<div class="card gl ex"><div class="hd"><h3>${E(e.n)}</h3><span class="note">descanso ${e.rest}s</span></div>${e.rows.map((r,y)=>`<div class="set ${r.ok?'ok':''}"><span>${y+1}</span><input data-c="kg" data-e="${x}" data-r="${y}" type="number" step=".5" min="0" placeholder="kg" value="${r.kg}"><input data-c="rp" data-e="${x}" data-r="${y}" type="number" min="0" placeholder="reps" value="${r.rp}"><button class="chk ${r.ok?'on':''}" data-a="ok" data-e="${x}" data-r="${y}" aria-label="Concluir série">${r.ok?'✓':''}</button></div>`).join('')}<button class="gh sm" data-a="addset" data-e="${x}" style="justify-self:start">+ Série</button></div>`).join('')}
-<div style="display:flex;gap:10px;margin-top:18px"><button class="p" data-a="fin">Finalizar treino</button><button class="gh" data-a="cancel">Cancelar</button></div>`}
-function startRest(s){stopRest();if(!s)return;tmr=s;$('#rest').classList.remove('hide');tick();tm=setInterval(()=>{tmr--;if(tmr<=0){stopRest();toast('Descanso encerrado. Próxima série!');navigator.vibrate?.(200)}else tick()},1000)}
-const tick=()=>$('#rt').textContent=`${Math.floor(tmr/60)}:${String(tmr%60).padStart(2,'0')}`;
-function stopRest(){clearInterval(tm);$('#rest').classList.add('hide')}
+    <!-- ======================================================= -->
+    <!-- CONTEÚDO PRINCIPAL                                      -->
+    <!-- ======================================================= -->
+    <main class="flex-1 lg:pl-64 pb-24 lg:pb-10">
+        <!-- Topbar Desktop Elegante -->
+        <header class="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between bg-[#0B0F0D]/85 backdrop-blur-md border-b border-borderSubtle">
+            <div class="flex items-center gap-3 text-xs text-gray-400">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-borderSubtle">
+                    <span id="topbar-dot" class="w-2 h-2 rounded-full bg-emeraldSoft"></span>
+                    <span id="topbar-status-text">Modo Local Ativo</span>
+                </span>
+                <span id="topbar-date" class="text-gray-400"></span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button onclick="openPlateCalcModal()" class="v-btn-ghost px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-emeraldSoft"></i> Anilhas
+                </button>
+                <button onclick="openFirebaseConfigModal()" class="v-btn-ghost px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-cloud text-sage"></i> Firebase
+                </button>
+                <button onclick="openAuthModal()" class="v-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-user"></i> <span id="topbar-user-btn">Entrar</span>
+                </button>
+            </div>
+        </header>
 
-/* ---------- Ações ---------- */
-const AC={
-login,logout,go:b=>go(b.dataset.v),
-day:b=>{D.sel=+b.dataset.v;save();go('treino')},print:()=>print(),
-start:b=>{const i=+b.dataset.v,d=D.plan[i];sess={i,ex:d.ex.map(e=>({n:e.n,rest:e.rest,rows:Array.from({length:e.sets},()=>({kg:lastKg(e.n),rp:'',ok:false}))})),t0:Date.now()};go('treino')},
-ok:b=>{const e=sess.ex[b.dataset.e],r=e.rows[b.dataset.r];r.ok=!r.ok;$('#m').innerHTML=renderSess();if(r.ok)startRest(e.rest);else stopRest()},
-addset:b=>{const e=sess.ex[b.dataset.e];e.rows.push({kg:e.rows.at(-1)?.kg||'',rp:'',ok:false});$('#m').innerHTML=renderSess()},
-cancel:()=>{if(confirm('Descartar este treino?')){sess=null;stopRest();go('treino')}},
-skip:stopRest,
-fin:()=>{let vol=0,n=0,rec=[];D.pr=D.pr||{};D.last=D.last||{};
- sess.ex.forEach(e=>{const ok=e.rows.filter(r=>r.ok&&+r.rp>0);ok.forEach(r=>{vol+=r.kg*r.rp;n++;if(+r.kg>(D.pr[e.n]||0)){if(D.pr[e.n])rec.push(e.n);D.pr[e.n]=+r.kg}});
-  const mk=Math.max(0,...ok.map(r=>+r.kg));if(mk)D.last[e.n]=mk});
- if(!n){toast('Conclua ao menos uma série com repetições.');return}
- (D.logs=D.logs||[]).push({t:Date.now(),day:D.plan[sess.i].name,vol,sets:n,min:Math.round((Date.now()-sess.t0)/6e4)});
- sess=null;stopRest();save();toast(rec.length?`Treino salvo. Novo recorde: ${[...new Set(rec)].join(', ')}!`:`Treino salvo: ${n} séries, ${Math.round(vol)} kg de volume.`);go('painel')},
-water:b=>{D.today.w=Math.max(0,D.today.w+ +b.dataset.v);save();go('dieta')},
-meal:b=>{const k=+b.dataset.v;D.today.m[k]=!D.today.m[k];save();go('dieta')},
-swap:b=>{const m=D.diet.meals[+b.dataset.v];m.i=(m.i+1)%m.opts.length;save();go('dieta')},
-delw:b=>{D.w.splice(+b.dataset.v,1);save();go('prog')},
-exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='forja-backup.json';a.click()}
-};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&AC[b.dataset.a])AC[b.dataset.a](b)});
-document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.c&&sess)sess.ex[t.dataset.e].rows[t.dataset.r][t.dataset.c]=t.value;
- if(V==='tools'&&['k1','r1','k2','r2'].includes(t.id))calc()});
-document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];if(!f)return;
- f.text().then(x=>{try{const o=JSON.parse(x);if(!o.prof||!o.plan)throw 0;D=o;save();toast('Backup importado.');go('painel')}catch{toast('Arquivo de backup inválido.')}})});
-document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- if(e.target.id==='fO'){const pr=D.prof;D.prof=f;D.plan=mkPlan(f);D.diet=mkDiet(f);D.sel=0;D.today=null;save();toast(pr?'Plano atualizado.':'Plano criado! Bom treino.');go('painel')}
- if(e.target.id==='fW'){(D.w=D.w||[]).unshift({t:Date.now(),p:+f.p,c:f.c?+f.c:0});save();go('prog')}});
-function calc(){const k=+$('#k1').value,r=+$('#r1').value;$('#o1').textContent=k>0&&r>0?`${Math.round(k*(1+r/30))} kg`:'';
- const p=+$('#k2').value,h=+$('#r2').value/100;if(p>0&&h>0){const i=p/h/h;$('#o2').textContent=`${i.toFixed(1)} · ${i<18.5?'abaixo do peso':i<25?'peso normal':i<30?'sobrepeso':'obesidade'}`}}
-new MutationObserver(()=>{if(V==='tools'&&$('#k1'))calc()}).observe($('#m'),{childList:true});
-</script>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+
+            <!-- =================================================== -->
+            <!-- ABA 1: VISÃO GERAL (DASHBOARD)                      -->
+            <!-- =================================================== -->
+            <section id="tab-dashboard" class="tab-view space-y-6">
+                <!-- Banner Hero com Imagem de Academia -->
+                <div class="relative rounded-2xl overflow-hidden border border-borderSubtle min-h-[200px] sm:min-h-[220px] flex items-center">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80" alt="Academia Verdant Iron" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">
+                    <div class="hero-overlay absolute inset-0"></div>
+                    <div class="relative z-10 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 w-full">
+                        <div class="space-y-2 max-w-xl">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emeraldMuted/70 border border-sage/40 text-emeraldSoft text-[11px] font-semibold">
+                                <i class="fa-solid fa-bolt"></i> Disciplina & Consistência
+                            </span>
+                            <h1 id="dash-hero-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Bem-vindo ao VERDANT IRON</h1>
+                            <p id="dash-date-label" class="text-sm text-gray-300">Carregando data...</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button onclick="switchTab('treino')" class="v-btn-primary px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-play text-xs"></i>
+                                <span>Iniciar Treino do Dia</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPIs em tempo real -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="v-card p-5 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-gray-400 font-medium">
+                            <span>Treinos na Semana</span>
+                            <i class="fa-solid fa-dumbbell text-emeraldSoft"></i>
+                        </div>
+                        <p id="kpi-week-workouts" class="font-display text-3xl font-bold text-white tabular">0</p>
+                        <p class="text-[11px] text-gray-500">Meta: <span id="kpi-week-goal">4</span> sessões</p>
+                    </div>
+
+                    <div class="v-card p-5 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-gray-400 font-medium">
+                            <span>Sequência (Streak)</span>
+                            <i class="fa-solid fa-fire text-emeraldSoft"></i>
+                        </div>
+                        <p id="kpi-streak" class="font-display text-3xl font-bold text-white tabular">0 <span class="text-sm font-medium text-gray-400">dias</span></p>
+                        <p class="text-[11px] text-gray-500">Consistência ativa</p>
+                    </div>
+
+                    <div class="v-card p-5 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-gray-400 font-medium">
+                            <span>Volume Total</span>
+                            <i class="fa-solid fa-weight-hanging text-emeraldSoft"></i>
+                        </div>
+                        <p id="kpi-total-volume" class="font-display text-3xl font-bold text-white tabular">0 <span class="text-sm font-medium text-gray-400">kg</span></p>
+                        <p class="text-[11px] text-gray-500">Somatório histórico</p>
+                    </div>
+
+                    <div class="v-card p-5 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-gray-400 font-medium">
+                            <span>Calorias Hoje</span>
+                            <i class="fa-solid fa-bowl-food text-emeraldSoft"></i>
+                        </div>
+                        <p id="kpi-diet-kcal" class="font-display text-3xl font-bold text-white tabular">0</p>
+                        <p class="text-[11px] text-gray-500">Meta: <span id="kpi-diet-target">2200</span> kcal</p>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Volume + Hidratação Interativa -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 v-card p-5 sm:p-6 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="font-display font-bold text-white text-lg">Volume de Treino (Últimas Sessões)</h2>
+                                <p class="text-xs text-gray-400">Total levantado em kg (séries × peso × repetições)</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emeraldMuted/50 text-emeraldSoft text-xs font-semibold">Chart.js</span>
+                        </div>
+                        <div class="relative flex-1 min-h-[240px]">
+                            <canvas id="volumeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Controle de Água -->
+                    <div class="v-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-display font-bold text-white text-lg">Hidratação</h2>
+                                <i class="fa-solid fa-droplet text-emeraldSoft"></i>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5">Meta diária baseada no seu peso</p>
+                        </div>
+
+                        <div class="text-center py-3">
+                            <p class="font-display text-4xl font-extrabold text-white tabular">
+                                <span id="water-current-ml">0</span><span class="text-lg font-medium text-gray-400"> ml</span>
+                            </p>
+                            <p class="text-xs text-gray-400 mt-1">de <span id="water-goal-ml" class="tabular text-emeraldSoft font-semibold">2800</span> ml</p>
+                            <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden border border-borderSubtle mt-4">
+                                <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sage to-emeraldSoft transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="addWater(-250)" class="v-btn-ghost py-2.5 rounded-xl text-xs font-semibold tabular">-250ml</button>
+                            <button onclick="addWater(250)" class="v-btn-primary py-2.5 rounded-xl text-xs font-semibold tabular">+250ml</button>
+                            <button onclick="addWater(500)" class="v-btn-primary py-2.5 rounded-xl text-xs font-semibold tabular">+500ml</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Atalhos Rápidos: Próximo Treino e Macros do Dia -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="v-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emeraldSoft">Treino Recomendado</span>
+                                <h3 id="dash-next-workout-title" class="font-display text-xl font-bold text-white mt-1">Configure sua Anamnese</h3>
+                                <p id="dash-next-workout-desc" class="text-xs text-gray-400 mt-1">Responda o questionário rápido para gerar sua divisão personalizada.</p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-surfaceHover border border-borderSubtle flex items-center justify-center text-emeraldSoft shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('treino')" class="v-btn-ghost w-full py-2.5 rounded-xl text-sm font-semibold">
+                            Abrir Treino & Logger <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="v-card p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emeraldSoft">Macros de Hoje</span>
+                                <h3 class="font-display text-xl font-bold text-white mt-0.5">Progresso Nutricional</h3>
+                            </div>
+                            <button onclick="switchTab('dieta')" class="text-xs text-emeraldSoft hover:underline font-medium">Ver dieta</button>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-300 font-medium">Proteínas</span>
+                                    <span id="dash-macro-p" class="tabular text-gray-400">0 / 160g</span>
+                                </div>
+                                <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden"><div id="dash-bar-p" class="h-full bg-emeraldSoft transition-all" style="width:0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-300 font-medium">Carboidratos</span>
+                                    <span id="dash-macro-c" class="tabular text-gray-400">0 / 240g</span>
+                                </div>
+                                <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden"><div id="dash-bar-c" class="h-full bg-sage transition-all" style="width:0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-300 font-medium">Gorduras</span>
+                                    <span id="dash-macro-g" class="tabular text-gray-400">0 / 65g</span>
+                                </div>
+                                <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden"><div id="dash-bar-g" class="h-full bg-teal-500 transition-all" style="width:0%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- ABA 2: TREINO & LOGGER (ESTILO STRONG / HEVY)       -->
+            <!-- =================================================== -->
+            <section id="tab-treino" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Treino & Logger Ativo</h1>
+                        <p class="text-sm text-gray-400 mt-0.5">Registre cargas, repetições e acompanhe seu descanso em tempo real.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openPlateCalcModal()" class="v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-emeraldSoft"></i> Anilhas
+                        </button>
+                        <button onclick="toggleWorkoutQuiz(true)" class="v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-emeraldSoft"></i> Nova Anamnese
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Anamnese / Questionário Inteligente de Treino -->
+                <div id="workout-quiz-card" class="v-card p-5 sm:p-7 space-y-5">
+                    <div class="flex items-center justify-between border-b border-borderSubtle pb-4">
+                        <div>
+                            <h2 class="font-display text-xl font-bold text-white">Anamnese de Treino Personalizado</h2>
+                            <p class="text-xs text-gray-400 mt-0.5">Geramos sua divisão (ABC, Upper/Lower, ABCD ou ABCDE) adaptada ao seu perfil.</p>
+                        </div>
+                        <span id="wq-step-badge" class="px-2.5 py-1 rounded-lg bg-emeraldMuted/60 text-emeraldSoft text-xs font-semibold tabular">Etapa 1 / 2</span>
+                    </div>
+
+                    <form id="workout-quiz-form" class="space-y-5">
+                        <!-- Etapa 1 -->
+                        <div id="wq-step-1" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Sexo Biológico</label>
+                                <select id="wq-sex" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="M">Masculino</option>
+                                    <option value="F">Feminino</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Idade</label>
+                                <input id="wq-age" type="number" min="14" max="90" value="24" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Peso (kg)</label>
+                                <input id="wq-weight" type="number" step="0.1" min="35" max="250" value="78" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Altura (cm)</label>
+                                <input id="wq-height" type="number" min="130" max="230" value="178" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                            </div>
+                        </div>
+
+                        <!-- Etapa 2 -->
+                        <div id="wq-step-2" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Objetivo Principal</label>
+                                <select id="wq-goal" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="Hipertrofia">Hipertrofia (Ganho de Massa)</option>
+                                    <option value="Força">Força Pura (Powerbuilding)</option>
+                                    <option value="Recomposição">Recomposição Corporal</option>
+                                    <option value="Emagrecimento">Emagrecimento & Definição</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Nível de Experiência</label>
+                                <select id="wq-level" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="Iniciante">Iniciante (0 - 6 meses)</option>
+                                    <option value="Intermediário" selected>Intermediário (6m - 2 anos)</option>
+                                    <option value="Avançado">Avançado (+2 anos)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Dias por Semana</label>
+                                <select id="wq-days" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="3">3 dias (ABC)</option>
+                                    <option value="4" selected>4 dias (Upper / Lower)</option>
+                                    <option value="5">5 dias (ABCDE)</option>
+                                    <option value="6">6 dias (ABC 2x)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Tempo por Sessão</label>
+                                <select id="wq-time" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                    <option value="45">45 minutos (Compacto)</option>
+                                    <option value="60" selected>60 minutos (Padrão)</option>
+                                    <option value="90">90 minutos (Completo)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-gray-400 font-medium mb-1.5">Restrições / Lesões Articulares</label>
+                                <input id="wq-injury" type="text" placeholder="Ex: desconforto no ombro, lombar, joelho (ou 'Nenhuma')" class="v-input w-full px-3.5 py-2.5 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <button type="button" id="wq-prev-btn" onclick="setWorkoutQuizStep(1)" class="v-btn-ghost px-4 py-2 rounded-xl text-sm font-medium hidden">
+                                <i class="fa-solid fa-arrow-left mr-1.5"></i> Voltar
+                            </button>
+                            <div class="ml-auto flex gap-2">
+                                <button type="button" id="wq-next-btn" onclick="setWorkoutQuizStep(2)" class="v-btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold">
+                                    Próxima Etapa <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                                </button>
+                                <button type="submit" id="wq-submit-btn" class="v-btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold hidden">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Gerar Planilha
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Seletor de Dias da Planilha + Logger Ativo -->
+                <div id="workout-active-area" class="hidden space-y-5">
+                    <!-- Abas dos treinos (A, B, C...) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div id="workout-day-tabs" class="flex flex-wrap gap-2"></div>
+                        <button onclick="openAddExerciseModal()" class="v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus text-emeraldSoft"></i> Adicionar Exercício
+                        </button>
+                    </div>
+
+                    <!-- Resumo do Treino Selecionado com Banner Visual -->
+                    <div class="relative rounded-2xl overflow-hidden border border-borderSubtle">
+                        <img id="active-day-img" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1200&q=80" alt="Treino" class="w-full h-36 sm:h-40 object-cover" onerror="this.style.display='none'">
+                        <div class="card-img-overlay absolute inset-0"></div>
+                        <div class="absolute inset-0 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div>
+                                <span id="active-day-code" class="text-xs font-semibold uppercase tracking-wider text-emeraldSoft">Treino A</span>
+                                <h2 id="active-day-title" class="font-display text-xl sm:text-2xl font-bold text-white">Peito, Ombros & Tríceps</h2>
+                                <p id="active-day-meta" class="text-xs text-gray-300 mt-0.5 tabular">0 séries concluídas • Volume: 0 kg</p>
+                            </div>
+                            <button onclick="finishAndSaveWorkout()" class="v-btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-check-double"></i> Finalizar e Salvar Treino
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Exercícios com Séries Editáveis -->
+                    <div id="active-exercises-list" class="space-y-4"></div>
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- ABA 3: NUTRIÇÃO & DIETA (ESTILO MYFITNESSPAL)       -->
+            <!-- =================================================== -->
+            <section id="tab-dieta" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Nutrição & Dieta</h1>
+                        <p class="text-sm text-gray-400 mt-0.5">Cálculo exato de TMB, TDEE, macros e registro diário com substituição de alimentos.</p>
+                    </div>
+                    <button onclick="toggleDietQuiz(true)" class="v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emeraldSoft"></i> Refazer Questionário
+                    </button>
+                </div>
+
+                <!-- Questionário de Dieta -->
+                <div id="diet-quiz-card" class="v-card p-5 sm:p-7 space-y-5">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-white">Avaliação Nutricional Inteligente</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Usa a equação de Mifflin-St Jeor para calcular suas metas diárias e gerar o cardápio.</p>
+                    </div>
+                    <form id="diet-quiz-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Peso (kg)</label>
+                            <input id="dq-weight" type="number" step="0.1" min="35" max="250" value="78" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Altura (cm)</label>
+                            <input id="dq-height" type="number" min="130" max="230" value="178" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Idade</label>
+                            <input id="dq-age" type="number" min="14" max="90" value="24" required class="v-input w-full px-3.5 py-2.5 text-sm tabular">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Sexo</label>
+                            <select id="dq-sex" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                <option value="M">Masculino</option>
+                                <option value="F">Feminino</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Nível de Atividade (NAF)</label>
+                            <select id="dq-naf" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                <option value="1.2">Sedentário (1.2)</option>
+                                <option value="1.375">Leve - 1-3x/sem (1.375)</option>
+                                <option value="1.55" selected>Moderado - 3-5x/sem (1.55)</option>
+                                <option value="1.725">Intenso - 6-7x/sem (1.725)</option>
+                                <option value="1.9">Atleta (1.9)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Objetivo</label>
+                            <select id="dq-goal" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                <option value="cutting">Déficit / Secar (-450 kcal)</option>
+                                <option value="manutencao" selected>Manutenção / Recomposição</option>
+                                <option value="bulking">Superávit / Bulking (+350 kcal)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Refeições por Dia</label>
+                            <select id="dq-meals" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                <option value="3">3 refeições</option>
+                                <option value="4" selected>4 refeições</option>
+                                <option value="5">5 refeições</option>
+                                <option value="6">6 refeições</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 font-medium mb-1.5">Preferência Alimentar</label>
+                            <select id="dq-pref" class="v-input w-full px-3.5 py-2.5 text-sm">
+                                <option value="onivoro">Onívoro (Tradicional)</option>
+                                <option value="sem_lactose">Sem Lactose</option>
+                                <option value="vegetariano">Vegetariano</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-4 pt-1">
+                            <button type="submit" class="v-btn-primary w-full py-3 rounded-xl text-sm font-semibold">
+                                <i class="fa-solid fa-calculator mr-1.5"></i> Calcular TMB, Macros e Gerar Cardápio
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Área do Plano Alimentar -->
+                <div id="diet-active-area" class="hidden space-y-6">
+                    <!-- Resumo de Metas e Consumo em tempo real -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                        <div class="v-card p-4 col-span-2 lg:col-span-1">
+                            <p class="text-[11px] text-gray-400 uppercase font-medium">Calorias</p>
+                            <p class="font-display text-2xl font-bold text-white tabular mt-1"><span id="diet-cons-kcal">0</span> <span class="text-xs text-gray-500">/ <span id="diet-meta-kcal">0</span></span></p>
+                            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden mt-2"><div id="diet-bar-kcal" class="h-full bg-emeraldSoft transition-all" style="width:0%"></div></div>
+                        </div>
+                        <div class="v-card p-4">
+                            <p class="text-[11px] text-gray-400 uppercase font-medium">Proteínas</p>
+                            <p class="font-display text-2xl font-bold text-white tabular mt-1"><span id="diet-cons-p">0</span><span class="text-xs text-gray-500"> / <span id="diet-meta-p">0</span>g</span></p>
+                            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden mt-2"><div id="diet-bar-p" class="h-full bg-emeraldSoft transition-all" style="width:0%"></div></div>
+                        </div>
+                        <div class="v-card p-4">
+                            <p class="text-[11px] text-gray-400 uppercase font-medium">Carboidratos</p>
+                            <p class="font-display text-2xl font-bold text-white tabular mt-1"><span id="diet-cons-c">0</span><span class="text-xs text-gray-500"> / <span id="diet-meta-c">0</span>g</span></p>
+                            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden mt-2"><div id="diet-bar-c" class="h-full bg-sage transition-all" style="width:0%"></div></div>
+                        </div>
+                        <div class="v-card p-4">
+                            <p class="text-[11px] text-gray-400 uppercase font-medium">Gorduras</p>
+                            <p class="font-display text-2xl font-bold text-white tabular mt-1"><span id="diet-cons-g">0</span><span class="text-xs text-gray-500"> / <span id="diet-meta-g">0</span>g</span></p>
+                            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden mt-2"><div id="diet-bar-g" class="h-full bg-teal-500 transition-all" style="width:0%"></div></div>
+                        </div>
+                        <div class="v-card p-4">
+                            <p class="text-[11px] text-gray-400 uppercase font-medium">TMB / Água</p>
+                            <p class="font-display text-xl font-bold text-white tabular mt-1"><span id="diet-tmb-val">0</span> <span class="text-xs text-gray-400">kcal</span></p>
+                            <p class="text-[11px] text-emeraldSoft mt-1 tabular">Água: <span id="diet-water-val">0</span> L/dia</p>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Refeições -->
+                    <div id="diet-meals-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <!-- Adicionar Alimento Extra -->
+                    <div class="v-card p-5 space-y-4">
+                        <h3 class="font-display font-bold text-white text-base">Adicionar Alimento Extra (Registro Rápido)</h3>
+                        <form id="custom-food-form" class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                            <input id="cf-name" type="text" required placeholder="Nome (ex: Banana)" class="v-input col-span-2 px-3 py-2 text-sm">
+                            <input id="cf-kcal" type="number" min="0" required placeholder="Kcal" class="v-input px-3 py-2 text-sm tabular">
+                            <input id="cf-p" type="number" min="0" step="0.1" required placeholder="Prot (g)" class="v-input px-3 py-2 text-sm tabular">
+                            <input id="cf-c" type="number" min="0" step="0.1" required placeholder="Carb (g)" class="v-input px-3 py-2 text-sm tabular">
+                            <input id="cf-g" type="number" min="0" step="0.1" required placeholder="Gord (g)" class="v-input px-3 py-2 text-sm tabular">
+                            <button type="submit" class="v-btn-primary col-span-2 sm:col-span-6 py-2.5 rounded-xl text-sm font-semibold">
+                                <i class="fa-solid fa-plus mr-1"></i> Registrar Alimento Extra
+                            </button>
+                        </form>
+                        <div id="custom-foods-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- ABA 4: COMUNIDADE / FEED DE RESULTADOS              -->
+            <!-- =================================================== -->
+            <section id="tab-comunidade" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Comunidade</h1>
+                        <p class="text-sm text-gray-400 mt-0.5">Compartilhe PRs, evolução de shape, treinos pagos e receitas.</p>
+                    </div>
+                </div>
+
+                <!-- Formulário de Post -->
+                <div class="v-card p-5 space-y-4">
+                    <form id="post-form" class="space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input id="post-title" type="text" required placeholder="Título (ex: Novo PR no Agachamento!)" class="v-input sm:col-span-2 px-3.5 py-2.5 text-sm">
+                            <select id="post-category" class="v-input px-3.5 py-2.5 text-sm">
+                                <option value="PR / Carga">PR / Carga</option>
+                                <option value="Shape / Evolução">Shape / Evolução</option>
+                                <option value="Treino Pago">Treino Pago</option>
+                                <option value="Dieta">Dieta</option>
+                            </select>
+                        </div>
+                        <textarea id="post-content" rows="2" required placeholder="Escreva os detalhes da sua conquista..." class="v-input w-full px-3.5 py-2.5 text-sm"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <label class="cursor-pointer v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2">
+                                    <i class="fa-solid fa-image text-emeraldSoft"></i>
+                                    <span>Foto</span>
+                                    <input id="post-file-input" type="file" accept="image/*" class="hidden">
+                                </label>
+                                <span id="post-file-status" class="text-xs text-gray-500">Nenhuma imagem</span>
+                            </div>
+                            <button type="submit" class="v-btn-primary px-5 py-2 rounded-xl text-sm font-semibold">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Publicar
+                            </button>
+                        </div>
+                        <div id="post-img-preview-box" class="hidden relative w-32 h-32 rounded-xl overflow-hidden border border-borderSubtle">
+                            <img id="post-img-preview" src="" class="w-full h-full object-cover">
+                            <button type="button" onclick="clearPostImage()" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/80 text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Filtros -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterPosts('Todos')" class="post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emeraldMuted/70 text-emeraldSoft border border-sage/40">Todos</button>
+                    <button onclick="filterPosts('PR / Carga')" class="post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold v-btn-ghost">PR / Carga</button>
+                    <button onclick="filterPosts('Shape / Evolução')" class="post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold v-btn-ghost">Shape / Evolução</button>
+                    <button onclick="filterPosts('Treino Pago')" class="post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold v-btn-ghost">Treino Pago</button>
+                    <button onclick="filterPosts('Dieta')" class="post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold v-btn-ghost">Dieta</button>
+                </div>
+
+                <!-- Feed -->
+                <div id="posts-feed" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- ABA 5: HISTÓRICO & EVOLUÇÃO CORPORAL                -->
+            <!-- =================================================== -->
+            <section id="tab-historico" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Histórico & Evolução</h1>
+                        <p class="text-sm text-gray-400 mt-0.5">Acompanhe seu peso corporal, sessões salvas e faça backup em JSON.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportBackupJSON()" class="v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-download text-emeraldSoft"></i> Exportar JSON
+                        </button>
+                        <label class="cursor-pointer v-btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-upload text-emeraldSoft"></i> Importar JSON
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="resetAllData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-950/40 border border-red-800/50 text-red-300 hover:bg-red-900/50 flex items-center gap-2">
+                            <i class="fa-solid fa-trash-can"></i> Resetar Dados
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Evolução de Peso Corporal -->
+                <div class="v-card p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-white text-lg">Peso Corporal</h2>
+                            <p class="text-xs text-gray-400">Registre sua pesagem para atualizar o gráfico.</p>
+                        </div>
+                        <form id="weight-log-form" class="flex items-center gap-2">
+                            <input id="wl-input" type="number" step="0.1" min="30" max="250" required placeholder="Ex: 78.5" class="v-input w-28 px-3 py-2 text-sm tabular">
+                            <button type="submit" class="v-btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Registrar</button>
+                        </form>
+                    </div>
+                    <div class="h-60 relative">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Histórico de Sessões de Treino -->
+                <div class="v-card p-5 sm:p-6 space-y-4">
+                    <h2 class="font-display font-bold text-white text-lg">Sessões de Treino Finalizadas</h2>
+                    <div id="workout-history-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- BOTTOM NAV MOBILE                                       -->
+    <!-- ======================================================= -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-[#0E1310]/95 backdrop-blur border-t border-borderSubtle h-16 flex items-center justify-around z-30">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mob-nav-item active flex flex-col items-center gap-1 text-gray-400 text-[10px] font-medium">
+            <i class="fa-solid fa-chart-pie text-base"></i><span>Início</span>
+        </button>
+        <button data-tab="treino" onclick="switchTab('treino')" class="mob-nav-item flex flex-col items-center gap-1 text-gray-400 text-[10px] font-medium">
+            <i class="fa-solid fa-dumbbell text-base"></i><span>Treino</span>
+        </button>
+        <button data-tab="dieta" onclick="switchTab('dieta')" class="mob-nav-item flex flex-col items-center gap-1 text-gray-400 text-[10px] font-medium">
+            <i class="fa-solid fa-utensils text-base"></i><span>Dieta</span>
+        </button>
+        <button data-tab="comunidade" onclick="switchTab('comunidade')" class="mob-nav-item flex flex-col items-center gap-1 text-gray-400 text-[10px] font-medium">
+            <i class="fa-solid fa-users text-base"></i><span>Feed</span>
+        </button>
+        <button data-tab="historico" onclick="switchTab('historico')" class="mob-nav-item flex flex-col items-center gap-1 text-gray-400 text-[10px] font-medium">
+            <i class="fa-solid fa-clock-rotate-left text-base"></i><span>Histórico</span>
+        </button>
+    </nav>
+
+    <!-- ======================================================= -->
+    <!-- CRONÔMETRO DE DESCANSO FLUTUANTE                        -->
+    <!-- ======================================================= -->
+    <div id="rest-timer-widget" class="fixed bottom-20 lg:bottom-6 right-4 z-40 hidden w-64 v-card border-sage/60 shadow-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emeraldSoft uppercase tracking-wider"><i class="fa-solid fa-stopwatch mr-1"></i>Descanso</span>
+            <button onclick="stopRestTimer()" class="text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="text-center">
+            <p id="rest-timer-display" class="font-display text-4xl font-extrabold text-white tabular">01:30</p>
+        </div>
+        <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+            <div id="rest-timer-bar" class="h-full bg-emeraldSoft transition-all duration-1000" style="width: 100%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button id="rest-pause-btn" onclick="togglePauseRestTimer()" class="v-btn-ghost py-1.5 rounded-lg font-medium"><i class="fa-solid fa-pause mr-1"></i>Pausar</button>
+            <button onclick="addRestSeconds(30)" class="v-btn-ghost py-1.5 rounded-lg font-medium">+30s</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="startRestTimer(60)" class="v-btn-ghost py-1 rounded-lg">60s</button>
+            <button onclick="startRestTimer(90)" class="v-btn-ghost py-1 rounded-lg">90s</button>
+            <button onclick="startRestTimer(120)" class="v-btn-ghost py-1 rounded-lg">120s</button>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: CALCULADORA DE ANILHAS (PLATE CALCULATOR)        -->
+    <!-- ======================================================= -->
+    <div id="plate-calc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="v-card w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white"><i class="fa-solid fa-calculator text-emeraldSoft mr-2"></i>Calculadora de Anilhas</h3>
+                <button onclick="closeModal('plate-calc-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Peso Total (kg)</label>
+                    <input id="pc-total" type="number" step="0.5" value="100" oninput="calculatePlates()" class="v-input w-full px-3 py-2 text-sm tabular">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Peso da Barra (kg)</label>
+                    <select id="pc-bar" onchange="calculatePlates()" class="v-input w-full px-3 py-2 text-sm tabular">
+                        <option value="20">Olímpica (20 kg)</option>
+                        <option value="15">Feminina (15 kg)</option>
+                        <option value="12">W / EZ (12 kg)</option>
+                        <option value="10">Padrão (10 kg)</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Visualização gráfica de um lado da barra -->
+            <div class="v-card-elevated p-4 space-y-3">
+                <p class="text-xs text-gray-400">Anilhas por <strong>cada lado</strong> da barra:</p>
+                <div id="pc-bar-visual" class="flex items-center justify-center min-h-[76px] gap-1 py-2 overflow-x-auto"></div>
+                <div id="pc-result" class="flex flex-wrap gap-2 justify-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: ADICIONAR EXERCÍCIO                              -->
+    <!-- ======================================================= -->
+    <div id="add-ex-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="v-card w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white">Adicionar Exercício</h3>
+                <button onclick="closeModal('add-ex-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="ex-search" type="text" oninput="renderExerciseLibrary()" placeholder="Buscar exercício..." class="v-input w-full px-3 py-2 text-sm">
+            <div id="ex-library-list" class="max-h-64 overflow-y-auto space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: AUTENTICAÇÃO (FIREBASE AUTH)                     -->
+    <!-- ======================================================= -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="v-card w-full max-w-md p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white">Conta VERDANT IRON</h3>
+                    <p class="text-xs text-gray-400">Sincronize seus dados na nuvem com segurança.</p>
+                </div>
+                <button onclick="closeModal('auth-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <button onclick="handleGoogleLogin()" class="w-full py-2.5 rounded-xl bg-white text-gray-900 font-semibold text-sm flex items-center justify-center gap-2.5 hover:bg-gray-100 transition-colors">
+                <i class="fa-brands fa-google text-red-500"></i> Entrar com Google
+            </button>
+
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-borderSubtle"></div>
+                <span class="mx-3 text-[11px] text-gray-500 uppercase">ou e-mail e senha</span>
+                <div class="flex-grow border-t border-borderSubtle"></div>
+            </div>
+
+            <form id="auth-form" class="space-y-3">
+                <input id="auth-email" type="email" required placeholder="Seu e-mail" class="v-input w-full px-3.5 py-2.5 text-sm">
+                <input id="auth-pass" type="password" required minlength="6" placeholder="Senha (mín. 6 caracteres)" class="v-input w-full px-3.5 py-2.5 text-sm">
+                <button id="auth-submit-btn" type="submit" class="v-btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Entrar</button>
+            </form>
+
+            <div class="flex items-center justify-between text-xs text-gray-400">
+                <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-emeraldSoft hover:underline font-medium">Criar nova conta</button>
+                <button onclick="handleLogout()" id="auth-logout-btn" class="text-red-400 hover:underline hidden">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: CONFIGURAÇÃO FIREBASE (GITHUB PAGES)             -->
+    <!-- ======================================================= -->
+    <div id="firebase-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="v-card w-full max-w-lg p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white"><i class="fa-solid fa-database text-emeraldSoft mr-2"></i>Conectar seu Firebase</h3>
+                <button onclick="closeModal('firebase-config-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-gray-400 leading-relaxed">
+                Enquanto não vincular seu Firebase, tudo funciona 100% no seu navegador (<code class="text-emeraldSoft">localStorage</code>). Se hospedar no GitHub Pages e quiser sincronização na nuvem + Login Google real, cole abaixo o JSON do seu <code class="text-emeraldSoft">firebaseConfig</code>.
+            </p>
+            <textarea id="fb-config-input" rows="7" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }' class="v-input w-full p-3 text-xs font-mono"></textarea>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="clearFirebaseConfig()" class="v-btn-ghost px-4 py-2 rounded-xl text-xs font-semibold">Usar Só Local</button>
+                <button onclick="saveFirebaseConfig()" class="v-btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Salvar e Conectar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SCRIPT PRINCIPAL (MÓDULO ES + FIREBASE v11)             -->
+    <!-- ======================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, GoogleAuthProvider, signInWithPopup, 
+            createUserWithEmailAndPassword, signInWithEmailAndPassword, 
+            signOut, onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ------------------------------------------------------------
+        // ESTADO GLOBAL PERSISTENTE (LOCALSTORAGE + FIRESTORE)
+        // ------------------------------------------------------------
+        const STORAGE_KEY = 'verdant_iron_state_v1';
+        const todayKey = () => new Date().toISOString().slice(0, 10);
+
+        const defaultState = {
+            workoutPlan: null,
+            activeDayIndex: 0,
+            workoutHistory: [],
+            dietPlan: null,
+            dietCheckedMeals: {}, // { 'YYYY-MM-DD': [0, 2] }
+            customFoods: {},      // { 'YYYY-MM-DD': [{name, kcal, p, c, g}] }
+            waterLogs: {},        // { 'YYYY-MM-DD': ml }
+            weightLogs: [
+                { date: new Date(Date.now() - 86400000 * 14).toISOString().slice(0,10), weight: 79.4 },
+                { date: new Date(Date.now() - 86400000 * 7).toISOString().slice(0,10), weight: 78.8 },
+                { date: todayKey(), weight: 78.2 }
+            ],
+            posts: [
+                {
+                    id: 'seed-1',
+                    title: 'Meta de consistência batida!',
+                    category: 'Treino Pago',
+                    content: 'Quarto treino concluído na semana com progressão de carga no supino inclinado. O cronômetro de descanso ajuda demais a manter o foco.',
+                    author: 'Equipe Verdant',
+                    likes: 5,
+                    comments: [{ author: 'Rafael', text: 'Excelente constância!' }],
+                    createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
+                    image: null
+                }
+            ],
+            activeFilter: 'Todos'
+        };
+
+        let state = loadState();
+        let fbAuth = null, fbDb = null, currentUser = null;
+        let isRegisterMode = false;
+        let pendingPostImage = null;
+        let volumeChartInst = null, weightChartInst = null;
+        let restTimerInterval = null, restTotalSec = 90, restRemainingSec = 90, restPaused = false;
+
+        // Imagens ilustrativas de treino e refeições (Unsplash)
+        const WORKOUT_IMAGES = [
+            "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80"
+        ];
+        const MEAL_IMAGES = {
+            "Café da Manhã": "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80",
+            "Almoço": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+            "Lanche Pré-Treino": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80",
+            "Jantar": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+            "Ceia": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80"
+        };
+
+        // Som suave de fim de descanso via Web Audio API
+        function playSoftBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(528, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } catch {}
+        }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (fbDb && currentUser) {
+                    setDoc(doc(fbDb, 'verdant_users', currentUser.uid), { state, updatedAt: new Date().toISOString() }).catch(() => {});
+                }
+            } catch (e) {
+                console.warn('Erro ao salvar estado:', e);
+            }
+        }
+
+        // ------------------------------------------------------------
+        // FIREBASE OPCIONAL (CONFIGURÁVEL PELO USUÁRIO)
+        // ------------------------------------------------------------
+        function initFirebaseIfConfigured() {
+            try {
+                const savedCfg = localStorage.getItem('verdant_fb_config');
+                if (!savedCfg) return;
+                const config = JSON.parse(savedCfg);
+                const app = initializeApp(config);
+                fbAuth = getAuth(app);
+                fbDb = getFirestore(app);
+                document.getElementById('sync-status-label').textContent = 'Nuvem Configurada';
+
+                onAuthStateChanged(fbAuth, async (user) => {
+                    currentUser = user;
+                    updateAuthUI(user);
+                    if (user) {
+                        const snap = await getDoc(doc(fbDb, 'verdant_users', user.uid));
+                        if (snap.exists() && snap.data().state) {
+                            state = { ...structuredClone(defaultState), ...snap.data().state };
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                            renderAll();
+                            showToast('Dados sincronizados da nuvem!', 'success');
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Config Firebase inválida:', err);
+            }
+        }
+
+        function updateAuthUI(user) {
+            const nameEl = document.getElementById('side-user-name');
+            const emailEl = document.getElementById('side-user-email');
+            const avEl = document.getElementById('side-user-avatar');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+            const topBtn = document.getElementById('topbar-user-btn');
+            const topStatus = document.getElementById('topbar-status-text');
+            if (user) {
+                const name = user.displayName || user.email?.split('@')[0] || 'Atleta';
+                nameEl.textContent = name;
+                emailEl.textContent = user.email || 'Conectado';
+                avEl.textContent = name.slice(0,2).toUpperCase();
+                logoutBtn.classList.remove('hidden');
+                if (topBtn) topBtn.textContent = name;
+                if (topStatus) topStatus.textContent = 'Nuvem Sincronizada';
+                const hero = document.getElementById('dash-hero-title');
+                if (hero) hero.textContent = `Olá, ${name}! Bora treinar.`;
+            } else {
+                nameEl.textContent = 'Atleta';
+                emailEl.textContent = 'Conta local';
+                avEl.textContent = 'VI';
+                logoutBtn.classList.add('hidden');
+                if (topBtn) topBtn.textContent = 'Entrar';
+                if (topStatus) topStatus.textContent = 'Modo Local Ativo';
+                const hero = document.getElementById('dash-hero-title');
+                if (hero) hero.textContent = 'Bem-vindo ao VERDANT IRON';
+            }
+        }
+
+        window.openFirebaseConfigModal = () => {
+            const saved = localStorage.getItem('verdant_fb_config') || '';
+            document.getElementById('fb-config-input').value = saved;
+            openModal('firebase-config-modal');
+        };
+        window.saveFirebaseConfig = () => {
+            try {
+                const raw = document.getElementById('fb-config-input').value.trim();
+                JSON.parse(raw);
+                localStorage.setItem('verdant_fb_config', raw);
+                closeModal('firebase-config-modal');
+                showToast('Firebase salvo! Recarregando conexão...', 'success');
+                setTimeout(() => location.reload(), 800);
+            } catch {
+                showToast('JSON inválido. Cole o objeto firebaseConfig correto.', 'error');
+            }
+        };
+        window.clearFirebaseConfig = () => {
+            localStorage.removeItem('verdant_fb_config');
+            closeModal('firebase-config-modal');
+            showToast('Modo local restaurado.', 'info');
+            setTimeout(() => location.reload(), 500);
+        };
+
+        window.openAuthModal = () => openModal('auth-modal');
+        window.toggleAuthMode = () => {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Criar Conta' : 'Entrar';
+            document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? 'Já tenho conta' : 'Criar nova conta';
+        };
+        window.handleGoogleLogin = async () => {
+            if (!fbAuth) { closeModal('auth-modal'); openFirebaseConfigModal(); return showToast('Configure seu Firebase para Login Google.', 'info'); }
+            try {
+                await signInWithPopup(fbAuth, new GoogleAuthProvider());
+                closeModal('auth-modal');
+                showToast('Login com Google realizado!', 'success');
+            } catch (e) { showToast(e.message, 'error'); }
+        };
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!fbAuth) { closeModal('auth-modal'); openFirebaseConfigModal(); return showToast('Configure seu Firebase para login em nuvem.', 'info'); }
+            const email = document.getElementById('auth-email').value;
+            const pass = document.getElementById('auth-pass').value;
+            try {
+                if (isRegisterMode) await createUserWithEmailAndPassword(fbAuth, email, pass);
+                else await signInWithEmailAndPassword(fbAuth, email, pass);
+                closeModal('auth-modal');
+                showToast('Autenticação concluída!', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+        window.handleLogout = async () => {
+            if (!fbAuth) return;
+            await signOut(fbAuth);
+            closeModal('auth-modal');
+            showToast('Você saiu da conta.', 'info');
+        };
+
+        // ------------------------------------------------------------
+        // HELPERS DE UI (TABS, MODAIS, TOAST)
+        // ------------------------------------------------------------
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tab}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item, .mob-nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            if (tab === 'dashboard') renderDashboard();
+            if (tab === 'historico') renderHistoryAndWeight();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openModal = (id) => {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden'); el.classList.add('flex');
+        };
+        window.closeModal = (id) => {
+            const el = document.getElementById(id);
+            el.classList.add('hidden'); el.classList.remove('flex');
+        };
+
+        window.showToast = (msg, type = 'success') => {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            const icon = type === 'error' ? 'fa-circle-exclamation text-red-400' : type === 'info' ? 'fa-circle-info text-emeraldSoft' : 'fa-circle-check text-emeraldSoft';
+            t.className = 'pointer-events-auto v-card border-sage/50 px-4 py-3 text-sm text-white shadow-xl flex items-center gap-3 transition-all duration-300';
+            t.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3200);
+        };
+
+        // ------------------------------------------------------------
+        // DASHBOARD, ÁGUA E GRÁFICO DE VOLUME
+        // ------------------------------------------------------------
+        window.addWater = (ml) => {
+            const key = todayKey();
+            state.waterLogs[key] = Math.max(0, (state.waterLogs[key] || 0) + ml);
+            saveState();
+            renderDashboard();
+        };
+
+        function getConsumedNutritionToday() {
+            const key = todayKey();
+            let kcal = 0, p = 0, c = 0, g = 0;
+            const checked = state.dietCheckedMeals[key] || [];
+            if (state.dietPlan) {
+                checked.forEach(idx => {
+                    const m = state.dietPlan.meals[idx];
+                    if (m) { kcal += m.kcal; p += m.p; c += m.c; g += m.g; }
+                });
+            }
+            (state.customFoods[key] || []).forEach(f => {
+                kcal += Number(f.kcal); p += Number(f.p); c += Number(f.c); g += Number(f.g);
+            });
+            return { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), g: Math.round(g) };
+        }
+
+        function renderDashboard() {
+            const opts = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+            const dateStr = new Date().toLocaleDateString('pt-BR', opts);
+            document.getElementById('dash-date-label').textContent = dateStr;
+            const topDate = document.getElementById('topbar-date');
+            if (topDate) topDate.textContent = dateStr;
+
+            // KPIs
+            const weekAgo = Date.now() - 7 * 86400000;
+            const weekWorkouts = state.workoutHistory.filter(w => new Date(w.date).getTime() >= weekAgo).length;
+            const totalVol = state.workoutHistory.reduce((acc, w) => acc + (w.totalVolume || 0), 0);
+
+            document.getElementById('kpi-week-workouts').textContent = weekWorkouts;
+            document.getElementById('kpi-week-goal').textContent = state.workoutPlan?.days || 4;
+            document.getElementById('kpi-streak').innerHTML = `${Math.min(state.workoutHistory.length, 30)} <span class="text-sm font-medium text-gray-400">sessões</span>`;
+            document.getElementById('kpi-total-volume').innerHTML = `${totalVol.toLocaleString('pt-BR')} <span class="text-sm font-medium text-gray-400">kg</span>`;
+
+            // Dieta KPIs
+            const cons = getConsumedNutritionToday();
+            const metaKcal = state.dietPlan?.targetKcal || 2200;
+            const metaP = state.dietPlan?.proteinG || 160;
+            const metaC = state.dietPlan?.carbsG || 240;
+            const metaG = state.dietPlan?.fatG || 65;
+
+            document.getElementById('kpi-diet-kcal').textContent = cons.kcal;
+            document.getElementById('kpi-diet-target').textContent = metaKcal;
+            document.getElementById('dash-macro-p').textContent = `${cons.p} / ${metaP}g`;
+            document.getElementById('dash-macro-c').textContent = `${cons.c} / ${metaC}g`;
+            document.getElementById('dash-macro-g').textContent = `${cons.g} / ${metaG}g`;
+            document.getElementById('dash-bar-p').style.width = `${Math.min(100, (cons.p / metaP) * 100)}%`;
+            document.getElementById('dash-bar-c').style.width = `${Math.min(100, (cons.c / metaC) * 100)}%`;
+            document.getElementById('dash-bar-g').style.width = `${Math.min(100, (cons.g / metaG) * 100)}%`;
+
+            // Água
+            const waterGoalMl = Math.round((state.dietPlan?.waterL || 2.8) * 1000);
+            const curWater = state.waterLogs[todayKey()] || 0;
+            document.getElementById('water-current-ml').textContent = curWater;
+            document.getElementById('water-goal-ml').textContent = waterGoalMl;
+            document.getElementById('water-progress-bar').style.width = `${Math.min(100, (curWater / waterGoalMl) * 100)}%`;
+
+            // Próximo treino
+            if (state.workoutPlan) {
+                const day = state.workoutPlan.schedule[state.activeDayIndex] || state.workoutPlan.schedule[0];
+                document.getElementById('dash-next-workout-title').textContent = `${day.code} — ${day.title}`;
+                document.getElementById('dash-next-workout-desc').textContent = `${day.exercises.length} exercícios • Divisão ${state.workoutPlan.goal}`;
+            }
+
+            // Gráfico de Volume (Chart.js)
+            const ctx = document.getElementById('volumeChart');
+            const recent = [...state.workoutHistory].slice(-7);
+            const labels = recent.length ? recent.map(w => new Date(w.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })) : ['Sem 1', 'Sem 2', 'Sem 3', 'Hoje'];
+            const data = recent.length ? recent.map(w => w.totalVolume) : [0, 0, 0, 0];
+
+            if (volumeChartInst) volumeChartInst.destroy();
+            volumeChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Volume (kg)',
+                        data,
+                        backgroundColor: 'rgba(46, 158, 99, 0.45)',
+                        borderColor: '#34D399',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 11 } } },
+                        y: { grid: { color: '#1F2A24' }, ticks: { color: '#9CA3AF', font: { size: 11 } }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // ------------------------------------------------------------
+        // TREINO & LOGGER (ESTILO STRONG / HEVY)
+        // ------------------------------------------------------------
+        window.setWorkoutQuizStep = (step) => {
+            document.getElementById('wq-step-1').classList.toggle('hidden', step !== 1);
+            document.getElementById('wq-step-2').classList.toggle('hidden', step !== 2);
+            document.getElementById('wq-prev-btn').classList.toggle('hidden', step === 1);
+            document.getElementById('wq-next-btn').classList.toggle('hidden', step === 2);
+            document.getElementById('wq-submit-btn').classList.toggle('hidden', step !== 2);
+            document.getElementById('wq-step-badge').textContent = `Etapa ${step} / 2`;
+        };
+        window.toggleWorkoutQuiz = (show) => {
+            document.getElementById('workout-quiz-card').classList.toggle('hidden', !show);
+            if (show) setWorkoutQuizStep(1);
+        };
+
+        document.getElementById('workout-quiz-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const goal = document.getElementById('wq-goal').value;
+            const level = document.getElementById('wq-level').value;
+            const days = parseInt(document.getElementById('wq-days').value);
+            const repsBase = goal === 'Força' ? 5 : goal === 'Emagrecimento' ? 14 : 10;
+            const setsBase = level === 'Iniciante' ? 3 : 4;
+            const restBase = goal === 'Força' ? 120 : goal === 'Emagrecimento' ? 60 : 90;
+
+            const makeEx = (name, rpe = '8') => ({
+                name, rest: restBase, rpe,
+                sets: Array.from({ length: setsBase }, () => ({ weight: 20, reps: repsBase, done: false }))
+            });
+
+            const splits = {
+                3: [
+                    { code: 'Treino A', title: 'Empurrar (Peito/Ombro/Tríceps)', exercises: [makeEx('Supino Reto com Barra'), makeEx('Supino Inclinado com Halteres'), makeEx('Desenvolvimento com Halteres'), makeEx('Elevação Lateral', '9'), makeEx('Tríceps Corda na Polia')] },
+                    { code: 'Treino B', title: 'Puxar (Costas/Bíceps)', exercises: [makeEx('Puxada Alta na Polia'), makeEx('Remada Curvada com Barra'), makeEx('Remada Baixa Triângulo'), makeEx('Rosca Direta Barra W'), makeEx('Rosca Martelo')] },
+                    { code: 'Treino C', title: 'Pernas Completas & Core', exercises: [makeEx('Agachamento Livre'), makeEx('Leg Press 45°'), makeEx('Cadeira Extensora'), makeEx('Mesa Flexora'), makeEx('Panturrilha em Pé')] }
+                ],
+                4: [
+                    { code: 'Upper A', title: 'Superiores (Foco Peito/Costas)', exercises: [makeEx('Supino Reto com Barra'), makeEx('Remada Curvada com Barra'), makeEx('Desenvolvimento com Halteres'), makeEx('Puxada Alta na Polia'), makeEx('Tríceps Corda na Polia')] },
+                    { code: 'Lower A', title: 'Inferiores (Foco Quadríceps)', exercises: [makeEx('Agachamento Livre'), makeEx('Leg Press 45°'), makeEx('Cadeira Extensora'), makeEx('Mesa Flexora'), makeEx('Panturrilha em Pé')] },
+                    { code: 'Upper B', title: 'Superiores (Foco Ombro/Braços)', exercises: [makeEx('Supino Inclinado com Halteres'), makeEx('Remada Baixa Triângulo'), makeEx('Elevação Lateral', '9'), makeEx('Rosca Direta Barra W'), makeEx('Tríceps Francês')] },
+                    { code: 'Lower B', title: 'Inferiores (Foco Posterior)', exercises: [makeEx('Stiff com Barra'), makeEx('Mesa Flexora'), makeEx('Leg Press 45°'), makeEx('Panturrilha em Pé'), makeEx('Prancha Abdominal')] }
+                ],
+                5: [
+                    { code: 'Treino A', title: 'Peito', exercises: [makeEx('Supino Reto com Barra'), makeEx('Supino Inclinado com Halteres'), makeEx('Crossover na Polia')] },
+                    { code: 'Treino B', title: 'Costas', exercises: [makeEx('Puxada Alta na Polia'), makeEx('Remada Curvada com Barra'), makeEx('Remada Baixa Triângulo')] },
+                    { code: 'Treino C', title: 'Ombros', exercises: [makeEx('Desenvolvimento com Halteres'), makeEx('Elevação Lateral', '9'), makeEx('Face Pull')] },
+                    { code: 'Treino D', title: 'Pernas', exercises: [makeEx('Agachamento Livre'), makeEx('Leg Press 45°'), makeEx('Stiff com Barra'), makeEx('Mesa Flexora')] },
+                    { code: 'Treino E', title: 'Braços & Core', exercises: [makeEx('Rosca Direta Barra W'), makeEx('Rosca Martelo'), makeEx('Tríceps Corda na Polia'), makeEx('Tríceps Francês')] }
+                ]
+            };
+
+            const schedule = days === 6 ? [...splits[3], ...splits[3].map(d => ({ ...structuredClone(d), code: d.code + '2' }))] : (splits[days] || splits[4]);
+            state.workoutPlan = { goal, level, days, schedule };
+            state.activeDayIndex = 0;
+            saveState();
+            toggleWorkoutQuiz(false);
+            renderWorkoutArea();
+            renderDashboard();
+            showToast('Planilha personalizada gerada com sucesso!', 'success');
+        });
+
+        function renderWorkoutArea() {
+            const area = document.getElementById('workout-active-area');
+            if (!state.workoutPlan) { area.classList.add('hidden'); return; }
+            document.getElementById('workout-quiz-card').classList.add('hidden');
+            area.classList.remove('hidden');
+
+            const tabs = document.getElementById('workout-day-tabs');
+            tabs.innerHTML = '';
+            state.workoutPlan.schedule.forEach((d, idx) => {
+                const active = idx === state.activeDayIndex;
+                const b = document.createElement('button');
+                b.className = `px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${active ? 'v-btn-primary' : 'v-btn-ghost'}`;
+                b.textContent = d.code;
+                b.onclick = () => { state.activeDayIndex = idx; saveState(); renderWorkoutArea(); };
+                tabs.appendChild(b);
+            });
+
+            const day = state.workoutPlan.schedule[state.activeDayIndex] || state.workoutPlan.schedule[0];
+            let doneSets = 0, vol = 0;
+            day.exercises.forEach(ex => ex.sets.forEach(s => { if (s.done) { doneSets++; vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); } }));
+
+            document.getElementById('active-day-code').textContent = `${day.code} • ${state.workoutPlan.goal}`;
+            document.getElementById('active-day-title').textContent = day.title;
+            document.getElementById('active-day-meta').textContent = `${doneSets} séries concluídas • Volume: ${vol.toLocaleString('pt-BR')} kg`;
+            const dayImg = document.getElementById('active-day-img');
+            if (dayImg) {
+                dayImg.src = WORKOUT_IMAGES[state.activeDayIndex % WORKOUT_IMAGES.length];
+                dayImg.style.display = 'block';
+            }
+
+            const list = document.getElementById('active-exercises-list');
+            list.innerHTML = '';
+            day.exercises.forEach((ex, eIdx) => {
+                const card = document.createElement('div');
+                card.className = 'v-card p-4 sm:p-5 space-y-3';
+                let setsHtml = '';
+                ex.sets.forEach((s, sIdx) => {
+                    setsHtml += `
+                        <div class="grid grid-cols-12 gap-2 items-center text-sm ${s.done ? 'bg-emeraldMuted/25 border-sage/40' : 'bg-obsidian/60 border-borderSubtle'} border rounded-xl px-3 py-2 transition-colors">
+                            <span class="col-span-2 text-xs font-bold text-gray-400 tabular">#${sIdx + 1}</span>
+                            <div class="col-span-4"><input type="number" step="0.5" value="${s.weight}" onchange="updateSetVal(${eIdx},${sIdx},'weight',this.value)" class="v-input w-full px-2 py-1 text-center text-sm tabular" placeholder="kg"></div>
+                            <div class="col-span-3"><input type="number" value="${s.reps}" onchange="updateSetVal(${eIdx},${sIdx},'reps',this.value)" class="v-input w-full px-2 py-1 text-center text-sm tabular" placeholder="reps"></div>
+                            <div class="col-span-3 flex items-center justify-end gap-1.5">
+                                <button onclick="toggleSetDone(${eIdx},${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all ${s.done ? 'bg-sage text-white' : 'bg-surfaceHover border border-borderSubtle text-gray-400 hover:text-white'}"><i class="fa-solid fa-check text-xs"></i></button>
+                                <button onclick="removeSet(${eIdx},${sIdx})" class="w-7 h-8 text-gray-500 hover:text-red-400"><i class="fa-solid fa-trash text-[11px]"></i></button>
+                            </div>
+                        </div>`;
+                });
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-white text-base">${ex.name}</h3>
+                            <p class="text-[11px] text-gray-400">RPE ${ex.rpe} • Descanso: ${ex.rest}s</p>
+                        </div>
+                        <button onclick="removeExercise(${eIdx})" class="text-xs text-gray-500 hover:text-red-400"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2 px-3 text-[10px] uppercase tracking-wider text-gray-500 font-semibold">
+                        <span class="col-span-2">Série</span><span class="col-span-4 text-center">Peso (kg)</span><span class="col-span-3 text-center">Reps</span><span class="col-span-3 text-right">Feito</span>
+                    </div>
+                    <div class="space-y-2">${setsHtml}</div>
+                    <button onclick="addSet(${eIdx})" class="v-btn-ghost w-full py-1.5 rounded-lg text-xs font-medium"><i class="fa-solid fa-plus mr-1"></i>Adicionar Série</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        window.updateSetVal = (eIdx, sIdx, field, val) => {
+            state.workoutPlan.schedule[state.activeDayIndex].exercises[eIdx].sets[sIdx][field] = Number(val) || 0;
+            saveState(); renderWorkoutArea();
+        };
+        window.toggleSetDone = (eIdx, sIdx) => {
+            const ex = state.workoutPlan.schedule[state.activeDayIndex].exercises[eIdx];
+            const set = ex.sets[sIdx];
+            set.done = !set.done;
+            saveState(); renderWorkoutArea();
+            if (set.done) startRestTimer(ex.rest || 90);
+        };
+        window.addSet = (eIdx) => {
+            const sets = state.workoutPlan.schedule[state.activeDayIndex].exercises[eIdx].sets;
+            const last = sets[sets.length - 1] || { weight: 20, reps: 10 };
+            sets.push({ weight: last.weight, reps: last.reps, done: false });
+            saveState(); renderWorkoutArea();
+        };
+        window.removeSet = (eIdx, sIdx) => {
+            state.workoutPlan.schedule[state.activeDayIndex].exercises[eIdx].sets.splice(sIdx, 1);
+            saveState(); renderWorkoutArea();
+        };
+        window.removeExercise = (eIdx) => {
+            state.workoutPlan.schedule[state.activeDayIndex].exercises.splice(eIdx, 1);
+            saveState(); renderWorkoutArea();
+        };
+        window.openAddExerciseModal = () => { openModal('add-ex-modal'); renderExerciseLibrary(); };
+        window.renderExerciseLibrary = () => {
+            const q = document.getElementById('ex-search').value.toLowerCase();
+            const list = document.getElementById('ex-library-list');
+            list.innerHTML = '';
+            EXERCISE_LIB.filter(e => e.name.toLowerCase().includes(q) || e.group.toLowerCase().includes(q)).forEach(ex => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left v-card-elevated p-3 hover:border-sage flex items-center justify-between';
+                btn.innerHTML = `<div><p class="text-sm font-medium text-white">${ex.name}</p><p class="text-[11px] text-gray-400">${ex.group}</p></div><i class="fa-solid fa-plus text-emeraldSoft"></i>`;
+                btn.onclick = () => {
+                    state.workoutPlan.schedule[state.activeDayIndex].exercises.push({
+                        name: ex.name, rest: ex.rest, rpe: ex.rpe,
+                        sets: [{ weight: 20, reps: 10, done: false }, { weight: 20, reps: 10, done: false }, { weight: 20, reps: 10, done: false }]
+                    });
+                    saveState(); renderWorkoutArea(); closeModal('add-ex-modal'); showToast(`${ex.name} adicionado!`, 'success');
+                };
+                list.appendChild(btn);
+            });
+        };
+
+        window.finishAndSaveWorkout = () => {
+            const day = state.workoutPlan.schedule[state.activeDayIndex];
+            let totalVolume = 0, completedSets = 0;
+            const summaryEx = [];
+            day.exercises.forEach(ex => {
+                const done = ex.sets.filter(s => s.done);
+                if (done.length) {
+                    completedSets += done.length;
+                    const v = done.reduce((a, s) => a + (Number(s.weight) * Number(s.reps)), 0);
+                    totalVolume += v;
+                    summaryEx.push({ name: ex.name, sets: done.length, volume: v });
+                }
+            });
+            if (completedSets === 0) return showToast('Marque ao menos uma série como concluída antes de finalizar.', 'error');
+
+            state.workoutHistory.push({
+                id: 'wk-' + Date.now(),
+                date: new Date().toISOString(),
+                title: `${day.code} — ${day.title}`,
+                completedSets,
+                totalVolume,
+                exercises: summaryEx
+            });
+            // Reseta os checks para o próximo treino
+            day.exercises.forEach(ex => ex.sets.forEach(s => s.done = false));
+            saveState();
+            renderWorkoutArea();
+            renderDashboard();
+            showToast(`Treino salvo! Volume total: ${totalVolume.toLocaleString('pt-BR')} kg`, 'success');
+        };
+
+        // ------------------------------------------------------------
+        // CRONÔMETRO DE DESCANSO FLUTUANTE
+        // ------------------------------------------------------------
+        window.startRestTimer = (seconds = 90) => {
+            clearInterval(restTimerInterval);
+            restTotalSec = seconds;
+            restRemainingSec = seconds;
+            restPaused = false;
+            const pauseBtn = document.getElementById('rest-pause-btn');
+            if (pauseBtn) pauseBtn.innerHTML = '<i class="fa-solid fa-pause mr-1"></i>Pausar';
+            document.getElementById('rest-timer-widget').classList.remove('hidden');
+            updateTimerDisplay();
+            restTimerInterval = setInterval(() => {
+                if (restPaused) return;
+                restRemainingSec--;
+                updateTimerDisplay();
+                if (restRemainingSec <= 0) {
+                    clearInterval(restTimerInterval);
+                    playSoftBeep();
+                    showToast('Descanso finalizado! Próxima série.', 'info');
+                    if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+                }
+            }, 1000);
+        };
+        window.togglePauseRestTimer = () => {
+            restPaused = !restPaused;
+            const pauseBtn = document.getElementById('rest-pause-btn');
+            if (pauseBtn) {
+                pauseBtn.innerHTML = restPaused
+                    ? '<i class="fa-solid fa-play mr-1"></i>Retomar'
+                    : '<i class="fa-solid fa-pause mr-1"></i>Pausar';
+            }
+        };
+        window.addRestSeconds = (extra) => {
+            restRemainingSec += extra;
+            restTotalSec = Math.max(restTotalSec, restRemainingSec);
+            updateTimerDisplay();
+        };
+        function updateTimerDisplay() {
+            const m = String(Math.floor(restRemainingSec / 60)).padStart(2, '0');
+            const s = String(Math.max(0, restRemainingSec % 60)).padStart(2, '0');
+            document.getElementById('rest-timer-display').textContent = `${m}:${s}`;
+            document.getElementById('rest-timer-bar').style.width = `${Math.max(0, (restRemainingSec / restTotalSec) * 100)}%`;
+        }
+        window.stopRestTimer = () => {
+            clearInterval(restTimerInterval);
+            document.getElementById('rest-timer-widget').classList.add('hidden');
+        };
+
+        // ------------------------------------------------------------
+        // CALCULADORA DE ANILHAS (PLATE CALCULATOR)
+        // ------------------------------------------------------------
+        window.openPlateCalcModal = () => { openModal('plate-calc-modal'); calculatePlates(); };
+        window.calculatePlates = () => {
+            const total = parseFloat(document.getElementById('pc-total').value) || 0;
+            const bar = parseFloat(document.getElementById('pc-bar').value) || 20;
+            let perSide = (total - bar) / 2;
+            const res = document.getElementById('pc-result');
+            const visual = document.getElementById('pc-bar-visual');
+            res.innerHTML = '';
+            visual.innerHTML = '<div class="w-10 h-3 bg-gray-400 rounded-l-sm"></div>';
+            if (perSide <= 0) {
+                res.innerHTML = `<span class="text-xs text-gray-400">Apenas a barra (${bar} kg).</span>`;
+                return;
+            }
+            const plateHeights = { 25: 'h-16 bg-emeraldSoft text-obsidian', 20: 'h-14 bg-sage text-white', 15: 'h-12 bg-emeraldMuted text-emeraldSoft', 10: 'h-10 bg-teal-600 text-white', 5: 'h-8 bg-gray-300 text-gray-900', 2.5: 'h-7 bg-gray-400 text-gray-900', 1.25: 'h-6 bg-gray-500 text-white' };
+            const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+            plates.forEach(p => {
+                const count = Math.floor((perSide + 0.001) / p);
+                if (count > 0) {
+                    perSide -= count * p;
+                    const badge = document.createElement('span');
+                    badge.className = 'px-3 py-1.5 rounded-lg bg-emeraldMuted/70 border border-sage/40 text-emeraldSoft text-xs font-bold tabular';
+                    badge.textContent = `${count}× ${p}kg`;
+                    res.appendChild(badge);
+                    for (let i = 0; i < count; i++) {
+                        const disk = document.createElement('div');
+                        disk.className = `${plateHeights[p] || 'h-10 bg-sage text-white'} w-6 rounded-sm flex items-center justify-center text-[9px] font-bold tabular shadow`;
+                        disk.textContent = p;
+                        visual.appendChild(disk);
+                    }
+                }
+            });
+            visual.innerHTML += '<div class="w-5 h-3 bg-gray-500 rounded-r-sm"></div>';
+            if (perSide > 0.1) {
+                const rem = document.createElement('span');
+                rem.className = 'text-xs text-amber-400 self-center';
+                rem.textContent = `Sobrou ${perSide.toFixed(2)}kg/lado`;
+                res.appendChild(rem);
+            }
+        };
+
+        // ------------------------------------------------------------
+        // NUTRIÇÃO & DIETA
+        // ------------------------------------------------------------
+        window.toggleDietQuiz = (show) => document.getElementById('diet-quiz-card').classList.toggle('hidden', !show);
+
+        document.getElementById('diet-quiz-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const weight = parseFloat(document.getElementById('dq-weight').value);
+            const height = parseFloat(document.getElementById('dq-height').value);
+            const age = parseInt(document.getElementById('dq-age').value);
+            const sex = document.getElementById('dq-sex').value;
+            const naf = parseFloat(document.getElementById('dq-naf').value);
+            const goal = document.getElementById('dq-goal').value;
+            const mealsCount = parseInt(document.getElementById('dq-meals').value);
+            const pref = document.getElementById('dq-pref').value;
+
+            let tmb = 10 * weight + 6.25 * height - 5 * age + (sex === 'M' ? 5 : -161);
+            let targetKcal = tmb * naf;
+            if (goal === 'cutting') targetKcal -= 450;
+            if (goal === 'bulking') targetKcal += 350;
+            targetKcal = Math.round(targetKcal);
+
+            const proteinG = Math.round(weight * 2.0);
+            const fatG = Math.round((targetKcal * 0.25) / 9);
+            const carbsG = Math.max(50, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+            const waterL = ((weight * 35) / 1000).toFixed(1);
+
+            const isVeg = pref === 'vegetariano';
+            const mealNames = ['Café da Manhã', 'Almoço', 'Lanche Pré-Treino', 'Jantar', 'Ceia', 'Lanche da Manhã'];
+            const meals = [];
+            for (let i = 0; i < mealsCount; i++) {
+                const mk = Math.round(targetKcal / mealsCount);
+                const mp = Math.round(proteinG / mealsCount);
+                const mc = Math.round(carbsG / mealsCount);
+                const mg = Math.round(fatG / mealsCount);
+                let items = [];
+                if (i === 0) items = isVeg ? ['3 ovos mexidos', '50g de aveia em flocos', '1 banana prata'] : ['3 ovos inteiros', '2 fatias de pão integral', '1 banana prata'];
+                else if (i === 1) items = isVeg ? ['180g de tofu/proteína de soja', '180g de arroz integral', '100g de feijão + salada'] : ['160g de frango grelhado', '180g de arroz branco', '100g de feijão + azeite'];
+                else if (i === 2) items = ['150g de batata doce', '1 scoop Whey ou 3 claras', '1 maçã média'];
+                else items = isVeg ? ['160g de grão-de-bico', '150g de arroz ou purê', 'Legumes no vapor'] : ['150g de patinho moído ou tilápia', '150g de arroz ou batata', 'Salada verde'];
+                meals.push({ name: mealNames[i] || `Refeição ${i+1}`, kcal: mk, p: mp, c: mc, g: mg, items, swapped: false });
+            }
+
+            state.dietPlan = { tmb: Math.round(tmb), targetKcal, proteinG, carbsG, fatG, waterL, goal, pref, meals };
+            saveState();
+            toggleDietQuiz(false);
+            renderDietArea();
+            renderDashboard();
+            showToast('Plano alimentar e macros calculados!', 'success');
+        });
+
+        function renderDietArea() {
+            const area = document.getElementById('diet-active-area');
+            if (!state.dietPlan) { area.classList.add('hidden'); return; }
+            document.getElementById('diet-quiz-card').classList.add('hidden');
+            area.classList.remove('hidden');
+
+            const d = state.dietPlan;
+            const cons = getConsumedNutritionToday();
+            document.getElementById('diet-cons-kcal').textContent = cons.kcal;
+            document.getElementById('diet-meta-kcal').textContent = d.targetKcal;
+            document.getElementById('diet-cons-p').textContent = cons.p;
+            document.getElementById('diet-meta-p').textContent = d.proteinG;
+            document.getElementById('diet-cons-c').textContent = cons.c;
+            document.getElementById('diet-meta-c').textContent = d.carbsG;
+            document.getElementById('diet-cons-g').textContent = cons.g;
+            document.getElementById('diet-meta-g').textContent = d.fatG;
+            document.getElementById('diet-tmb-val').textContent = d.tmb;
+            document.getElementById('diet-water-val').textContent = d.waterL;
+
+            document.getElementById('diet-bar-kcal').style.width = `${Math.min(100, (cons.kcal / d.targetKcal) * 100)}%`;
+            document.getElementById('diet-bar-p').style.width = `${Math.min(100, (cons.p / d.proteinG) * 100)}%`;
+            document.getElementById('diet-bar-c').style.width = `${Math.min(100, (cons.c / d.carbsG) * 100)}%`;
+            document.getElementById('diet-bar-g').style.width = `${Math.min(100, (cons.g / d.fatG) * 100)}%`;
+
+            const key = todayKey();
+            const checked = state.dietCheckedMeals[key] || [];
+            const list = document.getElementById('diet-meals-list');
+            list.innerHTML = '';
+            d.meals.forEach((m, idx) => {
+                const isDone = checked.includes(idx);
+                const mealImg = MEAL_IMAGES[m.name] || "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80";
+                const card = document.createElement('div');
+                card.className = `v-card overflow-hidden flex flex-col ${isDone ? 'border-sage/60 bg-emeraldMuted/15' : ''}`;
+                card.innerHTML = `
+                    <div class="relative h-28 overflow-hidden">
+                        <img src="${mealImg}" alt="${m.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                        <div class="card-img-overlay absolute inset-0"></div>
+                        <div class="absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2">
+                            <div>
+                                <h3 class="font-display font-bold text-white text-lg leading-tight">${m.name}</h3>
+                                <p class="text-[11px] text-gray-300 tabular">${m.kcal} kcal • P: ${m.p}g • C: ${m.c}g • G: ${m.g}g</p>
+                            </div>
+                            <button onclick="toggleMealDone(${idx})" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isDone ? 'bg-sage text-white' : 'bg-black/60 border border-borderSubtle text-gray-300 hover:text-white'}">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
+                        <ul class="space-y-1.5 text-sm text-gray-300">
+                            ${m.items.map(it => `<li class="flex items-center gap-2"><i class="fa-solid fa-circle text-[5px] text-emeraldSoft"></i>${it}</li>`).join('')}
+                        </ul>
+                        <button onclick="swapMeal(${idx})" class="text-xs text-emeraldSoft hover:underline font-medium flex items-center gap-1.5 pt-1">
+                            <i class="fa-solid fa-arrows-rotate"></i> Trocar alimentos por equivalente
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            // Alimentos extras
+            const cfList = document.getElementById('custom-foods-list');
+            cfList.innerHTML = '';
+            (state.customFoods[key] || []).forEach((f, idx) => {
+                const row = document.createElement('div');
+                row.className = 'v-card-elevated px-3.5 py-2 flex items-center justify-between text-xs';
+                row.innerHTML = `<span class="text-white font-medium">${f.name}</span><div class="flex items-center gap-3 tabular text-gray-400"><span>${f.kcal} kcal (P:${f.p} C:${f.c} G:${f.g})</span><button onclick="removeCustomFood(${idx})" class="text-red-400 hover:text-red-300"><i class="fa-solid fa-trash"></i></button></div>`;
+                cfList.appendChild(row);
+            });
+        }
+
+        window.toggleMealDone = (idx) => {
+            const key = todayKey();
+            state.dietCheckedMeals[key] = state.dietCheckedMeals[key] || [];
+            const arr = state.dietCheckedMeals[key];
+            const pos = arr.indexOf(idx);
+            if (pos >= 0) arr.splice(pos, 1); else arr.push(idx);
+            saveState(); renderDietArea(); renderDashboard();
+        };
+        window.swapMeal = (idx) => {
+            const m = state.dietPlan.meals[idx];
+            m.swapped = !m.swapped;
+            m.items = m.swapped
+                ? ['170g de iogurte natural ou 2 ovos + whey', '40g de granola sem açúcar', '1 porção de fruta (mamão ou morango)']
+                : ['160g de frango grelhado / tofu', '180g de arroz ou batata doce', 'Salada verde com azeite'];
+            saveState(); renderDietArea(); showToast('Refeição substituída por equivalente!', 'info');
+        };
+        document.getElementById('custom-food-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const key = todayKey();
+            state.customFoods[key] = state.customFoods[key] || [];
+            state.customFoods[key].push({
+                name: document.getElementById('cf-name').value,
+                kcal: Number(document.getElementById('cf-kcal').value),
+                p: Number(document.getElementById('cf-p').value),
+                c: Number(document.getElementById('cf-c').value),
+                g: Number(document.getElementById('cf-g').value)
+            });
+            e.target.reset();
+            saveState(); renderDietArea(); renderDashboard(); showToast('Alimento extra registrado!', 'success');
+        });
+        window.removeCustomFood = (idx) => {
+            state.customFoods[todayKey()].splice(idx, 1);
+            saveState(); renderDietArea(); renderDashboard();
+        };
+
+        // ------------------------------------------------------------
+        // COMUNIDADE / FEED
+        // ------------------------------------------------------------
+        document.getElementById('post-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                // Compressão simples via canvas para caber no localStorage
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    const maxW = 700;
+                    const scale = Math.min(1, maxW / img.width);
+                    c.width = img.width * scale; c.height = img.height * scale;
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    pendingPostImage = c.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('post-img-preview').src = pendingPostImage;
+                    document.getElementById('post-img-preview-box').classList.remove('hidden');
+                    document.getElementById('post-file-status').textContent = file.name;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        window.clearPostImage = () => {
+            pendingPostImage = null;
+            document.getElementById('post-file-input').value = '';
+            document.getElementById('post-img-preview-box').classList.add('hidden');
+            document.getElementById('post-file-status').textContent = 'Nenhuma imagem';
+        };
+        document.getElementById('post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.posts.unshift({
+                id: 'p-' + Date.now(),
+                title: document.getElementById('post-title').value,
+                category: document.getElementById('post-category').value,
+                content: document.getElementById('post-content').value,
+                author: currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Atleta',
+                likes: 0,
+                comments: [],
+                createdAt: new Date().toISOString(),
+                image: pendingPostImage
+            });
+            e.target.reset(); clearPostImage(); saveState(); renderPosts(); showToast('Publicação enviada!', 'success');
+        });
+        window.filterPosts = (cat) => {
+            state.activeFilter = cat;
+            document.querySelectorAll('.post-filter-btn').forEach(b => {
+                const isAct = b.textContent === cat;
+                b.className = isAct
+                    ? 'post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emeraldMuted/70 text-emeraldSoft border border-sage/40'
+                    : 'post-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold v-btn-ghost';
+            });
+            renderPosts();
+        };
+        function renderPosts() {
+            const feed = document.getElementById('posts-feed');
+            feed.innerHTML = '';
+            const list = state.activeFilter === 'Todos' ? state.posts : state.posts.filter(p => p.category === state.activeFilter);
+            if (!list.length) { feed.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500 text-sm">Nenhuma publicação nesta categoria ainda.</div>`; return; }
+            list.forEach(p => {
+                const card = document.createElement('article');
+                card.className = 'v-card overflow-hidden flex flex-col';
+                const imgHtml = p.image ? `<img src="${p.image}" class="w-full h-52 object-cover bg-obsidian">` : '';
+                const commentsHtml = (p.comments || []).map(cm => `<div class="text-xs text-gray-300 bg-obsidian/70 rounded-lg px-2.5 py-1.5"><strong class="text-emeraldSoft">${cm.author}:</strong> ${cm.text}</div>`).join('');
+                card.innerHTML = `
+                    ${imgHtml}
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="px-2 py-0.5 rounded bg-emeraldMuted/60 text-emeraldSoft font-semibold">${p.category}</span>
+                                <span class="text-gray-500">${new Date(p.createdAt).toLocaleDateString('pt-BR')}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-white text-lg">${p.title}</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">${p.content}</p>
+                        </div>
+                        <div class="space-y-2 pt-2 border-t border-borderSubtle">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400 font-medium">${p.author}</span>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="likePost('${p.id}')" class="text-gray-300 hover:text-emeraldSoft flex items-center gap-1"><i class="fa-solid fa-fire text-emeraldSoft"></i><span class="tabular">${p.likes || 0}</span></button>
+                                    <button onclick="deletePost('${p.id}')" class="text-gray-500 hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                            ${commentsHtml ? `<div class="space-y-1">${commentsHtml}</div>` : ''}
+                            <form onsubmit="addComment(event,'${p.id}')" class="flex gap-2">
+                                <input type="text" required placeholder="Comentar..." class="v-input flex-1 px-2.5 py-1 text-xs">
+                                <button type="submit" class="v-btn-ghost px-3 py-1 rounded-lg text-xs">Enviar</button>
+                            </form>
+                        </div>
+                    </div>`;
+                feed.appendChild(card);
+            });
+        }
+        window.likePost = (id) => { const p = state.posts.find(x => x.id === id); if (p) { p.likes = (p.likes || 0) + 1; saveState(); renderPosts(); } };
+        window.deletePost = (id) => { state.posts = state.posts.filter(x => x.id !== id); saveState(); renderPosts(); showToast('Post excluído.', 'info'); };
+        window.addComment = (e, id) => {
+            e.preventDefault();
+            const txt = e.target.querySelector('input').value;
+            const p = state.posts.find(x => x.id === id);
+            if (p) {
+                p.comments = p.comments || [];
+                p.comments.push({ author: currentUser?.displayName || 'Atleta', text: txt });
+                saveState(); renderPosts();
+            }
+        };
+
+        // ------------------------------------------------------------
+        // HISTÓRICO, PESO CORPORAL & BACKUP JSON
+        // ------------------------------------------------------------
+        document.getElementById('weight-log-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const w = parseFloat(document.getElementById('wl-input').value);
+            state.weightLogs.push({ date: todayKey(), weight: w });
+            state.weightLogs.sort((a, b) => a.date.localeCompare(b.date));
+            e.target.reset();
+            saveState(); renderHistoryAndWeight(); showToast('Peso registrado!', 'success');
+        });
+
+        function renderHistoryAndWeight() {
+            const ctx = document.getElementById('weightChart');
+            const labels = state.weightLogs.map(l => l.date.slice(5).split('-').reverse().join('/'));
+            const data = state.weightLogs.map(l => l.weight);
+            if (weightChartInst) weightChartInst.destroy();
+            weightChartInst = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Peso (kg)',
+                        data,
+                        borderColor: '#34D399',
+                        backgroundColor: 'rgba(46, 158, 99, 0.14)',
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: '#34D399'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 11 } } },
+                        y: { grid: { color: '#1F2A24' }, ticks: { color: '#9CA3AF', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            const list = document.getElementById('workout-history-list');
+            list.innerHTML = '';
+            if (!state.workoutHistory.length) {
+                list.innerHTML = `<p class="text-sm text-gray-500">Nenhuma sessão finalizada ainda. Vá em "Treino & Logger" para registrar seu primeiro treino!</p>`;
+                return;
+            }
+            [...state.workoutHistory].reverse().forEach(w => {
+                const det = document.createElement('details');
+                det.className = 'v-card-elevated p-4';
+                det.innerHTML = `
+                    <summary class="cursor-pointer flex items-center justify-between gap-2 text-sm font-semibold text-white">
+                        <span>${w.title}</span>
+                        <span class="text-xs text-emeraldSoft tabular">${w.totalVolume.toLocaleString('pt-BR')} kg • ${new Date(w.date).toLocaleDateString('pt-BR')}</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-borderSubtle space-y-1 text-xs text-gray-300">
+                        ${(w.exercises || []).map(ex => `<div class="flex justify-between"><span>${ex.name} (${ex.sets} séries)</span><span class="tabular text-gray-400">${ex.volume.toLocaleString('pt-BR')} kg</span></div>`).join('')}
+                    </div>`;
+                list.appendChild(det);
+            });
+        }
+
+        window.exportBackupJSON = () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `verdant-iron-backup-${todayKey()}.json`;
+            a.click();
+            showToast('Backup JSON exportado!', 'success');
+        };
+        window.importBackupJSON = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    state = { ...structuredClone(defaultState), ...parsed };
+                    saveState(); renderAll(); showToast('Backup importado com sucesso!', 'success');
+                } catch { showToast('Arquivo JSON inválido.', 'error'); }
+            };
+            reader.readAsText(file);
+        };
+        window.resetAllData = () => {
+            state = structuredClone(defaultState);
+            localStorage.removeItem(STORAGE_KEY);
+            saveState();
+            renderAll();
+            showToast('Todos os dados foram resetados para o padrão.', 'info');
+        };
+
+        // ------------------------------------------------------------
+        // INICIALIZAÇÃO
+        // ------------------------------------------------------------
+        function renderAll() {
+            renderDashboard();
+            renderWorkoutArea();
+            renderDietArea();
+            renderPosts();
+            renderHistoryAndWeight();
+        }
+
+        initFirebaseIfConfigured();
+        renderAll();
+    </script>
 </body>
 </html>
+```
