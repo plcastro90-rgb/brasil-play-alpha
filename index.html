@@ -520,6 +520,15 @@
     let unsubscribeFeed = null;
     const commentUnsubs = new Map();
 
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -704,7 +713,6 @@
 
     // Firebase Init
     function initFirebaseFromStorage() {
-      const raw = localStorage.getItem(FB_CONFIG_KEY);
       const cfg = getActiveFirebaseConfig();
 
       try {
@@ -725,6 +733,7 @@
               renderAll();
             }
           }
+          subscribeFeedRealtime();
         });
       } catch (err) {
         console.warn("Firebase config inválida:", err);
@@ -828,7 +837,7 @@
         document.getElementById("postImgPreview").classList.add("hidden");
         document.getElementById("postImgLabel").textContent = "Adicionar foto";
       } catch (err) {
-        alert("Erro ao salvar post:", err);
+        alert("Erro ao salvar post: " + (err?.message || err));
       }
     });
 
@@ -842,7 +851,7 @@
       const liked = data.likedBy && data.likedBy.includes(uid);
       await updateDoc(postRef, {
         likedBy: liked ? arrayRemove(uid) : arrayUnion(uid),
-        likesCount: liked ? Math.max(0, data.likesCount - 1) : data.likesCount + 1
+        likesCount: liked ? Math.max(0, (data.likesCount || 0) - 1) : (data.likesCount || 0) + 1
       });
     }
 
@@ -858,13 +867,14 @@
       const postId = e.target.id.replace("commentForm-", "");
       const input = e.target.querySelector("input");
       const text = input.value.trim();
-      if (!text || !currentUser || !fbDb) return;
+      if (!text) return;
+      if (!currentUser || !fbDb) return alert("Faça login para comentar.");
 
       const name = currentUser.displayName || currentUser.email.split("@")[0];
       await addDoc(collection(fbDb, "apex_academy_posts", postId, "comments"), {
         authorUid: currentUser.uid,
         authorName: name,
-        authorAge: "20",
+        authorAge: document.getElementById("postAge")?.value || "20",
         text,
         createdAt: serverTimestamp()
       });
@@ -875,7 +885,6 @@
       if (!fbDb) return;
       if (unsubscribeFeed) unsubscribeFeed();
 
-      // Limpa listeners antigos de comentários
       commentUnsubs.forEach(unsub => unsub());
       commentUnsubs.clear();
 
@@ -904,31 +913,31 @@
         const liked = currentUser && p.likedBy && p.likedBy.includes(currentUser.uid);
         const canDelete = currentUser && (p.authorUid === currentUser.uid);
         return `
-          <article class="card p-5 space-y-3" id="post-${p.id}">
+          <article class="card p-5 space-y-3" id="post-${escapeHtml(p.id)}">
             <div class="flex items-center justify-between">
               <div>
-                <p class="font-bold text-[#E8F1EC] text-sm">${p.authorName}, ${p.authorAge} anos</p>
+                <p class="font-bold text-[#E8F1EC] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "20")} anos</p>
                 <p class="text-[11px] text-[#677A70]">Membro Apex</p>
               </div>
               ${canDelete ? `
-                <button type="button" data-action="delete-post" data-id="${p.id}" class="text-[#677A70] hover:text-red-400">
+                <button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#677A70] hover:text-red-400">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               ` : ""}
             </div>
-            <p class="text-sm text-[#E8F1EC]">${p.text}</p>
-            ${p.image ? `<img src="${p.image}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" />` : ""}
-            <button type="button" data-action="toggle-like" data-id="${p.id}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
-              <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${p.likesCount || 0}
+            <p class="text-sm text-[#E8F1EC]">${escapeHtml(p.text || "")}</p>
+            ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" alt="Post" />` : ""}
+            <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
+              <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount) || 0}
             </button>
-            <div id="commentsList-${p.id}" class="space-y-2 pt-2 border-t border-[#233029]"></div>
-            <form id="commentForm-${p.id}" class="flex gap-2 pt-1">
-              <input type="text" placeholder="Comentar..." class="flex-1 text-xs py-1.5" />
+            <div id="commentsList-${escapeHtml(p.id)}" class="space-y-2 pt-2 border-t border-[#233029]"></div>
+            <form id="commentForm-${escapeHtml(p.id)}" class="flex gap-2 pt-1">
+              <input type="text" placeholder="Comentar..." class="flex-1 text-xs py-1.5" required />
               <button type="submit" class="btn-primary px-3 text-xs">OK</button>
             </form>
           </article>
         `;
-      });
+      }).join("");
 
       lucide.createIcons();
       attachCommentListeners(posts);
@@ -954,8 +963,8 @@
             const cd = c.data();
             return `
               <div class="p-2 rounded-lg bg-[#0B0F0D] text-xs">
-                <span class="font-semibold text-[#34D399]">${cd.authorName}:</span>
-                <span class="text-[#9CB0A5]">${cd.text}</span>
+                <span class="font-semibold text-[#34D399]">${escapeHtml(cd.authorName || "Atleta")}:</span>
+                <span class="text-[#9CB0A5]">${escapeHtml(cd.text || "")}</span>
               </div>
             `;
           }).join("");
