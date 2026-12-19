@@ -306,13 +306,15 @@
 
       <!-- COMUNIDADE -->
       <section id="tab-feed" class="tab-section hidden space-y-6 animate-in">
-        <div>
-          <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Comunidade & Resultados</h2>
-          <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária em tempo real.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Comunidade & Resultados</h2>
+            <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária em tempo real.</p>
+          </div>
+          <span id="feedProfileAgeBadge" class="badge-green">Idade não definida</span>
         </div>
 
         <form id="feedForm" class="card p-5 space-y-4">
-          <input type="number" id="postAge" placeholder="Sua idade (ex: 22)" min="12" max="100" class="w-full" value="20" required />
           <textarea id="postText" rows="2" placeholder="Mandou algum PR hoje? Conta pra rapaziada..." class="w-full resize-none" required></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="btn-secondary text-xs cursor-pointer">
@@ -424,7 +426,7 @@
       </button>
       <div>
         <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Apex Academy</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha para sincronizar seus dados na nuvem.</p>
+        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha. A idade é definida uma única vez.</p>
       </div>
 
       <div id="authSignedInView" class="hidden space-y-4">
@@ -435,6 +437,12 @@
             <p id="modalUserEmail" class="text-xs text-[#9CB0A5] truncate"></p>
           </div>
         </div>
+
+        <div class="p-3.5 rounded-xl bg-[#0B0F0D] border border-[#233029] flex items-center justify-between text-xs">
+          <span class="text-[#9CB0A5]">Idade confirmada (bloqueada)</span>
+          <span id="modalLockedAge" class="font-mono font-bold text-[#34D399]">—</span>
+        </div>
+
         <button type="button" data-action="logout" class="btn-secondary w-full text-red-400 hover:border-red-500">
           <i data-lucide="log-out" class="w-4 h-4"></i> Sair da conta
         </button>
@@ -450,6 +458,7 @@
         <form id="emailAuthForm" class="space-y-3">
           <input type="email" id="authEmail" placeholder="Seu e-mail" class="w-full" required />
           <input type="password" id="authPassword" placeholder="Sua senha (mín. 6 caracteres)" class="w-full" minlength="6" required />
+          <input type="number" id="authAge" placeholder="Sua idade ao criar conta (12–100)" min="12" max="100" class="w-full" />
           <div class="flex gap-2">
             <button type="submit" class="btn-primary flex-1 text-sm">Entrar</button>
             <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar Conta</button>
@@ -457,6 +466,50 @@
         </form>
         <p id="authFeedback" class="text-xs text-center text-[#34D399] min-h-[16px]"></p>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VERIFICAÇÃO ÚNICA DE IDADE (OBRIGATÓRIA NO 1º LOGIN / CADASTRO) -->
+  <div id="ageGateModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-5 animate-in border border-[#34D399]/50">
+      <div>
+        <span class="badge-green mb-2">Verificação única</span>
+        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Quantos anos você tem?</h3>
+        <p class="text-xs text-[#9CB0A5] mt-1">
+          A conta do Google não envia idade automaticamente. Confirme agora — <strong class="text-[#34D399]">só pode ser preenchida uma vez</strong> e não dá pra alterar depois.
+        </p>
+      </div>
+
+      <form id="ageGateForm" class="space-y-4">
+        <input type="number" id="ageGateInput" min="12" max="100" placeholder="Ex: 20" class="w-full text-base" required />
+        <p id="ageGateFeedback" class="text-xs text-red-400 min-h-[16px]"></p>
+        <div class="flex gap-2">
+          <button type="submit" id="ageGateSubmitBtn" class="btn-primary flex-1 text-sm">Confirmar e Travar Idade</button>
+          <button type="button" data-action="logout" class="btn-secondary text-xs px-3">Sair</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COMENTÁRIOS (ESTILO INSTAGRAM) -->
+  <div id="commentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full max-w-lg h-[82vh] sm:h-[72vh] flex flex-col rounded-t-2xl sm:rounded-2xl overflow-hidden animate-in">
+      <div class="px-4 py-3.5 border-b border-[#233029] flex items-center justify-between bg-[#121815]">
+        <div>
+          <h3 id="commentsModalTitle" class="font-bold text-[#E8F1EC] text-sm">Comentários</h3>
+          <p id="commentsModalCount" class="text-[11px] text-[#34D399] font-mono">0 comentários</p>
+        </div>
+        <button type="button" data-close-modal="commentsModal" class="p-1.5 rounded-lg text-[#9CB0A5] hover:text-[#E8F1EC] hover:bg-[#18211C]" title="Fechar comentários">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="commentsModalList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#0B0F0D]"></div>
+
+      <form id="commentsModalForm" class="p-3 border-t border-[#233029] bg-[#121815] flex gap-2">
+        <input type="text" id="commentsModalInput" placeholder="Escreva um comentário..." class="flex-1 text-sm py-2" required />
+        <button type="submit" class="btn-primary text-xs px-4">Comentar</button>
+      </form>
     </div>
   </div>
 
@@ -504,7 +557,7 @@
     };
 
     const defaultState = {
-      profile: { name: "Atleta", weight: 70 },
+      profile: { name: "Atleta", weight: 70, age: null, ageLocked: false },
       workoutPlan: null,
       activeSplit: 0,
       diet: null,
@@ -518,7 +571,11 @@
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null;
     let unsubscribeFeed = null;
-    const commentUnsubs = new Map();
+    let unsubscribeModalComments = null;
+    let activeCommentPostId = null;
+    let latestPosts = [];
+    const commentCountUnsubs = new Map();
+    const commentCounts = new Map();
 
     function escapeHtml(str = "") {
       return String(str)
@@ -529,10 +586,20 @@
         .replace(/'/g, "&#039;");
     }
 
+    function hasLockedAge() {
+      const age = Number(state.profile?.age);
+      return Boolean(state.profile?.ageLocked) && Number.isFinite(age) && age >= 12 && age <= 100;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          ...defaultState,
+          ...parsed,
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) }
+        };
       } catch {
         return structuredClone(defaultState);
       }
@@ -567,8 +634,16 @@
     }
 
     function closeModal(id) {
+      if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
       const el = document.getElementById(id);
       if (el) el.classList.add("hidden");
+      if (id === "commentsModal") {
+        if (unsubscribeModalComments) {
+          unsubscribeModalComments();
+          unsubscribeModalComments = null;
+        }
+        activeCommentPostId = null;
+      }
     }
 
     function switchTab(tab) {
@@ -652,6 +727,10 @@
         await togglePostLike(actionBtn.dataset.id);
       } else if (act === "delete-post") {
         await deletePost(actionBtn.dataset.id);
+      } else if (act === "open-comments") {
+        openCommentsModal(actionBtn.dataset.id);
+      } else if (act === "delete-comment") {
+        await deleteComment(actionBtn.dataset.postId, actionBtn.dataset.commentId);
       } else if (act === "toggle-timer") {
         timerPaused = !timerPaused;
         document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause");
@@ -669,8 +748,9 @@
         a.click();
       } else if (act === "reset-data") {
         if (!confirm("Tem certeza que deseja apagar todos os dados locais?")) return;
+        const keepAge = hasLockedAge() ? { age: state.profile.age, ageLocked: true } : { age: null, ageLocked: false };
         localStorage.removeItem(STORAGE_KEY);
-        state = structuredClone(defaultState);
+        state = { ...structuredClone(defaultState), profile: { ...defaultState.profile, ...keepAge } };
         renderAll();
       } else if (act === "google-login") {
         if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
@@ -682,13 +762,60 @@
         if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
         const email = document.getElementById("authEmail").value;
         const pass = document.getElementById("authPassword").value;
+        const age = Number(document.getElementById("authAge").value);
+        if (!age || age < 12 || age > 100) return setAuthMsg("Informe sua idade (12 a 100) para criar a conta.");
         try {
-          await createUserWithEmailAndPassword(fbAuth, email, pass);
+          const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
+          state.profile.age = age;
+          state.profile.ageLocked = true;
+          await setDoc(doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateAgeBadge();
           closeModal("authModal");
         } catch (err) { setAuthMsg(err.message); }
       } else if (act === "logout") {
         if (fbAuth) await signOut(fbAuth);
+        document.getElementById("ageGateModal").classList.add("hidden");
         closeModal("authModal");
+      }
+    });
+
+    // Verificação única de idade (bloqueada após confirmar)
+    document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !fbDb) return;
+      if (hasLockedAge()) {
+        document.getElementById("ageGateModal").classList.add("hidden");
+        return;
+      }
+      const age = Number(document.getElementById("ageGateInput").value);
+      if (!age || age < 12 || age > 100) {
+        document.getElementById("ageGateFeedback").textContent = "Digite uma idade válida entre 12 e 100.";
+        return;
+      }
+
+      const btn = document.getElementById("ageGateSubmitBtn");
+      btn.disabled = true;
+      try {
+        const userRef = doc(fbDb, "apex_academy_users", currentUser.uid);
+        const snap = await getDoc(userRef);
+        const existing = snap.exists() ? snap.data()?.profile : null;
+        if (existing?.ageLocked && existing?.age) {
+          state.profile.age = Number(existing.age);
+          state.profile.ageLocked = true;
+        } else {
+          state.profile.age = age;
+          state.profile.ageLocked = true;
+          await setDoc(userRef, { profile: { age, ageLocked: true } }, { merge: true });
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateAgeBadge();
+        updateAuthUI();
+        document.getElementById("ageGateModal").classList.add("hidden");
+      } catch (err) {
+        document.getElementById("ageGateFeedback").textContent = err?.message || "Erro ao salvar idade.";
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -728,16 +855,37 @@
           if (user) {
             const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
             if (snap.exists()) {
-              state = { ...defaultState, ...snap.data() };
+              const data = snap.data();
+              state = {
+                ...defaultState,
+                ...data,
+                profile: { ...defaultState.profile, ...(data.profile || {}) }
+              };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               renderAll();
             }
+            if (!hasLockedAge()) {
+              document.getElementById("ageGateInput").value = "";
+              document.getElementById("ageGateFeedback").textContent = "";
+              openModal("ageGateModal");
+            } else {
+              document.getElementById("ageGateModal").classList.add("hidden");
+            }
+          } else {
+            document.getElementById("ageGateModal").classList.add("hidden");
           }
+          updateAgeBadge();
           subscribeFeedRealtime();
         });
       } catch (err) {
         console.warn("Firebase config inválida:", err);
       }
+    }
+
+    function updateAgeBadge() {
+      const badge = document.getElementById("feedProfileAgeBadge");
+      if (!badge) return;
+      badge.textContent = hasLockedAge() ? `Idade confirmada: ${state.profile.age} anos` : "Idade não definida";
     }
 
     function updateAuthUI() {
@@ -757,7 +905,9 @@
         document.getElementById("modalUserName").textContent = displayName;
         document.getElementById("modalUserEmail").textContent = currentUser.email;
         document.getElementById("modalUserAvatar").textContent = initial;
+        document.getElementById("modalLockedAge").textContent = hasLockedAge() ? `${state.profile.age} anos` : "Pendente";
       }
+      updateAgeBadge();
     }
 
     document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
@@ -815,15 +965,19 @@
 
     document.getElementById("feedForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!fbDb) return alert("Conecte-se ao Firebase para postar.");
+      if (!fbDb || !currentUser) return alert("Faça login para postar.");
+      if (!hasLockedAge()) {
+        openModal("ageGateModal");
+        return;
+      }
       const text = document.getElementById("postText").value.trim();
-      const age = document.getElementById("postAge").value || "20";
-      const name = currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : state.profile.name;
+      const age = String(state.profile.age);
+      const name = currentUser.displayName || currentUser.email.split("@")[0];
       if (!text) return;
 
       try {
         await addDoc(collection(fbDb, "apex_academy_posts"), {
-          authorUid: currentUser ? currentUser.uid : "local",
+          authorUid: currentUser.uid,
           authorName: name,
           authorAge: age,
           text,
@@ -860,21 +1014,75 @@
       await deleteDoc(doc(fbDb, "apex_academy_posts", postId));
     }
 
-    // Submissão de comentário
-    document.addEventListener("submit", async (e) => {
-      if (!e.target.id || !e.target.id.startsWith("commentForm-")) return;
+    async function deleteComment(postId, commentId) {
+      if (!currentUser || !fbDb || !postId || !commentId) return;
+      await deleteDoc(doc(fbDb, "apex_academy_posts", postId, "comments", commentId));
+    }
+
+    function openCommentsModal(postId) {
+      if (!fbDb) return alert("Conecte-se ao Firebase para ver comentários.");
+      activeCommentPostId = postId;
+      const post = latestPosts.find(p => p.id === postId);
+      document.getElementById("commentsModalTitle").textContent = `Comentários • ${post?.authorName || "Atleta"}`;
+      updateModalCountLabel(commentCounts.get(postId) || 0);
+      openModal("commentsModal");
+
+      if (unsubscribeModalComments) unsubscribeModalComments();
+      const q = query(
+        collection(fbDb, "apex_academy_posts", postId, "comments"),
+        orderBy("createdAt", "asc")
+      );
+
+      unsubscribeModalComments = onSnapshot(q, (snap) => {
+        const list = document.getElementById("commentsModalList");
+        updateModalCountLabel(snap.size);
+        if (snap.empty) {
+          list.innerHTML = `<p class="text-center text-xs text-[#677A70] py-10">Nenhum comentário ainda. Puxa o papo!</p>`;
+          return;
+        }
+        list.innerHTML = snap.docs.map(d => {
+          const cd = d.data();
+          const canDelete = currentUser && cd.authorUid === currentUser.uid;
+          return `
+            <div class="p-3 rounded-xl bg-[#121815] border border-[#233029] flex items-start justify-between gap-3">
+              <div class="text-xs space-y-1 min-w-0">
+                <p class="font-semibold text-[#34D399]">${escapeHtml(cd.authorName || "Atleta")}</p>
+                <p class="text-[#E8F1EC] break-words">${escapeHtml(cd.text || "")}</p>
+              </div>
+              ${canDelete ? `
+                <button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-[#677A70] hover:text-red-400 shrink-0" title="Apagar comentário">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+        lucide.createIcons();
+      });
+    }
+
+    function updateModalCountLabel(count) {
+      const el = document.getElementById("commentsModalCount");
+      if (el) el.textContent = `${count} ${count === 1 ? "comentário" : "comentários"}`;
+    }
+
+    document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const postId = e.target.id.replace("commentForm-", "");
-      const input = e.target.querySelector("input");
+      if (!activeCommentPostId) return;
+      if (!currentUser || !fbDb) return alert("Faça login para comentar.");
+      if (!hasLockedAge()) {
+        openModal("ageGateModal");
+        return;
+      }
+      const input = document.getElementById("commentsModalInput");
       const text = input.value.trim();
       if (!text) return;
-      if (!currentUser || !fbDb) return alert("Faça login para comentar.");
 
       const name = currentUser.displayName || currentUser.email.split("@")[0];
-      await addDoc(collection(fbDb, "apex_academy_posts", postId, "comments"), {
+      await addDoc(collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), {
         authorUid: currentUser.uid,
         authorName: name,
-        authorAge: document.getElementById("postAge")?.value || "20",
+        authorAge: String(state.profile.age),
         text,
         createdAt: serverTimestamp()
       });
@@ -884,9 +1092,6 @@
     function subscribeFeedRealtime() {
       if (!fbDb) return;
       if (unsubscribeFeed) unsubscribeFeed();
-
-      commentUnsubs.forEach(unsub => unsub());
-      commentUnsubs.clear();
 
       const q = query(
         collection(fbDb, "apex_academy_posts"),
@@ -898,7 +1103,35 @@
         snap.forEach((d) => {
           posts.push({ id: d.id, ...d.data() });
         });
+        latestPosts = posts;
         renderRealtimeFeed(posts);
+        syncCommentCountListeners(posts);
+      });
+    }
+
+    function syncCommentCountListeners(posts) {
+      const activeIds = new Set(posts.map(p => p.id));
+      for (const [id, unsub] of commentCountUnsubs.entries()) {
+        if (!activeIds.has(id)) {
+          unsub();
+          commentCountUnsubs.delete(id);
+          commentCounts.delete(id);
+        }
+      }
+
+      posts.forEach(p => {
+        if (commentCountUnsubs.has(p.id)) return;
+        const q = query(collection(fbDb, "apex_academy_posts", p.id, "comments"));
+        const unsub = onSnapshot(q, (cs) => {
+          commentCounts.set(p.id, cs.size);
+          const btn = document.getElementById(`commentBtn-${p.id}`);
+          if (btn) {
+            btn.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${cs.size})`;
+            lucide.createIcons();
+          }
+          if (activeCommentPostId === p.id) updateModalCountLabel(cs.size);
+        });
+        commentCountUnsubs.set(p.id, unsub);
       });
     }
 
@@ -912,11 +1145,12 @@
       container.innerHTML = posts.map(p => {
         const liked = currentUser && p.likedBy && p.likedBy.includes(currentUser.uid);
         const canDelete = currentUser && (p.authorUid === currentUser.uid);
+        const count = commentCounts.get(p.id) || 0;
         return `
           <article class="card p-5 space-y-3" id="post-${escapeHtml(p.id)}">
             <div class="flex items-center justify-between">
               <div>
-                <p class="font-bold text-[#E8F1EC] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "20")} anos</p>
+                <p class="font-bold text-[#E8F1EC] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "—")} anos</p>
                 <p class="text-[11px] text-[#677A70]">Membro Apex</p>
               </div>
               ${canDelete ? `
@@ -927,50 +1161,19 @@
             </div>
             <p class="text-sm text-[#E8F1EC]">${escapeHtml(p.text || "")}</p>
             ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" alt="Post" />` : ""}
-            <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
-              <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount) || 0}
-            </button>
-            <div id="commentsList-${escapeHtml(p.id)}" class="space-y-2 pt-2 border-t border-[#233029]"></div>
-            <form id="commentForm-${escapeHtml(p.id)}" class="flex gap-2 pt-1">
-              <input type="text" placeholder="Comentar..." class="flex-1 text-xs py-1.5" required />
-              <button type="submit" class="btn-primary px-3 text-xs">OK</button>
-            </form>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
+                <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount) || 0}
+              </button>
+              <button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${count})
+              </button>
+            </div>
           </article>
         `;
       }).join("");
 
       lucide.createIcons();
-      attachCommentListeners(posts);
-    }
-
-    function attachCommentListeners(posts) {
-      posts.forEach(p => {
-        if (commentUnsubs.has(p.id)) {
-          commentUnsubs.get(p.id)();
-        }
-        const q = query(
-          collection(fbDb, "apex_academy_posts", p.id, "comments"),
-          orderBy("createdAt", "asc")
-        );
-        const unsub = onSnapshot(q, (cs) => {
-          const list = document.getElementById(`commentsList-${p.id}`);
-          if (!list) return;
-          if (cs.empty) {
-            list.innerHTML = "";
-            return;
-          }
-          list.innerHTML = cs.docs.map(c => {
-            const cd = c.data();
-            return `
-              <div class="p-2 rounded-lg bg-[#0B0F0D] text-xs">
-                <span class="font-semibold text-[#34D399]">${escapeHtml(cd.authorName || "Atleta")}:</span>
-                <span class="text-[#9CB0A5]">${escapeHtml(cd.text || "")}</span>
-              </div>
-            `;
-          }).join("");
-        });
-        commentUnsubs.set(p.id, unsub);
-      });
     }
 
     // Treinos
@@ -1216,7 +1419,15 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          state = { ...defaultState, ...JSON.parse(reader.result) };
+          const parsed = JSON.parse(reader.result);
+          const lockedAge = hasLockedAge()
+            ? { age: state.profile.age, ageLocked: true }
+            : { age: parsed.profile?.ageLocked ? parsed.profile.age : null, ageLocked: Boolean(parsed.profile?.ageLocked) };
+          state = {
+            ...defaultState,
+            ...parsed,
+            profile: { ...defaultState.profile, ...(parsed.profile || {}), ...lockedAge }
+          };
           persistState();
           renderAll();
           alert("Backup restaurado com sucesso!");
