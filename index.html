@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VERDANT IRON — Performance, Treino & Nutrição</title>
+  <title>APEX ACADEMY — Performance, Treino & Nutrição</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -17,11 +17,11 @@
     <div>
       <div class="flex items-center gap-3 mb-8 px-1">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold text-lg shadow-lg">
-          V
+          A
         </div>
         <div>
-          <h1 class="font-extrabold tracking-tight text-[#E8F1EC] leading-none text-lg">VERDANT</h1>
-          <span class="text-[11px] font-mono text-[#34D399] tracking-widest">IRON CLUB</span>
+          <h1 class="font-extrabold tracking-tight text-[#E8F1EC] leading-none text-lg">APEX ACADEMY</h1>
+          <span class="text-[11px] font-mono text-[#34D399] tracking-widest">PERFORMANCE</span>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
 
     <div class="space-y-3 pt-4 border-t border-[#233029]">
       <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0F0D] border border-[#233029]">
-        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#18211C] border border-[#34D399]/40 flex items-center justify-center text-sm font-bold text-[#34D399]">V</div>
+        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#18211C] border border-[#34D399]/40 flex items-center justify-center text-sm font-bold text-[#34D399]">A</div>
         <div class="min-w-0 flex-1">
           <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#E8F1EC]">Visitante</p>
           <p id="sidebarSyncStatus" class="text-[11px] text-[#677A70] truncate">Modo Local</p>
@@ -68,7 +68,7 @@
 
     <header class="sticky top-0 z-20 bg-[#0B0F0D]/85 backdrop-blur-md border-b border-[#233029] px-4 md:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="mobile-only w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold">V</div>
+        <div class="mobile-only w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold">A</div>
         <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#E8F1EC]">Dashboard</h2>
         <span id="connBadge" class="badge-green hidden sm:inline-flex">
           <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Local ativo
@@ -95,7 +95,7 @@
       <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-section space-y-6 animate-in">
         <div class="hero-banner h-52 md:h-64 flex items-center">
-          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80" alt="Academia Verdant Iron" class="absolute inset-0" />
+          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80" alt="Academia Apex Academy" class="absolute inset-0" />
           <div class="relative z-10 p-6 md:p-10 max-w-xl">
             <span class="badge-green mb-3">Black & Green Pro Edition</span>
             <h2 class="text-2xl md:text-4xl font-extrabold text-[#E8F1EC] leading-tight">
@@ -428,13 +428,13 @@
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <div>
-        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Verdant Iron</h3>
+        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Apex Academy</h3>
         <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha (requer Firebase configurado para login real).</p>
       </div>
 
       <div id="authSignedInView" class="hidden space-y-4">
         <div class="p-4 rounded-xl bg-[#0B0F0D] border border-[#233029] flex items-center gap-3">
-          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#18211C] border border-[#34D399] flex items-center justify-center font-bold text-[#34D399]">V</div>
+          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#18211C] border border-[#34D399] flex items-center justify-center font-bold text-[#34D399]">A</div>
           <div class="min-w-0">
             <p id="modalUserName" class="font-bold text-[#E8F1EC] truncate"></p>
             <p id="modalUserEmail" class="text-xs text-[#9CB0A5] truncate"></p>
@@ -514,8 +514,8 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "verdant_iron_state_v2";
-    const FB_CONFIG_KEY = "verdant_iron_fb_config";
+    const STORAGE_KEY = "apex_academy_state_v2";
+    const FB_CONFIG_KEY = "apex_academy_fb_config";
 
     const defaultState = {
       profile: { name: "Atleta", weight: 70 },
@@ -527,9 +527,9 @@
       posts: [
         {
           id: "welcome-1",
-          author: "Verdant Club",
+          author: "Apex Academy",
           date: "Hoje",
-          text: "Bem-vindo ao VERDANT IRON! Monte sua planilha no questionário, calcule sua dieta e poste seus PRs aqui.",
+          text: "Bem-vindo ao APEX ACADEMY! Monte sua planilha no questionário, calcule sua dieta e poste seus PRs aqui.",
           image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80",
           likes: 12,
           liked: false
@@ -556,7 +556,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (fbDb && currentUser) {
         try {
-          await setDoc(doc(fbDb, "verdant_users", currentUser.uid), state, { merge: true });
+          await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
         } catch (err) {
           console.warn("Erro ao sincronizar Firestore:", err);
         }
@@ -588,7 +588,7 @@
         feed: "Comunidade",
         history: "Evolução & Backup"
       };
-      document.getElementById("pageTitle").textContent = titles[tab] || "Verdant Iron";
+      document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
 
       document.querySelectorAll("#desktopNav .nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
@@ -676,7 +676,7 @@
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `verdant-iron-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `apex-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
       } else if (act === "reset-data") {
         if (!confirm("Tem certeza que deseja apagar todos os dados locais?")) return;
@@ -752,7 +752,7 @@
           currentUser = user;
           updateAuthUI();
           if (user) {
-            const snap = await getDoc(doc(fbDb, "verdant_users", user.uid));
+            const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
             if (snap.exists()) {
               state = { ...defaultState, ...snap.data() };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
