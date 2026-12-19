@@ -5,14 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VERDANT IRON — Performance, Treino & Nutrição</title>
 
-  <!-- Tailwind CSS (utilitários de layout/grid) -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Ícones Lucide -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js para gráficos de volume e peso -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Seu style.css dedicado (Black & Green Pro Edition) -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen flex">
@@ -20,7 +15,6 @@
   <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
   <aside class="desktop-only w-64 shrink-0 bg-[#121815]/95 border-r border-[#233029] flex flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
     <div>
-      <!-- Logo -->
       <div class="flex items-center gap-3 mb-8 px-1">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold text-lg shadow-lg">
           V
@@ -31,29 +25,27 @@
         </div>
       </div>
 
-      <!-- Menu -->
       <nav class="space-y-1.5" id="desktopNav">
-        <button class="nav-item active w-full text-left" data-tab="dashboard">
+        <button type="button" class="nav-item active w-full text-left" data-tab="dashboard">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
         </button>
-        <button class="nav-item w-full text-left" data-tab="workout">
+        <button type="button" class="nav-item w-full text-left" data-tab="workout">
           <i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos & Logger
         </button>
-        <button class="nav-item w-full text-left" data-tab="diet">
+        <button type="button" class="nav-item w-full text-left" data-tab="diet">
           <i data-lucide="utensils" class="w-4 h-4"></i> Dieta & Macros
         </button>
-        <button class="nav-item w-full text-left" data-tab="feed">
+        <button type="button" class="nav-item w-full text-left" data-tab="feed">
           <i data-lucide="flame" class="w-4 h-4"></i> Comunidade
         </button>
-        <button class="nav-item w-full text-left" data-tab="history">
+        <button type="button" class="nav-item w-full text-left" data-tab="history">
           <i data-lucide="trending-up" class="w-4 h-4"></i> Evolução & Backup
         </button>
       </nav>
     </div>
 
-    <!-- Rodapé Sidebar -->
     <div class="space-y-3 pt-4 border-t border-[#233029]">
-      <div id="sidebarUserBox" class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0F0D] border border-[#233029]">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0F0D] border border-[#233029]">
         <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#18211C] border border-[#34D399]/40 flex items-center justify-center text-sm font-bold text-[#34D399]">V</div>
         <div class="min-w-0 flex-1">
           <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#E8F1EC]">Visitante</p>
@@ -61,10 +53,10 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <button onclick="openModal('firebaseModal')" class="btn-secondary flex-1 text-xs py-2 px-2">
+        <button type="button" data-open-modal="firebaseModal" class="btn-secondary flex-1 text-xs py-2 px-2">
           <i data-lucide="database" class="w-3.5 h-3.5 text-[#34D399]"></i> Firebase
         </button>
-        <button id="sidebarAuthBtn" onclick="openModal('authModal')" class="btn-primary flex-1 text-xs py-2 px-2">
+        <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary flex-1 text-xs py-2 px-2">
           Entrar
         </button>
       </div>
@@ -74,8 +66,7 @@
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
   <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full">
 
-    <!-- Topbar (Desktop & Mobile) -->
-    <header class="sticky top-0 z-20 bg-[#0B0F0D]/80 backdrop-blur-md border-b border-[#233029] px-4 md:px-8 h-16 flex items-center justify-between">
+    <header class="sticky top-0 z-20 bg-[#0B0F0D]/85 backdrop-blur-md border-b border-[#233029] px-4 md:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="mobile-only w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold">V</div>
         <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#E8F1EC]">Dashboard</h2>
@@ -85,26 +76,24 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openModal('plateModal')" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
+        <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
           <i data-lucide="disc" class="w-4 h-4 text-[#34D399]"></i>
           <span class="hidden sm:inline">Anilhas</span>
         </button>
-        <button onclick="openModal('firebaseModal')" class="mobile-only btn-secondary text-xs py-2 px-2.5" title="Configurar Firebase">
+        <button type="button" data-open-modal="firebaseModal" class="mobile-only btn-secondary text-xs py-2 px-2.5" title="Configurar Firebase">
           <i data-lucide="database" class="w-4 h-4 text-[#34D399]"></i>
         </button>
-        <button onclick="openModal('authModal')" class="btn-primary text-xs py-2 px-3" id="topAuthBtn">
+        <button type="button" data-open-modal="authModal" class="btn-primary text-xs py-2 px-3" id="topAuthBtn">
           <i data-lucide="user" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Conta</span>
         </button>
       </div>
     </header>
 
-    <!-- Área das Abas -->
     <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6">
 
-      <!-- ==================== ABA: DASHBOARD ==================== -->
+      <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-section space-y-6 animate-in">
-        <!-- Hero Banner -->
         <div class="hero-banner h-52 md:h-64 flex items-center">
           <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80" alt="Academia Verdant Iron" class="absolute inset-0" />
           <div class="relative z-10 p-6 md:p-10 max-w-xl">
@@ -116,17 +105,16 @@
               Acompanhe sua planilha personalizada, dieta calculada nos macros e evolução real em um só lugar.
             </p>
             <div class="flex flex-wrap gap-3 mt-4">
-              <button onclick="switchTab('workout')" class="btn-primary text-sm">
+              <button type="button" data-tab="workout" class="btn-primary text-sm">
                 <i data-lucide="play" class="w-4 h-4"></i> Iniciar Treino
               </button>
-              <button onclick="switchTab('diet')" class="btn-secondary text-sm">
+              <button type="button" data-tab="diet" class="btn-secondary text-sm">
                 <i data-lucide="utensils" class="w-4 h-4"></i> Ver Dieta
               </button>
             </div>
           </div>
         </div>
 
-        <!-- KPIs -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="card p-5">
             <p class="text-xs text-[#677A70] uppercase tracking-wider font-semibold">Treinos Feitos</p>
@@ -150,7 +138,6 @@
           </div>
         </div>
 
-        <!-- Gráfico + Ações rápidas -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
@@ -166,16 +153,16 @@
             <div>
               <h3 class="font-bold text-[#E8F1EC] mb-3">Acesso Rápido</h3>
               <div class="space-y-2.5">
-                <button onclick="switchTab('workout'); openWorkoutQuiz()" class="btn-secondary w-full justify-start text-sm">
+                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm">
                   <i data-lucide="clipboard-list" class="w-4 h-4 text-[#34D399]"></i> Gerar/Refazer Planilha
                 </button>
-                <button onclick="switchTab('diet'); openDietQuiz()" class="btn-secondary w-full justify-start text-sm">
+                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm">
                   <i data-lucide="calculator" class="w-4 h-4 text-[#34D399]"></i> Calcular Nova Dieta
                 </button>
-                <button onclick="openModal('plateModal')" class="btn-secondary w-full justify-start text-sm">
+                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm">
                   <i data-lucide="disc" class="w-4 h-4 text-[#34D399]"></i> Calculadora de Anilhas
                 </button>
-                <button onclick="switchTab('feed')" class="btn-secondary w-full justify-start text-sm">
+                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm">
                   <i data-lucide="camera" class="w-4 h-4 text-[#34D399]"></i> Postar Evolução
                 </button>
               </div>
@@ -187,7 +174,7 @@
         </div>
       </section>
 
-      <!-- ==================== ABA: TREINOS & LOGGER ==================== -->
+      <!-- TREINOS & LOGGER -->
       <section id="tab-workout" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -195,20 +182,19 @@
             <p class="text-sm text-[#9CB0A5]">Planilha personalizada com controle de cargas, séries e descanso.</p>
           </div>
           <div class="flex gap-2">
-            <button onclick="openWorkoutQuiz()" class="btn-secondary text-sm">
+            <button type="button" data-action="open-workout-quiz" class="btn-secondary text-sm">
               <i data-lucide="sliders" class="w-4 h-4 text-[#34D399]"></i> Questionário
             </button>
-            <button onclick="finishWorkoutSession()" class="btn-primary text-sm">
+            <button type="button" data-action="finish-workout" class="btn-primary text-sm">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar Treino
             </button>
           </div>
         </div>
 
-        <!-- Questionário de Treino (colapsável) -->
         <div id="workoutQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg text-[#E8F1EC]">Anamnese de Treino</h3>
-            <button onclick="document.getElementById('workoutQuizBox').classList.add('hidden')" class="text-[#677A70] hover:text-[#E8F1EC]">
+            <button type="button" data-action="close-workout-quiz" class="text-[#677A70] hover:text-[#E8F1EC]">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -252,30 +238,26 @@
           </form>
         </div>
 
-        <!-- Seletor de Divisão (A/B/C...) -->
         <div id="workoutSplitTabs" class="flex gap-2 overflow-x-auto pb-1"></div>
-
-        <!-- Lista de Exercícios -->
         <div id="workoutExercisesContainer" class="space-y-4"></div>
       </section>
 
-      <!-- ==================== ABA: DIETA & MACROS ==================== -->
+      <!-- DIETA & MACROS -->
       <section id="tab-diet" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Dieta & Macros</h2>
             <p class="text-sm text-[#9CB0A5]">Cálculo automático de TMB, TDEE e refeições com troca de alimentos.</p>
           </div>
-          <button onclick="openDietQuiz()" class="btn-primary text-sm">
+          <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">
             <i data-lucide="calculator" class="w-4 h-4"></i> Questionário da Dieta
           </button>
         </div>
 
-        <!-- Questionário de Dieta -->
         <div id="dietQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg text-[#E8F1EC]">Anamnese Nutricional</h3>
-            <button onclick="document.getElementById('dietQuizBox').classList.add('hidden')" class="text-[#677A70] hover:text-[#E8F1EC]">
+            <button type="button" data-action="close-diet-quiz" class="text-[#677A70] hover:text-[#E8F1EC]">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -324,21 +306,17 @@
           </form>
         </div>
 
-        <!-- Resumo de Macros -->
         <div id="dietSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-        <!-- Refeições -->
         <div id="dietMealsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- ==================== ABA: COMUNIDADE / FEED ==================== -->
+      <!-- COMUNIDADE -->
       <section id="tab-feed" class="tab-section hidden space-y-6 animate-in">
         <div>
           <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Comunidade & Resultados</h2>
           <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária.</p>
         </div>
 
-        <!-- Novo Post -->
         <form id="feedForm" class="card p-5 space-y-4">
           <textarea id="postText" rows="2" placeholder="Mandou algum PR hoje? Conta pra rapaziada..." class="w-full resize-none" required></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -354,11 +332,10 @@
           <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#233029] object-cover" alt="Preview" />
         </form>
 
-        <!-- Lista de Posts -->
         <div id="feedPostsContainer" class="space-y-4"></div>
       </section>
 
-      <!-- ==================== ABA: EVOLUÇÃO & BACKUP ==================== -->
+      <!-- EVOLUÇÃO & BACKUP -->
       <section id="tab-history" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -366,20 +343,19 @@
             <p class="text-sm text-[#9CB0A5]">Registre seu peso corporal, veja o histórico e faça backup em JSON.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportBackup()" class="btn-secondary text-xs">
+            <button type="button" data-action="export-backup" class="btn-secondary text-xs">
               <i data-lucide="download" class="w-4 h-4 text-[#34D399]"></i> Exportar JSON
             </button>
             <label class="btn-secondary text-xs cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4 text-[#34D399]"></i> Importar JSON
               <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
             </label>
-            <button onclick="resetAllData()" class="btn-secondary text-xs text-red-400 hover:border-red-500">
+            <button type="button" data-action="reset-data" class="btn-secondary text-xs text-red-400 hover:border-red-500">
               <i data-lucide="trash-2" class="w-4 h-4"></i> Resetar
             </button>
           </div>
         </div>
 
-        <!-- Registro de Peso -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form id="weightForm" class="card p-5 space-y-4">
             <h3 class="font-bold text-[#E8F1EC]">Registrar Peso Atual</h3>
@@ -400,7 +376,6 @@
           </div>
         </div>
 
-        <!-- Histórico de Sessões -->
         <div class="card p-5">
           <h3 class="font-bold text-[#E8F1EC] mb-4">Sessões de Treino Concluídas</h3>
           <div id="sessionHistoryList" class="space-y-2.5 text-sm"></div>
@@ -410,51 +385,51 @@
     </main>
   </div>
 
-  <!-- ==================== BOTTOM NAV (MOBILE) ==================== -->
+  <!-- BOTTOM NAV (MOBILE) -->
   <nav class="mobile-only fixed bottom-0 left-0 right-0 z-30 bg-[#121815]/95 backdrop-blur-md border-t border-[#233029] flex justify-around py-2 px-1">
-    <button class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#34D399]" data-tab="dashboard">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#34D399]" data-tab="dashboard">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
     </button>
-    <button class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="workout">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="workout">
       <i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span>
     </button>
-    <button class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="diet">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="diet">
       <i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span>
     </button>
-    <button class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="feed">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="feed">
       <i data-lucide="flame" class="w-5 h-5"></i><span>Feed</span>
     </button>
-    <button class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="history">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="history">
       <i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span>
     </button>
   </nav>
 
-  <!-- ==================== CRONÔMETRO DE DESCANSO FLUTUANTE ==================== -->
+  <!-- CRONÔMETRO -->
   <div id="restTimer" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
     <div>
       <p class="text-[10px] uppercase tracking-wider text-[#34D399] font-bold">Descanso</p>
       <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#E8F1EC] leading-none">01:30</p>
     </div>
     <div class="flex items-center gap-1.5">
-      <button onclick="togglePauseTimer()" class="btn-secondary p-2" title="Pausar/Retomar">
+      <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar/Retomar">
         <i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i>
       </button>
-      <button onclick="addTimerSeconds(30)" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
-      <button onclick="stopTimer()" class="btn-secondary p-2 text-red-400" title="Fechar">
+      <button type="button" data-action="add-timer" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
+      <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400" title="Fechar">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: AUTENTICAÇÃO (GOOGLE / E-MAIL) ==================== -->
+  <!-- MODAL: AUTH -->
   <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-5 relative animate-in">
-      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
+      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <div>
         <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Verdant Iron</h3>
-        <p id="authModeHint" class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha (requer Firebase configurado para login real).</p>
+        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha (requer Firebase configurado para login real).</p>
       </div>
 
       <div id="authSignedInView" class="hidden space-y-4">
@@ -465,13 +440,13 @@
             <p id="modalUserEmail" class="text-xs text-[#9CB0A5] truncate"></p>
           </div>
         </div>
-        <button onclick="logoutUser()" class="btn-secondary w-full text-red-400 hover:border-red-500">
+        <button type="button" data-action="logout" class="btn-secondary w-full text-red-400 hover:border-red-500">
           <i data-lucide="log-out" class="w-4 h-4"></i> Sair da conta
         </button>
       </div>
 
       <div id="authFormsView" class="space-y-4">
-        <button onclick="loginWithGoogle()" class="btn-secondary w-full py-2.5 text-sm">
+        <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm">
           <i data-lucide="chrome" class="w-4 h-4 text-[#34D399]"></i> Entrar com Google
         </button>
         <div class="flex items-center gap-2 text-[11px] text-[#677A70]">
@@ -481,8 +456,8 @@
           <input type="email" id="authEmail" placeholder="Seu e-mail" class="w-full" required />
           <input type="password" id="authPassword" placeholder="Sua senha (mín. 6 caracteres)" class="w-full" minlength="6" required />
           <div class="flex gap-2">
-            <button type="submit" data-action="login" class="btn-primary flex-1 text-sm">Entrar</button>
-            <button type="button" onclick="registerWithEmail()" class="btn-secondary flex-1 text-sm">Criar Conta</button>
+            <button type="submit" class="btn-primary flex-1 text-sm">Entrar</button>
+            <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar Conta</button>
           </div>
         </form>
         <p id="authFeedback" class="text-xs text-center text-[#34D399] min-h-[16px]"></p>
@@ -490,40 +465,40 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CONFIGURAR FIREBASE ==================== -->
+  <!-- MODAL: FIREBASE -->
   <div id="firebaseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-lg p-6 space-y-4 relative animate-in">
-      <button onclick="closeModal('firebaseModal')" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
+      <button type="button" data-close-modal="firebaseModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <div>
         <h3 class="text-xl font-extrabold text-[#E8F1EC]">Conectar Firebase</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">Cole o JSON <code class="text-[#34D399]">firebaseConfig</code> do seu projeto no Firebase Console para ativar Login Real + Nuvem.</p>
+        <p class="text-xs text-[#9CB0A5] mt-1">Cole o JSON <code class="text-[#34D399]">firebaseConfig</code> do seu projeto no Firebase Console.</p>
       </div>
       <textarea id="firebaseConfigInput" rows="7" class="w-full font-mono text-xs" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
       <div class="flex gap-2 justify-end">
-        <button onclick="clearFirebaseConfig()" class="btn-secondary text-xs text-red-400">Remover</button>
-        <button onclick="saveFirebaseConfig()" class="btn-primary text-xs">Salvar e Conectar</button>
+        <button type="button" data-action="clear-fb" class="btn-secondary text-xs text-red-400">Remover</button>
+        <button type="button" data-action="save-fb" class="btn-primary text-xs">Salvar e Conectar</button>
       </div>
       <p id="fbStatusMsg" class="text-xs text-[#9CB0A5]"></p>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CALCULADORA DE ANILHAS ==================== -->
+  <!-- MODAL: ANILHAS -->
   <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-4 relative animate-in">
-      <button onclick="closeModal('plateModal')" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
+      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <h3 class="text-xl font-extrabold text-[#E8F1EC]">Calculadora de Anilhas</h3>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-[#9CB0A5] mb-1">Peso Total (kg)</label>
-          <input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" oninput="calcPlates()" />
+          <input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" />
         </div>
         <div>
           <label class="block text-xs text-[#9CB0A5] mb-1">Barra (kg)</label>
-          <input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" oninput="calcPlates()" />
+          <input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" />
         </div>
       </div>
       <div class="p-4 rounded-xl bg-[#0B0F0D] border border-[#233029] flex flex-col items-center gap-3">
@@ -534,13 +509,11 @@
     </div>
   </div>
 
-  <!-- ==================== SCRIPTS DA APLICAÇÃO ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ---------- Estado Global ----------
     const STORAGE_KEY = "verdant_iron_state_v2";
     const FB_CONFIG_KEY = "verdant_iron_fb_config";
 
@@ -590,7 +563,179 @@
       }
     }
 
-    // ---------- Firebase Dinâmico ----------
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      if (id === "plateModal") calcPlates();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function switchTab(tab) {
+      const target = document.getElementById(`tab-${tab}`);
+      if (!target) return;
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      target.classList.remove("hidden");
+
+      const titles = {
+        dashboard: "Dashboard",
+        workout: "Treinos & Logger",
+        diet: "Dieta & Macros",
+        feed: "Comunidade",
+        history: "Evolução & Backup"
+      };
+      document.getElementById("pageTitle").textContent = titles[tab] || "Verdant Iron";
+
+      document.querySelectorAll("#desktopNav .nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.querySelectorAll(".nav-mob").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("text-[#34D399]", active);
+        btn.classList.toggle("text-[#9CB0A5]", !active);
+      });
+
+      if (tab === "dashboard" || tab === "history") renderCharts();
+    }
+
+    // Delegação global de cliques (funciona no PC e no celular)
+    document.addEventListener("click", async (e) => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) {
+        e.preventDefault();
+        switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      const openBtn = e.target.closest("[data-open-modal]");
+      if (openBtn) {
+        e.preventDefault();
+        openModal(openBtn.dataset.openModal);
+        return;
+      }
+
+      const closeBtn = e.target.closest("[data-close-modal]");
+      if (closeBtn) {
+        e.preventDefault();
+        closeModal(closeBtn.dataset.closeModal);
+        return;
+      }
+
+      const actionBtn = e.target.closest("[data-action]");
+      if (!actionBtn) return;
+      e.preventDefault();
+
+      const act = actionBtn.dataset.action;
+      if (act === "open-workout-quiz") {
+        switchTab("workout");
+        document.getElementById("workoutQuizBox").classList.remove("hidden");
+      } else if (act === "close-workout-quiz") {
+        document.getElementById("workoutQuizBox").classList.add("hidden");
+      } else if (act === "open-diet-quiz") {
+        switchTab("diet");
+        document.getElementById("dietQuizBox").classList.remove("hidden");
+      } else if (act === "close-diet-quiz") {
+        document.getElementById("dietQuizBox").classList.add("hidden");
+      } else if (act === "select-split") {
+        state.activeSplit = Number(actionBtn.dataset.index) || 0;
+        renderWorkout();
+      } else if (act === "finish-workout") {
+        finishWorkoutSession();
+      } else if (act === "swap-meal") {
+        const mi = Number(actionBtn.dataset.index);
+        const m = state.diet?.meals?.[mi];
+        if (!m) return;
+        m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length;
+        persistState();
+        renderDiet();
+      } else if (act === "toggle-like") {
+        const p = state.posts.find(x => x.id === actionBtn.dataset.id);
+        if (!p) return;
+        p.liked = !p.liked;
+        p.likes += p.liked ? 1 : -1;
+        persistState();
+        renderFeed();
+      } else if (act === "delete-post") {
+        state.posts = state.posts.filter(x => x.id !== actionBtn.dataset.id);
+        persistState();
+        renderFeed();
+      } else if (act === "toggle-timer") {
+        timerPaused = !timerPaused;
+        document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause");
+        lucide.createIcons();
+      } else if (act === "add-timer") {
+        timerSeconds += 30;
+        updateTimerDisplay();
+      } else if (act === "stop-timer") {
+        stopTimer();
+      } else if (act === "export-backup") {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `verdant-iron-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      } else if (act === "reset-data") {
+        if (!confirm("Tem certeza que deseja apagar todos os dados locais?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(defaultState);
+        renderAll();
+      } else if (act === "save-fb") {
+        const txt = document.getElementById("firebaseConfigInput").value.trim();
+        try {
+          JSON.parse(txt);
+          localStorage.setItem(FB_CONFIG_KEY, txt);
+          document.getElementById("fbStatusMsg").textContent = "Salvo! Recarregando conexão...";
+          setTimeout(() => location.reload(), 500);
+        } catch {
+          document.getElementById("fbStatusMsg").textContent = "JSON inválido. Confira as aspas e chaves.";
+        }
+      } else if (act === "clear-fb") {
+        localStorage.removeItem(FB_CONFIG_KEY);
+        location.reload();
+      } else if (act === "google-login") {
+        if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
+        try {
+          await signInWithPopup(fbAuth, new GoogleAuthProvider());
+          closeModal("authModal");
+        } catch (err) { setAuthMsg(err.message); }
+      } else if (act === "email-register") {
+        if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
+        const email = document.getElementById("authEmail").value;
+        const pass = document.getElementById("authPassword").value;
+        try {
+          await createUserWithEmailAndPassword(fbAuth, email, pass);
+          closeModal("authModal");
+        } catch (err) { setAuthMsg(err.message); }
+      } else if (act === "logout") {
+        if (fbAuth) await signOut(fbAuth);
+        closeModal("authModal");
+      }
+    });
+
+    // Delegação para inputs de séries no Logger
+    document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
+      const target = e.target;
+      if (!target.dataset.ei) return;
+      const ei = Number(target.dataset.ei);
+      const si = Number(target.dataset.si);
+      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
+      if (!ex) return;
+
+      if (target.dataset.field === "weight" || target.dataset.field === "reps") {
+        ex.sets[si][target.dataset.field] = Number(target.value) || 0;
+        persistState();
+      } else if (target.type === "checkbox") {
+        ex.sets[si].done = target.checked;
+        persistState();
+        if (target.checked) startRestTimer(90);
+      }
+    });
+
+    // Firebase
     function initFirebaseFromStorage() {
       const raw = localStorage.getItem(FB_CONFIG_KEY);
       if (!raw) return;
@@ -640,31 +785,6 @@
       }
     }
 
-    window.saveFirebaseConfig = () => {
-      const txt = document.getElementById("firebaseConfigInput").value.trim();
-      try {
-        JSON.parse(txt);
-        localStorage.setItem(FB_CONFIG_KEY, txt);
-        document.getElementById("fbStatusMsg").textContent = "Salvo! Recarregando conexão...";
-        setTimeout(() => location.reload(), 600);
-      } catch {
-        document.getElementById("fbStatusMsg").textContent = "JSON inválido. Confira as aspas e chaves.";
-      }
-    };
-
-    window.clearFirebaseConfig = () => {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      location.reload();
-    };
-
-    window.loginWithGoogle = async () => {
-      if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
-      try {
-        await signInWithPopup(fbAuth, new GoogleAuthProvider());
-        closeModal("authModal");
-      } catch (e) { setAuthMsg(e.message); }
-    };
-
     document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
@@ -676,66 +796,11 @@
       } catch (err) { setAuthMsg(err.message); }
     });
 
-    window.registerWithEmail = async () => {
-      if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
-      const email = document.getElementById("authEmail").value;
-      const pass = document.getElementById("authPassword").value;
-      try {
-        await createUserWithEmailAndPassword(fbAuth, email, pass);
-        closeModal("authModal");
-      } catch (err) { setAuthMsg(err.message); }
-    };
-
-    window.logoutUser = async () => {
-      if (fbAuth) await signOut(fbAuth);
-      closeModal("authModal");
-    };
-
     function setAuthMsg(msg) {
       document.getElementById("authFeedback").textContent = msg;
     }
 
-    // ---------- Navegação ----------
-    window.switchTab = (tab) => {
-      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
-      document.getElementById(`tab-${tab}`).classList.remove("hidden");
-
-      const titles = {
-        dashboard: "Dashboard",
-        workout: "Treinos & Logger",
-        diet: "Dieta & Macros",
-        feed: "Comunidade",
-        history: "Evolução & Backup"
-      };
-      document.getElementById("pageTitle").textContent = titles[tab] || "Verdant Iron";
-
-      document.querySelectorAll("#desktopNav .nav-item").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-      document.querySelectorAll(".nav-mob").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle("text-[#34D399]", active);
-        btn.classList.toggle("text-[#9CB0A5]", !active);
-      });
-
-      if (tab === "dashboard") renderCharts();
-      if (tab === "history") renderCharts();
-    };
-
-    document.querySelectorAll("[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    // ---------- Modais ----------
-    window.openModal = (id) => {
-      document.getElementById(id).classList.remove("hidden");
-      if (id === "plateModal") calcPlates();
-    };
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-
-    // ---------- Treinos & Logger ----------
-    window.openWorkoutQuiz = () => document.getElementById("workoutQuizBox").classList.remove("hidden");
-
+    // Treinos
     function buildWorkoutPlan(goal, level, days) {
       const setsCount = level === "iniciante" ? 3 : 4;
       const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
@@ -778,13 +843,13 @@
         tabsEl.innerHTML = "";
         contEl.innerHTML = `<div class="card p-8 text-center space-y-3">
           <p class="text-[#9CB0A5]">Você ainda não gerou uma planilha personalizada.</p>
-          <button onclick="openWorkoutQuiz()" class="btn-primary text-sm">Responder Questionário</button>
+          <button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder Questionário</button>
         </div>`;
         return;
       }
 
       tabsEl.innerHTML = state.workoutPlan.map((split, i) => `
-        <button onclick="selectSplit(${i})" class="${i === state.activeSplit ? 'btn-primary' : 'btn-secondary'} text-xs whitespace-nowrap">
+        <button type="button" data-action="select-split" data-index="${i}" class="${i === state.activeSplit ? 'btn-primary' : 'btn-secondary'} text-xs whitespace-nowrap">
           ${split.name.split("—")[0].trim()}
         </button>
       `).join("");
@@ -814,10 +879,10 @@
               ${ex.sets.map((s, si) => `
                 <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0F0D] border border-[#233029] rounded-lg px-2 py-2">
                   <span class="col-span-2 font-mono text-xs text-[#9CB0A5]">#${si + 1}</span>
-                  <input type="number" class="col-span-4 text-xs py-1 px-2" value="${s.weight}" onchange="updateSet(${ei}, ${si}, 'weight', this.value)" />
-                  <input type="number" class="col-span-4 text-xs py-1 px-2" value="${s.reps}" onchange="updateSet(${ei}, ${si}, 'reps', this.value)" />
+                  <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-4 text-xs py-1 px-2" value="${s.weight}" />
+                  <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-4 text-xs py-1 px-2" value="${s.reps}" />
                   <div class="col-span-2 flex justify-center">
-                    <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleSetDone(${ei}, ${si}, this.checked)" />
+                    <input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done ? "checked" : ""} />
                   </div>
                 </div>
               `).join("")}
@@ -827,18 +892,7 @@
       `;
     }
 
-    window.selectSplit = (i) => { state.activeSplit = i; renderWorkout(); };
-    window.updateSet = (ei, si, field, val) => {
-      state.workoutPlan[state.activeSplit].exercises[ei].sets[si][field] = Number(val) || 0;
-      persistState();
-    };
-    window.toggleSetDone = (ei, si, checked) => {
-      state.workoutPlan[state.activeSplit].exercises[ei].sets[si].done = checked;
-      persistState();
-      if (checked) startRestTimer(90);
-    };
-
-    window.finishWorkoutSession = () => {
+    function finishWorkoutSession() {
       if (!state.workoutPlan) return;
       const split = state.workoutPlan[state.activeSplit];
       let volume = 0, completedSets = 0;
@@ -855,9 +909,9 @@
       persistState();
       renderAll();
       alert(`Treino salvo! Volume total: ${volume.toLocaleString("pt-BR")} kg (${completedSets} séries).`);
-    };
+    }
 
-    // ---------- Cronômetro de Descanso ----------
+    // Cronômetro
     function startRestTimer(sec) {
       timerSeconds = sec;
       timerPaused = false;
@@ -884,16 +938,10 @@
       document.getElementById("restTimerDisplay").textContent = `${m}:${s}`;
     }
 
-    window.togglePauseTimer = () => {
-      timerPaused = !timerPaused;
-      document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause");
-      lucide.createIcons();
-    };
-    window.addTimerSeconds = (n) => { timerSeconds += n; updateTimerDisplay(); };
-    window.stopTimer = () => {
+    function stopTimer() {
       clearInterval(timerInterval);
       document.getElementById("restTimer").classList.add("hidden");
-    };
+    }
 
     function playBeep() {
       try {
@@ -907,9 +955,7 @@
       } catch {}
     }
 
-    // ---------- Dieta & Macros ----------
-    window.openDietQuiz = () => document.getElementById("dietQuizBox").classList.remove("hidden");
-
+    // Dieta
     const mealSwaps = {
       "Café da Manhã": ["3 ovos mexidos + 2 fatias pão integral + café", "Crepioca (2 ovos + tapioca) + queijo minas", "Iogurte natural + aveia + banana"],
       "Almoço": ["150g frango grelhado + 180g arroz + feijão + salada", "150g patinho moído + 180g arroz + brócolis", "160g peixe grelhado + 200g batata doce"],
@@ -944,13 +990,6 @@
       renderAll();
     });
 
-    window.swapMeal = (mi) => {
-      const m = state.diet.meals[mi];
-      m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length;
-      persistState();
-      renderDiet();
-    };
-
     function renderDiet() {
       const sumEl = document.getElementById("dietSummary");
       const mealsEl = document.getElementById("dietMealsContainer");
@@ -958,7 +997,7 @@
         sumEl.innerHTML = "";
         mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3">
           <p class="text-[#9CB0A5]">Preencha o questionário para calcular suas metas diárias e cardápio.</p>
-          <button onclick="openDietQuiz()" class="btn-primary text-sm">Calcular Agora</button>
+          <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular Agora</button>
         </div>`;
         return;
       }
@@ -975,7 +1014,7 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <h4 class="font-bold text-[#E8F1EC]">${m.title}</h4>
-              <button onclick="swapMeal(${i})" class="btn-secondary text-[11px] py-1 px-2.5">
+              <button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">
                 <i data-lucide="refresh-cw" class="w-3 h-3 text-[#34D399]"></i> Trocar
               </button>
             </div>
@@ -986,7 +1025,7 @@
       `).join("");
     }
 
-    // ---------- Comunidade / Feed ----------
+    // Feed
     document.getElementById("postImageInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1022,21 +1061,6 @@
       renderFeed();
     });
 
-    window.toggleLike = (id) => {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes += p.liked ? 1 : -1;
-      persistState();
-      renderFeed();
-    };
-
-    window.deletePost = (id) => {
-      state.posts = state.posts.filter(x => x.id !== id);
-      persistState();
-      renderFeed();
-    };
-
     function renderFeed() {
       document.getElementById("feedPostsContainer").innerHTML = state.posts.map(p => `
         <article class="card p-5 space-y-3">
@@ -1045,20 +1069,20 @@
               <p class="font-bold text-[#E8F1EC] text-sm">${p.author}</p>
               <p class="text-[11px] text-[#677A70]">${p.date}</p>
             </div>
-            <button onclick="deletePost('${p.id}')" class="text-[#677A70] hover:text-red-400">
+            <button type="button" data-action="delete-post" data-id="${p.id}" class="text-[#677A70] hover:text-red-400">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
           <p class="text-sm text-[#E8F1EC]">${p.text}</p>
           ${p.image ? `<img src="${p.image}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" />` : ""}
-          <button onclick="toggleLike('${p.id}')" class="btn-secondary text-xs py-1.5 px-3 ${p.liked ? 'border-[#34D399] text-[#34D399]' : ''}">
+          <button type="button" data-action="toggle-like" data-id="${p.id}" class="btn-secondary text-xs py-1.5 px-3 ${p.liked ? 'border-[#34D399] text-[#34D399]' : ''}">
             <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${p.likes}
           </button>
         </article>
       `).join("");
     }
 
-    // ---------- Histórico, Peso & Backup ----------
+    // Peso & Backup
     document.getElementById("weightForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const w = Number(document.getElementById("newWeightInput").value);
@@ -1069,14 +1093,6 @@
       persistState();
       renderAll();
     });
-
-    window.exportBackup = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `verdant-iron-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    };
 
     document.getElementById("importJsonInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -1095,15 +1111,11 @@
       reader.readAsText(file);
     });
 
-    window.resetAllData = () => {
-      if (!confirm("Tem certeza que deseja apagar todos os dados locais?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
-      renderAll();
-    };
+    // Anilhas
+    document.getElementById("plateTotal").addEventListener("input", calcPlates);
+    document.getElementById("plateBar").addEventListener("input", calcPlates);
 
-    // ---------- Calculadora de Anilhas ----------
-    window.calcPlates = () => {
+    function calcPlates() {
       const total = Number(document.getElementById("plateTotal").value) || 0;
       const bar = Number(document.getElementById("plateBar").value) || 0;
       let side = Math.max(0, (total - bar) / 2);
@@ -1120,9 +1132,9 @@
         ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded bg-gradient-to-b from-[#34D399] to-[#2E9E63] text-[#062114] font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("")
         : `<span class="text-xs text-[#677A70]">Apenas a barra</span>`;
       document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg` : "Sem anilhas necessárias.";
-    };
+    }
 
-    // ---------- Dashboard & Gráficos ----------
+    // Dashboard & Gráficos
     function renderDashboard() {
       const totalVol = state.sessions.reduce((acc, s) => acc + (s.volume || 0), 0);
       document.getElementById("kpiWorkouts").textContent = state.sessions.length;
@@ -1206,7 +1218,6 @@
       lucide.createIcons();
     }
 
-    // Boot
     renderAll();
     initFirebaseFromStorage();
   </script>
