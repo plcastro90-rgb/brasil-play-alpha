@@ -3,307 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FORJA Academia | Treino e dieta feitos para você</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
-<style>
-:root{--bg:#0c0a1d;--panel:#15122e;--line:#2b2552;--txt:#ece9ff;--mut:#9a95c4;--pink:#ff3d81;--cyan:#35e0ff;--r:14px}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--txt);font:16px/1.55 Barlow,system-ui,sans-serif;min-height:100vh}
-h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;line-height:1.05;letter-spacing:.01em}
-h1{font-size:clamp(3rem,9vw,6.2rem);font-weight:800;text-transform:uppercase}
-h2{font-size:2rem;font-weight:800}h3{font-size:1.35rem;font-weight:600}
-p{max-width:62ch}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 5vw;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0c0a1dee;backdrop-filter:blur(8px);z-index:5}
-.logo{font:800 1.7rem 'Barlow Condensed';letter-spacing:.06em;color:var(--txt);text-shadow:0 0 14px var(--pink)}
-.logo i{color:var(--pink);font-style:normal}
-button,.btn{font:600 1rem Barlow;cursor:pointer;border-radius:10px;border:1px solid var(--pink);background:transparent;color:var(--txt);padding:10px 18px;box-shadow:0 0 14px #ff3d8155,inset 0 0 10px #ff3d8133;transition:box-shadow .2s,transform .1s}
-button:hover{box-shadow:0 0 26px #ff3d81aa,inset 0 0 14px #ff3d8155}
-button:active{transform:translateY(1px)}
-button.solid{background:var(--pink);color:#fff}
-button.ghost{border-color:var(--line);box-shadow:none}
-button.cy{border-color:var(--cyan);box-shadow:0 0 14px #35e0ff55}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.hero{min-height:84vh;display:grid;align-items:center;padding:8vh 5vw;position:relative;overflow:hidden;
-background:linear-gradient(90deg,#0c0a1d 35%,#0c0a1d99),var(--hero,none),radial-gradient(circle at 80% 40%,#3b1a6b,#0c0a1d 65%)}
-.hero svg{position:absolute;right:-4vw;top:50%;transform:translateY(-50%);width:min(60vw,720px);opacity:.9;filter:drop-shadow(0 0 22px #ff3d81aa)}
-.hero>div{position:relative;max-width:760px}
-.hero p{margin:20px 0 28px;color:var(--mut);font-size:1.15rem}
-.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.sec{padding:60px 5vw}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 0 0 1px #35e0ff11,0 0 22px #35e0ff22}
-.card.pk{border-color:#ff3d8188;box-shadow:0 0 24px #ff3d8133}
-.card h3{margin-bottom:6px}.card p{color:var(--mut)}
-.photo{height:150px;border-radius:10px;margin-bottom:14px;background:var(--img,none) center/cover,linear-gradient(135deg,#3b1a6b,#ff3d81 140%);border:1px solid var(--line)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.tabs button.on{background:#ff3d8122;box-shadow:0 0 22px #ff3d81aa}
-form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end}
-label{display:grid;gap:5px;color:var(--mut);font-size:.9rem}
-select,input,textarea{font:inherit;color:var(--txt);background:#0c0a1d;border:1px solid var(--line);border-radius:9px;padding:10px}
-select:focus,input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 12px #35e0ff66;outline:0}
-.wrap{padding:30px 5vw;max-width:1150px;margin:auto}
-.out{margin-top:26px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
-ul{list-style:none;padding:0}
-li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-li:last-child{border:0}li b{font-weight:500}li span{color:var(--cyan);white-space:nowrap}
-.kpi{display:flex;gap:26px;flex-wrap:wrap;margin-top:6px}.kpi div{font:800 2.2rem 'Barlow Condensed'}.kpi small{display:block;font:400 .85rem Barlow;color:var(--mut)}
-.note{color:var(--mut);font-size:.85rem;margin-top:18px}
-.hide{display:none!important}
-.user{display:flex;align-items:center;gap:10px}.user img{width:34px;height:34px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.err{color:#ff8aa8;margin-top:10px;font-size:.9rem}
-footer{padding:30px 5vw;color:var(--mut);border-top:1px solid var(--line);font-size:.85rem}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<title>FORJA Academia | Treino e dieta personalizados</title>
+<meta name="description" content="Treino e dieta montados para você, com registro de cargas, cronômetro de descanso e acompanhamento de evolução.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<div class="logo">FOR<i>J</i>A</div>
-<div class="user hide" id="userbox"><img id="avatar" alt=""><span id="uname"></span><button class="ghost" id="logout">Sair</button></div>
-<button class="solid" id="login">Entrar com Google</button>
+<header class="nav">
+<div class="logo">FOR<b>J</b>A</div>
+<nav id="lnav"><a href="#como">Como funciona</a><a href="#recursos">Recursos</a><a href="#faq">Dúvidas</a></nav>
+<div class="who"><span id="uname" class="hide"></span><img id="av" class="hide" alt=""><button class="gh sm hide" data-a="logout" id="bout">Sair</button><button class="p" data-a="login" id="bin">Entrar com Google</button></div>
 </header>
 
-<main id="home">
+<div id="land">
 <section class="hero">
-<svg viewBox="0 0 600 300" fill="none" stroke="#35e0ff" stroke-width="6" stroke-linecap="round" aria-hidden="true">
-<line x1="60" y1="150" x2="540" y2="150" stroke="#ece9ff"/>
-<rect x="110" y="60" width="38" height="180" rx="8" stroke="#ff3d81"/><rect x="152" y="85" width="30" height="130" rx="8"/>
-<rect x="452" y="60" width="38" height="180" rx="8" stroke="#ff3d81"/><rect x="418" y="85" width="30" height="130" rx="8"/>
-<rect x="40" y="120" width="30" height="60" rx="6"/><rect x="530" y="120" width="30" height="60" rx="6"/>
-</svg>
 <div>
-<h1>Seu treino.<br>Sua dieta.<br>Seu ritmo.</h1>
-<p>Responda duas perguntas rápidas e receba uma planilha de treino e um plano alimentar montados para o seu corpo, sua rotina e seu objetivo. Depois registre sua evolução e acompanhe tudo em um só lugar.</p>
-<button class="solid" id="login2">Começar com minha conta Google</button>
+<h1>Treino e dieta que se encaixam na sua vida.</h1>
+<p>Responda um questionário de 2 minutos e receba sua planilha de treino e seu plano alimentar. Depois, registre cada série, acompanhe suas cargas e veja a evolução semana a semana.</p>
+<div class="row"><button class="p" data-a="login">Criar meu plano grátis</button><button class="gh" onclick="document.getElementById('como').scrollIntoView()">Ver como funciona</button></div>
 <div class="err" id="err"></div>
 </div>
+<div class="mock" aria-hidden="true"><div class="ph"></div>
+<h3>Hoje: Superior A</h3><p style="margin:4px 0 14px;font-size:.9rem">5 exercícios · cerca de 45 min</p>
+<ul><li>Supino reto<em>4 x 8-12</em></li><li>Puxada frontal<em>4 x 8-12</em></li><li>Desenvolvimento<em>3 x 8-12</em></li></ul>
+<div class="bar" style="margin-top:14px"><i style="width:62%"></i></div><p class="note" style="margin-top:8px">3 de 5 exercícios concluídos</p></div>
 </section>
-<section class="sec grid">
-<div class="card pk"><div class="photo" style="--img:url('images/treino.jpg')"></div><h3>Treino sob medida</h3><p>Divisão semanal, séries e repetições ajustadas ao seu nível, local de treino e limitações.</p></div>
-<div class="card"><div class="photo" style="--img:url('images/dieta.jpg')"></div><h3>Dieta calculada</h3><p>Calorias e macros calculados com seus dados, distribuídos nas refeições que cabem no seu dia.</p></div>
-<div class="card pk"><div class="photo" style="--img:url('images/resultados.jpg')"></div><h3>Resultados que aparecem</h3><p>Poste peso, cargas e observações e veja o gráfico da sua evolução crescer.</p></div>
-</section>
-</main>
-
-<main id="app" class="wrap hide">
-<div class="tabs" role="tablist">
-<button data-t="treino" class="on">Meu treino</button>
-<button data-t="dieta">Minha dieta</button>
-<button data-t="result">Resultados</button>
+<div class="stats"><div>2 min<small>para montar seu plano</small></div><div>2 a 6 dias<small>de treino por semana</small></div><div>3 metas<small>massa, força, emagrecer</small></div></div>
+<section class="sec" id="como"><h2>Do questionário ao treino em três passos</h2>
+<div class="grid">
+<div class="card"><div class="step">1</div><h3>Conte sobre você</h3><p>Objetivo, nível, rotina, limitações e preferências alimentares.</p></div>
+<div class="card"><div class="step">2</div><h3>Receba seu plano</h3><p>Treino dividido na semana e dieta com calorias, macros e refeições.</p></div>
+<div class="card"><div class="step">3</div><h3>Treine e registre</h3><p>Anote carga e repetições, use o cronômetro e bata seus recordes.</p></div></div></section>
+<section class="sec" id="recursos"><h2>Ferramentas para o treino de verdade</h2>
+<div class="grid">
+<div class="card gl"><h3>Diário de treino</h3><p>Séries, cargas e repetições salvas, com a última carga já preenchida.</p></div>
+<div class="card gl"><h3>Cronômetro de descanso</h3><p>Dispara sozinho ao concluir cada série, no tempo do seu objetivo.</p></div>
+<div class="card gl"><h3>Recordes pessoais</h3><p>O site avisa quando você supera sua melhor carga em um exercício.</p></div>
+<div class="card"><h3>Dieta do dia</h3><p>Marque as refeições, troque opções e controle a água.</p></div>
+<div class="card"><h3>Gráficos de evolução</h3><p>Peso e frequência de treinos ao longo das semanas.</p></div>
+<div class="card"><h3>Calculadoras e backup</h3><p>Estimativa de 1RM, IMC e exportação dos seus dados.</p></div></div></section>
+<section class="sec" id="faq"><h2>Dúvidas comuns</h2>
+<details><summary>Preciso de cartão ou pagamento?</summary><p>Não. Você entra com sua conta Google e usa tudo.</p></details>
+<details><summary>Meus dados ficam salvos?</summary><p>Sim, na sua conta quando a sincronização em nuvem está ativa, e sempre neste navegador. Você também pode exportar um backup.</p></details>
+<details><summary>O plano substitui um profissional?</summary><p>Não. Ele é uma base inteligente. Para condições de saúde, procure um educador físico e um nutricionista.</p></details></section>
+<div class="cta"><h2>Seu próximo treino começa agora.</h2><p>Entre com o Google, responda o questionário e treine hoje.</p><button class="p" data-a="login">Entrar com Google</button></div>
 </div>
 
-<section id="treino" class="card pk">
-<h2>Questionário de treino</h2><p class="note" style="margin:6px 0 16px">Sem dor, sem treino. Mas com dor no joelho, treino adaptado.</p>
-<form id="fT">
-<label>Objetivo<select name="obj"><option value="hip">Ganhar massa muscular</option><option value="emag">Emagrecer</option><option value="for">Ganhar força</option></select></label>
-<label>Nível<select name="niv"><option value="0">Iniciante</option><option value="1">Intermediário</option><option value="2">Avançado</option></select></label>
-<label>Dias por semana<select name="dias"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label>Local<select name="loc"><option value="gym">Academia</option><option value="home">Em casa</option></select></label>
-<label>Tempo por treino<select name="tmp"><option value="3">30 min</option><option value="4" selected>45 min</option><option value="5">60 min ou mais</option></select></label>
-<label>Limitação<select name="lim"><option value="">Nenhuma</option><option value="joelho">Joelho</option><option value="ombro">Ombro</option><option value="lombar">Lombar</option></select></label>
-<button class="solid">Gerar meu treino</button>
-</form>
-<div class="out" id="oT"></div>
-</section>
-
-<section id="dieta" class="card hide">
-<h2>Questionário de dieta</h2><p class="note" style="margin:6px 0 16px">Usamos a fórmula de Mifflin-St Jeor para estimar seu gasto diário.</p>
-<form id="fD">
-<label>Sexo<select name="sex"><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
-<label>Idade<input name="idade" type="number" min="14" max="90" value="25" required></label>
-<label>Peso (kg)<input name="peso" type="number" min="35" max="250" step="0.1" value="75" required></label>
-<label>Altura (cm)<input name="alt" type="number" min="130" max="230" value="175" required></label>
-<label>Atividade no dia a dia<select name="atv"><option value="1.2">Sedentário</option><option value="1.375" selected>Leve (1 a 3 treinos)</option><option value="1.55">Moderada (3 a 5 treinos)</option><option value="1.725">Alta (6 a 7 treinos)</option></select></label>
-<label>Objetivo<select name="obj"><option value="300">Ganhar massa</option><option value="-400">Emagrecer</option><option value="0">Manter o peso</option></select></label>
-<label>Refeições por dia<select name="ref"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
-<label>Restrição alimentar<select name="res"><option value="">Nenhuma</option><option value="veg">Vegetariano</option><option value="lac">Sem lactose</option><option value="glu">Sem glúten</option></select></label>
-<button class="solid">Gerar minha dieta</button>
-</form>
-<div id="oD"></div>
-</section>
-
-<section id="result" class="card hide">
-<h2>Postar resultado</h2>
-<form id="fR" style="margin:14px 0">
-<label>Peso (kg)<input name="p" type="number" step="0.1" min="30" max="300" required></label>
-<label>Exercício e carga (opcional)<input name="c" maxlength="80" placeholder="Supino 60 kg x 8"></label>
-<label>Como foi a semana?<input name="n" maxlength="140"></label>
-<button class="solid">Publicar</button>
-</form>
-<div id="chart"></div><ul id="feed"></ul>
-</section>
-</main>
-
-<footer>FORJA Academia. Os planos são estimativas gerais e não substituem avaliação de um profissional de educação física ou nutricionista.</footer>
+<div id="appw" class="app hide">
+<aside class="side" id="side"></aside>
+<main class="main" id="m"></main>
+</div>
+<footer>FORJA Academia. Planos e estimativas gerais, sem substituir avaliação de profissionais de educação física e nutrição.</footer>
+<div id="rest" class="hide"><span>Descanso</span><b id="rt">0:00</b><button class="gh sm" data-a="skip">Pular</button></div>
+<div id="toast" class="hide" role="status"></div>
 
 <script type="module">
-/* ====== 1) CONFIGURAÇÃO DO FIREBASE (login real do Google) ======
-   Crie o projeto em console.firebase.google.com, ative Authentication > Google
-   e cole abaixo o objeto firebaseConfig do app web. Depois adicione seu domínio
-   (usuario.github.io) em Authentication > Configurações > Domínios autorizados. */
-const firebaseConfig = {apiKey:"",authDomain:"",projectId:"",appId:""};
-/* =============================================================== */
+/* ===== FIREBASE: cole aqui o config do seu app web (Authentication > Google + Firestore) ===== */
+const cfg={apiKey:"",authDomain:"",projectId:"",appId:""};
+/* ====================================================================================== */
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U=null,D={},V='painel',sess=null,fb=null,tm=null,tmr=0,svT;
+const iso=t=>new Date(t).toLocaleDateString('sv');
+const today=()=>iso(Date.now());
 
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let user=null,auth=null,api=null;
-const configured=!!firebaseConfig.apiKey;
-
-async function boot(){
- if(configured){
-  try{
-   const A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-   api=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-   auth=api.getAuth(A.initializeApp(firebaseConfig));
-   api.onAuthStateChanged(auth,u=>setUser(u?{id:u.uid,name:u.displayName||u.email,photo:u.photoURL}:null));
-  }catch(e){$('#err').textContent="Não foi possível carregar o login do Google. Verifique sua conexão."}
- }else{
-  const d=localStorage.getItem('forja:demo');setUser(d?JSON.parse(d):null);
- }
-}
+/* ---------- Auth e dados ---------- */
+(async()=>{
+ if(!cfg.apiKey){const d=localStorage.getItem('f2demo');if(d)setUser(JSON.parse(d));return}
+ try{
+  const[a,au,fs]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}.js`)));
+  const app=a.initializeApp(cfg);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+  au.onAuthStateChanged(fb.auth,u=>setUser(u&&{id:u.uid,name:u.displayName||u.email,photo:u.photoURL}));
+ }catch(e){$('#err').textContent='Não foi possível carregar o login. Verifique a conexão.'}
+})();
 async function login(){
  $('#err').textContent='';
- if(!configured){
-  const u={id:'demo',name:'Modo demonstração',photo:''};localStorage.setItem('forja:demo',JSON.stringify(u));setUser(u);return;
- }
- try{await api.signInWithPopup(auth,new api.GoogleAuthProvider())}
- catch(e){$('#err').textContent="Login cancelado ou domínio não autorizado no Firebase. Confira os Domínios autorizados."}
+ if(!fb){const u={id:'demo',name:'Visitante',photo:''};localStorage.setItem('f2demo',JSON.stringify(u));setUser(u);return}
+ try{await fb.au.signInWithPopup(fb.auth,new fb.au.GoogleAuthProvider())}
+ catch(e){$('#err').textContent='Login não concluído. Confira se o domínio está autorizado no Firebase.'}
 }
-async function logout(){if(configured&&auth)await api.signOut(auth);else{localStorage.removeItem('forja:demo');setUser(null)}}
-$('#login').onclick=$('#login2').onclick=login;$('#logout').onclick=logout;
-
-function setUser(u){
- user=u;const on=!!u;
- $('#home').classList.toggle('hide',on);$('#app').classList.toggle('hide',!on);
- $('#userbox').classList.toggle('hide',!on);$('#login').classList.toggle('hide',on);
- if(on){$('#uname').textContent=u.name;const a=$('#avatar');a.src=u.photo||'';a.classList.toggle('hide',!u.photo);load()}
+async function logout(){if(fb)await fb.au.signOut(fb.auth);else{localStorage.removeItem('f2demo');setUser(null)}}
+async function setUser(u){
+ U=u;D={};sess=null;stopRest();
+ if(u){D=JSON.parse(localStorage.getItem('f2:'+u.id)||'{}');
+  if(fb)try{const s=await fb.fs.getDoc(fb.fs.doc(fb.db,'users',u.id));if(s.exists()){const r=JSON.parse(s.data().d);if((r.u||0)>(D.u||0))D=r}}catch(e){}}
+ const on=!!u;$('#land').classList.toggle('hide',on);$('#appw').classList.toggle('hide',!on);
+ $('#lnav').classList.toggle('hide',on);$('#bin').classList.toggle('hide',on);$('#bout').classList.toggle('hide',!on);
+ $('#uname').classList.toggle('hide',!on);$('#av').classList.toggle('hide',!on||!u?.photo);
+ if(on){$('#uname').textContent=u.name.split(' ')[0];$('#av').src=u.photo||'';go(D.prof?'painel':'perfil')}
 }
-const key=()=>'forja:'+user.id;
-const get=()=>JSON.parse(localStorage.getItem(key())||'{}');
-const put=d=>localStorage.setItem(key(),JSON.stringify(d));
+function save(){
+ D.u=Date.now();localStorage.setItem('f2:'+U.id,JSON.stringify(D));
+ if(fb){clearTimeout(svT);svT=setTimeout(()=>fb.fs.setDoc(fb.fs.doc(fb.db,'users',U.id),{d:JSON.stringify(D)}).catch(()=>{}),800)}
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.add('hide'),3200)}
 
-$$('.tabs button').forEach(b=>b.onclick=()=>{
- $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
- ['treino','dieta','result'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));
-});
-
-/* ====== TREINO ====== */
-const GYM={peito:["Supino reto","Supino inclinado com halteres","Crucifixo","Crossover"],
-costas:["Puxada frontal","Remada curvada","Remada baixa","Pulldown com triângulo"],
-pernas:["Agachamento livre","Leg press","Cadeira extensora","Mesa flexora","Stiff"],
-ombros:["Desenvolvimento com halteres","Elevação lateral","Elevação frontal"],
+/* ---------- Geradores ---------- */
+const G={peito:["Supino reto","Supino inclinado com halteres","Crucifixo","Crossover"],costas:["Puxada frontal","Remada curvada","Remada baixa","Pulldown com triângulo"],
+pernas:["Agachamento livre","Leg press","Cadeira extensora","Mesa flexora","Stiff"],ombros:["Desenvolvimento com halteres","Elevação lateral","Elevação frontal"],
 biceps:["Rosca direta","Rosca martelo"],triceps:["Tríceps corda","Tríceps testa"],core:["Prancha","Abdominal infra"]};
-const HOME={peito:["Flexão de braço","Flexão com pés elevados","Flexão diamante"],
-costas:["Remada com mochila","Remada invertida na mesa","Superman"],
-pernas:["Agachamento livre","Afundo","Agachamento búlgaro","Ponte de glúteo"],
-ombros:["Pike push-up","Elevação lateral com garrafas"],biceps:["Rosca com mochila","Rosca com garrafas"],
+const H={peito:["Flexão de braço","Flexão com pés elevados","Flexão diamante"],costas:["Remada com mochila","Remada invertida na mesa","Superman"],
+pernas:["Agachamento livre","Afundo","Agachamento búlgaro","Ponte de glúteo"],ombros:["Pike push-up","Elevação lateral com garrafas"],biceps:["Rosca com mochila","Rosca com garrafas"],
 triceps:["Mergulho na cadeira","Tríceps francês com mochila"],core:["Prancha","Abdominal infra"]};
-const BAN={joelho:["Agachamento livre","Leg press","Cadeira extensora","Afundo","Agachamento búlgaro"],
-ombro:["Desenvolvimento com halteres","Elevação frontal","Supino inclinado com halteres","Pike push-up","Crucifixo"],
-lombar:["Stiff","Remada curvada","Agachamento livre","Superman"]};
+const BAN={joelho:["Agachamento livre","Leg press","Cadeira extensora","Afundo","Agachamento búlgaro"],ombro:["Desenvolvimento com halteres","Elevação frontal","Supino inclinado com halteres","Pike push-up","Crucifixo"],lombar:["Stiff","Remada curvada","Agachamento livre","Superman"]};
 const SAFE={joelho:"Ponte de glúteo",ombro:"Elevação lateral leve",lombar:"Remada apoiada no banco"};
-const SPLIT={2:["Corpo todo A","Corpo todo B"],3:["Corpo todo A","Corpo todo B","Corpo todo C"],
-4:["Superior A","Inferior A","Superior B","Inferior B"],
-5:["Empurrar","Puxar","Pernas","Superior","Inferior"],6:["Empurrar","Puxar","Pernas","Empurrar","Puxar","Pernas"]};
-const GRP={"Corpo todo":["peito","costas","pernas","ombros","core"],"Superior":["peito","costas","ombros","triceps","biceps"],
-"Inferior":["pernas","pernas","pernas","core"],"Empurrar":["peito","peito","ombros","triceps"],"Puxar":["costas","costas","biceps","biceps"],"Pernas":["pernas","pernas","pernas","core"]};
-const SCHEME={hip:["8 a 12","60 s"],emag:["12 a 15","40 s"],for:["3 a 6","120 s"]};
-
-function planTreino(f){
- const n=+f.dias,lvl=+f.niv,max=+f.tmp+1+lvl,src=f.loc==='home'?HOME:GYM,ban=BAN[f.lim]||[];
- const sets=Math.max(2,(f.obj==='for'?4:3)+(lvl===2?1:0)-(lvl===0?1:0)),[reps,rest]=SCHEME[f.obj];
- return SPLIT[n].map((name,i)=>{
-  const g=GRP[Object.keys(GRP).find(k=>name.startsWith(k))],used={},list=[];
-  g.forEach(grp=>{
-   if(list.length>=max)return;
-   const pool=src[grp].filter(e=>!ban.includes(e)),k=used[grp]=(used[grp]??i%Math.max(pool.length,1));
-   let e=pool.length?pool[k%pool.length]:SAFE[f.lim];used[grp]=k+1;
-   if(!list.some(x=>x[0]===e))list.push([e,grp==='core'?`3 x 30 a 45 s`:`${sets} x ${reps}`]);
-  });
-  if(f.obj==='emag')list.push([f.loc==='home'?"Polichinelo ou corrida no lugar":"Esteira ou bicicleta","15 a 20 min"]);
-  return{name,list,rest};
- });
+const SP={2:["Corpo todo A","Corpo todo B"],3:["Corpo todo A","Corpo todo B","Corpo todo C"],4:["Superior A","Inferior A","Superior B","Inferior B"],5:["Empurrar","Puxar","Pernas","Superior","Inferior"],6:["Empurrar","Puxar","Pernas","Empurrar","Puxar","Pernas"]};
+const GR={"Corpo":["peito","costas","pernas","ombros","core"],"Superior":["peito","costas","ombros","triceps","biceps"],"Inferior":["pernas","pernas","pernas","core"],"Empurrar":["peito","peito","ombros","triceps"],"Puxar":["costas","costas","biceps","biceps"],"Pernas":["pernas","pernas","pernas","core"]};
+const SC={hip:["8-12",75],emag:["12-15",45],for:["3-6",120]};
+function mkPlan(p){
+ const lv=+p.niv,mx=+p.tmp+1+lv,src=p.loc==='home'?H:G,ban=BAN[p.lim]||[],[rp,rs]=SC[p.obj];
+ const st=Math.max(2,(p.obj==='for'?4:3)+(lv==2?1:0)-(lv==0?1:0));
+ return SP[p.dias].map((name,i)=>{const g=GR[Object.keys(GR).find(k=>name.startsWith(k))],u={},ex=[];
+  g.forEach(k=>{if(ex.length>=mx)return;const pool=src[k].filter(e=>!ban.includes(e)),j=u[k]??i%Math.max(pool.length,1);u[k]=j+1;
+   const n=pool.length?pool[j%pool.length]:SAFE[p.lim];if(!ex.some(x=>x.n===n))ex.push({n,sets:k==='core'?3:st,reps:k==='core'?'30-45 s':rp,rest:k==='core'?30:rs})});
+  if(p.obj==='emag')ex.push({n:p.loc==='home'?'Corrida no lugar':'Esteira ou bicicleta',sets:1,reps:'15-20 min',rest:0});
+  return{name,ex}});
 }
-$('#fT').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- const d=get();d.treino={f,plan:planTreino(f)};put(d);showT(d.treino)};
-function showT(t){
- const o=$('#oT');o.innerHTML='';
- t.plan.forEach((day,i)=>{
-  const c=document.createElement('div');c.className='card'+(i%2?'':' pk');
-  const h=document.createElement('h3');h.textContent=`Dia ${i+1}: ${day.name}`;c.append(h);
-  const ul=document.createElement('ul');
-  day.list.forEach(([a,b])=>{const li=document.createElement('li');li.innerHTML='<b></b><span></span>';
-   li.firstChild.textContent=a;li.lastChild.textContent=b;ul.append(li)});
-  const p=document.createElement('p');p.className='note';p.textContent=`Descanso entre séries: ${day.rest}.`;
-  c.append(ul,p);o.append(c);
- });
+const F={cafe:[["Ovos mexidos e pão integral","glu"],["Iogurte natural com aveia e banana","lac glu"],["Tapioca com ovo e café",""],["Mingau de aveia e fruta","glu"],["Cuscuz com ovo",""]],
+prin:[["Arroz, feijão, frango grelhado e salada","veg"],["Batata-doce, patinho e legumes","veg"],["Arroz integral, tofu grelhado e brócolis",""],["Macarrão integral, carne moída e salada","veg glu"],["Arroz, feijão, ovos e legumes",""],["Arroz, peixe assado e legumes","veg"],["Lentilha, quinoa e legumes",""]],
+lan:[["Fruta com pasta de amendoim",""],["Sanduíche de frango desfiado","veg glu"],["Iogurte com granola","lac glu"],["Castanhas e fruta",""],["Tapioca com queijo","lac"],["Ovos cozidos e fruta",""]]};
+const MN={3:["Café da manhã","Almoço","Jantar"],4:["Café da manhã","Almoço","Lanche","Jantar"],5:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar"],6:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar","Ceia"]};
+const MT={3:"cpp",4:"cplp",5:"clplp",6:"clplpl"};
+const MP={3:[.3,.4,.3],4:[.25,.35,.15,.25],5:[.22,.12,.3,.14,.22],6:[.2,.1,.27,.12,.21,.1]};
+function mkDiet(p){
+ const w=+p.peso,bmr=10*w+6.25*+p.alt-5*+p.idade+(p.sex==='m'?5:-161),kcal=Math.round(bmr*+p.atv+ +p.meta);
+ const pr=Math.round(w*(+p.meta<0?2:1.8)),ft=Math.round(w*.9),cb=Math.max(50,Math.round((kcal-pr*4-ft*9)/4)),n=+p.ref;
+ const meals=MN[n].map((nm,i)=>{const t={c:'cafe',p:'prin',l:'lan'}[MT[n][i]],o=F[t].filter(x=>!x[1].split(' ').includes(p.res)).map(x=>x[0]);
+  return{nm,kcal:Math.round(kcal*MP[n][i]),opts:o,i:(i+ +p.idade)%o.length}});
+ return{kcal,pr,cb,ft,meals,agua:Math.round(w*35)/1000};
 }
 
-/* ====== DIETA ====== */
-const FOODS={
-base:{cafe:["Ovos mexidos e pão integral","Iogurte natural com aveia e banana","Tapioca com queijo e café"],
- prin:["Arroz, feijão, frango grelhado e salada","Batata-doce, carne magra e legumes","Macarrão integral, patinho moído e brócolis"],
- lan:["Fruta com pasta de amendoim","Sanduíche de frango desfiado","Iogurte com granola"],
- ceia:["Iogurte natural e castanhas","Ovos cozidos e fruta"]},
-veg:{cafe:["Ovos mexidos e pão integral","Iogurte natural com aveia e banana","Tapioca com queijo e café"],
- prin:["Arroz, feijão, ovos e salada","Lentilha, quinoa e legumes","Tofu grelhado, arroz integral e brócolis"],
- lan:["Fruta com pasta de amendoim","Hummus com palitos de cenoura","Iogurte com granola"],ceia:["Iogurte natural e castanhas","Ovos cozidos e fruta"]},
-lac:{cafe:["Ovos mexidos e pão integral","Tapioca com ovo e café","Vitamina de banana com bebida vegetal"],
- prin:["Arroz, feijão, frango grelhado e salada","Batata-doce, carne magra e legumes","Arroz, peixe e legumes"],
- lan:["Fruta com pasta de amendoim","Sanduíche de frango desfiado","Bebida de soja com aveia"],ceia:["Castanhas e fruta","Ovos cozidos e fruta"]},
-glu:{cafe:["Ovos mexidos e tapioca","Mingau de aveia sem glúten com banana","Cuscuz com ovo"],
- prin:["Arroz, feijão, frango grelhado e salada","Batata-doce, carne magra e legumes","Mandioca, peixe e legumes"],
- lan:["Fruta com pasta de amendoim","Iogurte com castanhas","Tapioca com frango"],ceia:["Iogurte natural e castanhas","Ovos cozidos e fruta"]}};
-const SPLITK={3:[.3,.4,.3],4:[.25,.35,.15,.25],5:[.22,.12,.3,.14,.22],6:[.2,.1,.27,.12,.21,.1]};
-const NAMES={3:["Café da manhã","Almoço","Jantar"],4:["Café da manhã","Almoço","Lanche","Jantar"],
-5:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar"],6:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar","Ceia"]};
-const TYPE=["cafe","lan","prin","lan","prin","ceia"];
-function planDieta(f){
- const w=+f.peso,h=+f.alt,a=+f.idade;
- const bmr=10*w+6.25*h-5*a+(f.sex==='m'?5:-161),kcal=Math.round(bmr*+f.atv+ +f.obj);
- const prot=Math.round(w*(+f.obj<0?2.0:1.8)),fat=Math.round(w*.9),carb=Math.max(50,Math.round((kcal-prot*4-fat*9)/4));
- const n=+f.ref,names=NAMES[n],pct=SPLITK[n],set=FOODS[f.res||'base'];
- const order=n===3?["cafe","prin","prin"]:n===4?["cafe","prin","lan","prin"]:n===5?["cafe","lan","prin","lan","prin"]:TYPE;
- const meals=names.map((nm,i)=>{const arr=set[order[i]];return{nm,kcal:Math.round(kcal*pct[i]),food:arr[(i+ +f.idade)%arr.length]}});
- return{kcal,prot,fat,carb,meals,agua:Math.round(w*35/100)/10};
-}
-$('#fD').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- const d=get();d.dieta={f,plan:planDieta(f)};put(d);showD(d.dieta.plan)};
-function showD(p){
- const o=$('#oD');o.innerHTML='';
- const k=document.createElement('div');k.className='card pk';k.style.marginTop='26px';
- k.innerHTML=`<h3>Sua meta diária</h3><div class="kpi"><div>${p.kcal}<small>kcal</small></div><div>${p.prot} g<small>proteína</small></div><div>${p.carb} g<small>carboidrato</small></div><div>${p.fat} g<small>gordura</small></div><div>${p.agua} L<small>água</small></div></div>`;
- const g=document.createElement('div');g.className='out';
- p.meals.forEach(m=>{const c=document.createElement('div');c.className='card';
-  const h=document.createElement('h3');h.textContent=m.nm;
-  const t=document.createElement('p');t.textContent=m.food;
-  const s=document.createElement('p');s.className='note';s.textContent=`Cerca de ${m.kcal} kcal`;
-  c.append(h,t,s);g.append(c)});
- o.append(k,g);
-}
+/* ---------- Telas ---------- */
+const NAV=[['painel','Painel'],['treino','Treino'],['dieta','Dieta'],['prog','Progresso'],['tools','Ferramentas'],['perfil','Meu perfil']];
+function go(v){if(!D.prof)v='perfil';V=v;$('#side').innerHTML=NAV.map(([k,t])=>`<button data-a="go" data-v="${k}" class="${k===v?'on':''}">${t}</button>`).join('');
+ $('#m').innerHTML=VW[v]();scrollTo(0,0)}
+const sel=(n,l,o,v)=>`<label>${l}<select name="${n}">${o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></label>`;
+const num=(n,l,v,a,b,s)=>`<label>${l}<input name="${n}" type="number" min="${a}" max="${b}" step="${s||1}" value="${v}" required></label>`;
+const weekCount=()=>(D.logs||[]).filter(l=>Date.now()-l.t<7*864e5).length;
+const VW={
+perfil(){const p=D.prof||{nome:(U.name||'').split(' ')[0],sex:'m',idade:25,peso:75,alt:175,obj:'hip',niv:0,dias:3,loc:'gym',tmp:4,lim:'',atv:1.375,meta:300,ref:5,res:''};
+ return`<h2>${D.prof?'Meu perfil':'Vamos montar seu plano'}</h2><p>Um questionário só gera seu treino e sua dieta. Você pode refazer quando quiser.</p>
+<form id="fO" style="display:block"><fieldset><legend>Sobre você</legend><div class="fg">
+<label>Nome<input name="nome" maxlength="30" value="${E(p.nome)}" required></label>${sel('sex','Sexo',[['m','Masculino'],['f','Feminino']],p.sex)}
+${num('idade','Idade',p.idade,14,90)}${num('peso','Peso (kg)',p.peso,35,250,.1)}${num('alt','Altura (cm)',p.alt,130,230)}</div></fieldset>
+<fieldset><legend>Treino</legend><div class="fg">
+${sel('obj','Objetivo',[['hip','Ganhar massa'],['emag','Emagrecer'],['for','Ganhar força']],p.obj)}${sel('niv','Nível',[[0,'Iniciante'],[1,'Intermediário'],[2,'Avançado']],p.niv)}
+${sel('dias','Dias por semana',[2,3,4,5,6].map(x=>[x,x]),p.dias)}${sel('loc','Local',[['gym','Academia'],['home','Em casa']],p.loc)}
+${sel('tmp','Tempo por treino',[[3,'30 min'],[4,'45 min'],[5,'60 min ou mais']],p.tmp)}${sel('lim','Limitação',[['','Nenhuma'],['joelho','Joelho'],['ombro','Ombro'],['lombar','Lombar']],p.lim)}</div></fieldset>
+<fieldset><legend>Dieta</legend><div class="fg">
+${sel('atv','Atividade no dia a dia',[[1.2,'Sedentário'],[1.375,'Leve'],[1.55,'Moderada'],[1.725,'Alta']],p.atv)}${sel('meta','Meta',[[300,'Ganhar massa'],[-400,'Emagrecer'],[0,'Manter peso']],p.meta)}
+${sel('ref','Refeições por dia',[3,4,5,6].map(x=>[x,x]),p.ref)}${sel('res','Restrição',[['','Nenhuma'],['veg','Vegetariano'],['lac','Sem lactose'],['glu','Sem glúten']],p.res)}</div></fieldset>
+<button class="p">${D.prof?'Atualizar plano':'Gerar treino e dieta'}</button><p class="note" style="margin-top:10px">Atualizar o plano substitui treino e dieta atuais. Seu histórico é mantido.</p></form>`},
+painel(){const l=D.logs||[],set=new Set(l.map(x=>iso(x.t))),dias=[...Array(28)].map((_,i)=>iso(Date.now()-(27-i)*864e5));
+ const w=(D.w||[])[0],ni=l.length%D.plan.length,nx=D.plan[ni];
+ return`<h2>Olá, ${E(D.prof.nome)}</h2><p>Seu painel de hoje.</p>
+<div class="kp"><div class="card"><b>${weekCount()}/${D.prof.dias}</b><small>treinos na semana</small></div><div class="card"><b>${l.length}</b><small>treinos no total</small></div>
+<div class="card"><b>${w?w.p.toFixed(1):D.prof.peso} kg</b><small>peso atual</small></div><div class="card"><b>${D.diet.kcal}</b><small>kcal por dia</small></div></div>
+<div class="card gl"><h3>Próximo treino: ${E(nx.name)}</h3><p style="margin:6px 0 14px">${nx.ex.length} exercícios. A última carga de cada um já vem preenchida.</p><button class="p" data-a="start" data-v="${ni}">Iniciar treino</button></div>
+<div class="card" style="margin-top:14px"><h3>Últimas 4 semanas</h3><div class="heat">${dias.map(d=>`<i class="${set.has(d)?'on':''}" title="${d}"></i>`).join('')}</div></div>`},
+treino(){
+ if(sess)return renderSess();
+ const i=+(D.sel||0),d=D.plan[i]||D.plan[0];
+ return`<h2>Meu treino</h2><p>Escolha o dia e inicie para registrar suas séries.</p>
+<div class="tabs">${D.plan.map((x,k)=>`<button data-a="day" data-v="${k}" class="${k==i?'on':''}">Dia ${k+1}</button>`).join('')}</div>
+<div class="card gl"><h3>${E(d.name)}</h3><ul style="padding:0">${d.ex.map(e=>`<li><span>${E(e.n)}</span><em>${e.sets} x ${E(e.reps)}</em></li>`).join('')}</ul>
+<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="p" data-a="start" data-v="${i}">Iniciar este treino</button><button class="gh" data-a="print">Imprimir planilha</button></div></div>`},
+dieta(){const t=D.today&&D.today.d===today()?D.today:D.today={d:today(),m:[],w:0},df=D.diet;
+ const done=t.m.filter(Boolean).length;
+ return`<h2>Minha dieta</h2><p>Meta diária calculada para você. Marque o que já comeu.</p>
+<div class="kp"><div class="card"><b>${df.kcal}</b><small>kcal</small></div><div class="card"><b>${df.pr} g</b><small>proteína</small></div><div class="card"><b>${df.cb} g</b><small>carboidrato</small></div><div class="card"><b>${df.ft} g</b><small>gordura</small></div></div>
+<div class="card gl" style="margin-bottom:14px"><div class="meal"><h3>Água: ${(t.w/1000).toFixed(2)} de ${df.agua.toFixed(1)} L</h3><div><button class="gh sm" data-a="water" data-v="-250">-250</button> <button class="sm" data-a="water" data-v="250">+250 ml</button></div></div><div class="bar" style="margin-top:12px"><i style="width:${Math.min(100,t.w/df.agua/10)}%"></i></div></div>
+<p class="note" style="margin-bottom:10px">${done} de ${df.meals.length} refeições feitas</p>
+<div class="grid" style="margin-top:0">${df.meals.map((m,k)=>`<div class="card meal ${t.m[k]?'done':''}"><div><h3>${m.nm}</h3><b style="font-weight:500">${E(m.opts[m.i])}</b><p class="note">${m.kcal} kcal</p><button class="gh sm" style="margin-top:8px" data-a="swap" data-v="${k}">Trocar opção</button></div><button class="chk ${t.m[k]?'on':''}" data-a="meal" data-v="${k}" aria-label="Marcar refeição">${t.m[k]?'✓':''}</button></div>`).join('')}</div>`},
+prog(){const w=D.w||[],l=(D.logs||[]).slice().reverse().slice(0,8),pr=Object.entries(D.pr||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ return`<h2>Progresso</h2><p>Registre seu peso e acompanhe a evolução.</p>
+<div class="card gl"><form id="fW"><label>Peso (kg)<input name="p" type="number" step=".1" min="30" max="300" required></label><label>Cintura em cm (opcional)<input name="c" type="number" step=".5" min="40" max="200"></label><button class="p">Registrar</button></form><div style="margin-top:16px">${chart(w)}</div>
+${w.slice(0,5).map((x,i)=>`<li><span>${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${x.p.toFixed(1)} kg${x.c?` · cintura ${x.c} cm`:''} <button class="gh sm" data-a="delw" data-v="${i}">Excluir</button></span></li>`).join('')}</div>
+<div class="grid"><div class="card"><h3>Recordes de carga</h3><ul style="padding:0;margin-top:8px">${pr.map(([n,k])=>`<li><span>${E(n)}</span><em>${k} kg</em></li>`).join('')||'<p>Conclua séries com carga para ver seus recordes.</p>'}</ul></div>
+<div class="card"><h3>Últimos treinos</h3><ul style="padding:0;margin-top:8px">${l.map(x=>`<li><span>${new Date(x.t).toLocaleDateString('pt-BR')} · ${E(x.day)}</span><em>${Math.round(x.vol)} kg</em></li>`).join('')||'<p>Nenhum treino registrado ainda.</p>'}</ul></div></div>
+<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="gh" data-a="exp">Exportar backup</button><label class="btn gh" style="cursor:pointer;display:inline-block">Importar backup<input type="file" id="imp" accept="application/json" class="hide"></label></div>`},
+tools(){return`<h2>Ferramentas</h2><p>Cálculos rápidos para o dia a dia.</p><div class="grid" style="margin-top:0">
+<div class="card gl"><h3>Estimativa de 1RM</h3><div class="fg" style="margin:12px 0"><label>Carga (kg)<input id="k1" type="number" value="60"></label><label>Repetições<input id="r1" type="number" value="8"></label></div><b id="o1" style="font:800 1.8rem 'Bricolage Grotesque';color:var(--g)"></b><p class="note">Fórmula de Epley. Vale para até cerca de 10 repetições.</p></div>
+<div class="card gl"><h3>IMC</h3><div class="fg" style="margin:12px 0"><label>Peso (kg)<input id="k2" type="number" value="${D.prof.peso}"></label><label>Altura (cm)<input id="r2" type="number" value="${D.prof.alt}"></label></div><b id="o2" style="font:800 1.8rem 'Bricolage Grotesque';color:var(--g)"></b><p class="note">O IMC é uma referência geral e não mede composição corporal.</p></div></div>`}
+};
+function chart(w){const p=[...w].reverse();if(p.length<2)return'<p class="note">Registre pelo menos dois pesos para ver o gráfico.</p>';
+ const W=600,Hh=160,v=p.map(x=>x.p),mn=Math.min(...v)-1,mx=Math.max(...v)+1,xy=p.map((x,i)=>[20+i*(W-40)/(p.length-1),Hh-20-(x.p-mn)/(mx-mn)*(Hh-40)]);
+ return`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Gráfico de peso"><polyline points="${xy.join(' ')}" fill="none" stroke="#5fcf9b" stroke-width="3" stroke-linejoin="round"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="#0a0e0c" stroke="#5fcf9b" stroke-width="2"/>`).join('')}</svg>`}
 
-/* ====== RESULTADOS ====== */
-$('#fR').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- const d=get();(d.res=d.res||[]).unshift({t:Date.now(),p:+f.p,c:f.c.trim(),n:f.n.trim()});put(d);e.target.reset();showR(d.res)};
-function showR(r){
- const feed=$('#feed');feed.innerHTML='';
- r.forEach((x,i)=>{const li=document.createElement('li');li.style.display='block';
-  const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px';
-  const b=document.createElement('b');b.textContent=`${x.p.toFixed(1)} kg em ${new Date(x.t).toLocaleDateString('pt-BR')}`;
-  const del=document.createElement('button');del.className='ghost';del.textContent='Excluir';del.style.padding='3px 10px';
-  del.onclick=()=>{const d=get();d.res.splice(i,1);put(d);showR(d.res)};
-  top.append(b,del);li.append(top);
-  [x.c,x.n].filter(Boolean).forEach(t=>{const p=document.createElement('p');p.className='note';p.style.margin='4px 0 0';p.textContent=t;li.append(p)});
-  feed.append(li)});
- const pts=[...r].reverse(),ch=$('#chart');
- if(pts.length<2){ch.innerHTML='<p class="note">Publique pelo menos dois pesos para ver o gráfico.</p>';return}
- const W=600,H=170,ps=pts.map(x=>x.p),mn=Math.min(...ps)-1,mx=Math.max(...ps)+1;
- const xy=pts.map((x,i)=>`${20+i*(W-40)/(pts.length-1)},${H-20-(x.p-mn)/(mx-mn)*(H-40)}`);
- ch.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de peso"><polyline points="${xy.join(' ')}" fill="none" stroke="#35e0ff" stroke-width="3" style="filter:drop-shadow(0 0 6px #35e0ff)"/>${xy.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="5" fill="#ff3d81"/>`).join('')}</svg>`;
-}
-function load(){
- const d=get();$('#oT').innerHTML='';$('#oD').innerHTML='';
- if(d.treino)showT(d.treino);if(d.dieta)showD(d.dieta.plan);showR(d.res||[]);
-}
-boot();
+/* ---------- Sessão de treino ---------- */
+const lastKg=n=>(D.last||{})[n]||'';
+function renderSess(){const s=sess;
+ return`<h2>${E(D.plan[s.i].name)}</h2><p>Preencha carga e repetições e toque no visto para concluir a série.</p>
+${s.ex.map((e,x)=>`<div class="card gl ex"><div class="hd"><h3>${E(e.n)}</h3><span class="note">descanso ${e.rest}s</span></div>${e.rows.map((r,y)=>`<div class="set ${r.ok?'ok':''}"><span>${y+1}</span><input data-c="kg" data-e="${x}" data-r="${y}" type="number" step=".5" min="0" placeholder="kg" value="${r.kg}"><input data-c="rp" data-e="${x}" data-r="${y}" type="number" min="0" placeholder="reps" value="${r.rp}"><button class="chk ${r.ok?'on':''}" data-a="ok" data-e="${x}" data-r="${y}" aria-label="Concluir série">${r.ok?'✓':''}</button></div>`).join('')}<button class="gh sm" data-a="addset" data-e="${x}" style="justify-self:start">+ Série</button></div>`).join('')}
+<div style="display:flex;gap:10px;margin-top:18px"><button class="p" data-a="fin">Finalizar treino</button><button class="gh" data-a="cancel">Cancelar</button></div>`}
+function startRest(s){stopRest();if(!s)return;tmr=s;$('#rest').classList.remove('hide');tick();tm=setInterval(()=>{tmr--;if(tmr<=0){stopRest();toast('Descanso encerrado. Próxima série!');navigator.vibrate?.(200)}else tick()},1000)}
+const tick=()=>$('#rt').textContent=`${Math.floor(tmr/60)}:${String(tmr%60).padStart(2,'0')}`;
+function stopRest(){clearInterval(tm);$('#rest').classList.add('hide')}
+
+/* ---------- Ações ---------- */
+const AC={
+login,logout,go:b=>go(b.dataset.v),
+day:b=>{D.sel=+b.dataset.v;save();go('treino')},print:()=>print(),
+start:b=>{const i=+b.dataset.v,d=D.plan[i];sess={i,ex:d.ex.map(e=>({n:e.n,rest:e.rest,rows:Array.from({length:e.sets},()=>({kg:lastKg(e.n),rp:'',ok:false}))})),t0:Date.now()};go('treino')},
+ok:b=>{const e=sess.ex[b.dataset.e],r=e.rows[b.dataset.r];r.ok=!r.ok;$('#m').innerHTML=renderSess();if(r.ok)startRest(e.rest);else stopRest()},
+addset:b=>{const e=sess.ex[b.dataset.e];e.rows.push({kg:e.rows.at(-1)?.kg||'',rp:'',ok:false});$('#m').innerHTML=renderSess()},
+cancel:()=>{if(confirm('Descartar este treino?')){sess=null;stopRest();go('treino')}},
+skip:stopRest,
+fin:()=>{let vol=0,n=0,rec=[];D.pr=D.pr||{};D.last=D.last||{};
+ sess.ex.forEach(e=>{const ok=e.rows.filter(r=>r.ok&&+r.rp>0);ok.forEach(r=>{vol+=r.kg*r.rp;n++;if(+r.kg>(D.pr[e.n]||0)){if(D.pr[e.n])rec.push(e.n);D.pr[e.n]=+r.kg}});
+  const mk=Math.max(0,...ok.map(r=>+r.kg));if(mk)D.last[e.n]=mk});
+ if(!n){toast('Conclua ao menos uma série com repetições.');return}
+ (D.logs=D.logs||[]).push({t:Date.now(),day:D.plan[sess.i].name,vol,sets:n,min:Math.round((Date.now()-sess.t0)/6e4)});
+ sess=null;stopRest();save();toast(rec.length?`Treino salvo. Novo recorde: ${[...new Set(rec)].join(', ')}!`:`Treino salvo: ${n} séries, ${Math.round(vol)} kg de volume.`);go('painel')},
+water:b=>{D.today.w=Math.max(0,D.today.w+ +b.dataset.v);save();go('dieta')},
+meal:b=>{const k=+b.dataset.v;D.today.m[k]=!D.today.m[k];save();go('dieta')},
+swap:b=>{const m=D.diet.meals[+b.dataset.v];m.i=(m.i+1)%m.opts.length;save();go('dieta')},
+delw:b=>{D.w.splice(+b.dataset.v,1);save();go('prog')},
+exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='forja-backup.json';a.click()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&AC[b.dataset.a])AC[b.dataset.a](b)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.c&&sess)sess.ex[t.dataset.e].rows[t.dataset.r][t.dataset.c]=t.value;
+ if(V==='tools'&&['k1','r1','k2','r2'].includes(t.id))calc()});
+document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];if(!f)return;
+ f.text().then(x=>{try{const o=JSON.parse(x);if(!o.prof||!o.plan)throw 0;D=o;save();toast('Backup importado.');go('painel')}catch{toast('Arquivo de backup inválido.')}})});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(e.target.id==='fO'){const pr=D.prof;D.prof=f;D.plan=mkPlan(f);D.diet=mkDiet(f);D.sel=0;D.today=null;save();toast(pr?'Plano atualizado.':'Plano criado! Bom treino.');go('painel')}
+ if(e.target.id==='fW'){(D.w=D.w||[]).unshift({t:Date.now(),p:+f.p,c:f.c?+f.c:0});save();go('prog')}});
+function calc(){const k=+$('#k1').value,r=+$('#r1').value;$('#o1').textContent=k>0&&r>0?`${Math.round(k*(1+r/30))} kg`:'';
+ const p=+$('#k2').value,h=+$('#r2').value/100;if(p>0&&h>0){const i=p/h/h;$('#o2').textContent=`${i.toFixed(1)} · ${i<18.5?'abaixo do peso':i<25?'peso normal':i<30?'sobrepeso':'obesidade'}`}}
+new MutationObserver(()=>{if(V==='tools'&&$('#k1'))calc()}).observe($('#m'),{childList:true});
 </script>
 </body>
 </html>
