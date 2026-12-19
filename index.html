@@ -49,7 +49,7 @@
         <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#18211C] border border-[#34D399]/40 flex items-center justify-center text-sm font-bold text-[#34D399]">A</div>
         <div class="min-w-0 flex-1">
           <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#E8F1EC]">Visitante</p>
-          <p id="sidebarSyncStatus" class="text-[11px] text-[#677A70] truncate">Modo Local</p>
+          <p id="sidebarSyncStatus" class="text-[11px] text-[#677A70] truncate">Nuvem Conectada</p>
         </div>
       </div>
       <div class="flex gap-2">
@@ -71,7 +71,7 @@
         <div class="mobile-only w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold">A</div>
         <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#E8F1EC]">Dashboard</h2>
         <span id="connBadge" class="badge-green hidden sm:inline-flex">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Local ativo
+          <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Firebase Online
         </span>
       </div>
 
@@ -429,7 +429,7 @@
       </button>
       <div>
         <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Apex Academy</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha (requer Firebase configurado para login real).</p>
+        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha para sincronizar seus dados na nuvem.</p>
       </div>
 
       <div id="authSignedInView" class="hidden space-y-4">
@@ -465,20 +465,20 @@
     </div>
   </div>
 
-  <!-- MODAL: FIREBASE -->
+  <!-- MODAL: FIREBASE (OVERRIDE OPCIONAL) -->
   <div id="firebaseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-lg p-6 space-y-4 relative animate-in">
       <button type="button" data-close-modal="firebaseModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <div>
-        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Conectar Firebase</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">Cole o JSON <code class="text-[#34D399]">firebaseConfig</code> do seu projeto no Firebase Console.</p>
+        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Configuração Firebase</h3>
+        <p class="text-xs text-[#9CB0A5] mt-1">O projeto padrão já vem conectado automaticamente. Só altere aqui se quiser testar outro projeto.</p>
       </div>
       <textarea id="firebaseConfigInput" rows="7" class="w-full font-mono text-xs" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
       <div class="flex gap-2 justify-end">
-        <button type="button" data-action="clear-fb" class="btn-secondary text-xs text-red-400">Remover</button>
-        <button type="button" data-action="save-fb" class="btn-primary text-xs">Salvar e Conectar</button>
+        <button type="button" data-action="clear-fb" class="btn-secondary text-xs text-red-400">Voltar ao Padrão</button>
+        <button type="button" data-action="save-fb" class="btn-primary text-xs">Salvar Override</button>
       </div>
       <p id="fbStatusMsg" class="text-xs text-[#9CB0A5]"></p>
     </div>
@@ -517,6 +517,16 @@
     const STORAGE_KEY = "apex_academy_state_v2";
     const FB_CONFIG_KEY = "apex_academy_fb_config";
 
+    const DEFAULT_FB_CONFIG = {
+      apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
+      authDomain: "login-academia-d60cb.firebaseapp.com",
+      projectId: "login-academia-d60cb",
+      storageBucket: "login-academia-d60cb.firebasestorage.app",
+      messagingSenderId: "69584465139",
+      appId: "1:69584465139:web:53a7f547c02288af561b86",
+      measurementId: "G-JS6T04V2GL"
+    };
+
     const defaultState = {
       profile: { name: "Atleta", weight: 70 },
       workoutPlan: null,
@@ -549,6 +559,16 @@
         return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
       } catch {
         return structuredClone(defaultState);
+      }
+    }
+
+    function getActiveFirebaseConfig() {
+      const raw = localStorage.getItem(FB_CONFIG_KEY);
+      if (!raw) return DEFAULT_FB_CONFIG;
+      try {
+        return { ...DEFAULT_FB_CONFIG, ...JSON.parse(raw) };
+      } catch {
+        return DEFAULT_FB_CONFIG;
       }
     }
 
@@ -697,13 +717,13 @@
         localStorage.removeItem(FB_CONFIG_KEY);
         location.reload();
       } else if (act === "google-login") {
-        if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
+        if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
         try {
           await signInWithPopup(fbAuth, new GoogleAuthProvider());
           closeModal("authModal");
         } catch (err) { setAuthMsg(err.message); }
       } else if (act === "email-register") {
-        if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
+        if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
         const email = document.getElementById("authEmail").value;
         const pass = document.getElementById("authPassword").value;
         try {
@@ -735,18 +755,18 @@
       }
     });
 
-    // Firebase
+    // Firebase (já inicia automático com DEFAULT_FB_CONFIG)
     function initFirebaseFromStorage() {
       const raw = localStorage.getItem(FB_CONFIG_KEY);
-      if (!raw) return;
-      document.getElementById("firebaseConfigInput").value = raw;
+      const cfg = getActiveFirebaseConfig();
+      document.getElementById("firebaseConfigInput").value = raw || JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+
       try {
-        const cfg = JSON.parse(raw);
         const app = initializeApp(cfg);
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
         document.getElementById("connBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Firebase Online`;
-        document.getElementById("sidebarSyncStatus").textContent = "Nuvem Conectada";
+        document.getElementById("sidebarSyncStatus").textContent = raw ? "Nuvem (Override)" : "Nuvem Conectada";
 
         onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
@@ -787,7 +807,7 @@
 
     document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!fbAuth) return setAuthMsg("Configure o Firebase primeiro (botão Firebase).");
+      if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
       const email = document.getElementById("authEmail").value;
       const pass = document.getElementById("authPassword").value;
       try {
