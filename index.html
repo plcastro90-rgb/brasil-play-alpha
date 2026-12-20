@@ -13,15 +13,15 @@
 <body class="min-h-screen flex">
 
   <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
-  <aside class="desktop-only w-64 shrink-0 bg-[#121815]/95 border-r border-[#233029] flex flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
+  <aside class="desktop-only w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
     <div>
       <div class="flex items-center gap-3 mb-8 px-1">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold text-lg shadow-lg">
+        <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">
           A
         </div>
         <div>
-          <h1 class="font-extrabold tracking-tight text-[#E8F1EC] leading-none text-lg">APEX ACADEMY</h1>
-          <span class="text-[11px] font-mono text-[#34D399] tracking-widest">PERFORMANCE</span>
+          <h1 class="font-extrabold tracking-tight text-[#F1F5F8] leading-none text-lg">APEX ACADEMY</h1>
+          <span class="text-[11px] font-mono silver-text tracking-widest">PERFORMANCE</span>
         </div>
       </div>
 
@@ -44,12 +44,12 @@
       </nav>
     </div>
 
-    <div class="space-y-3 pt-4 border-t border-[#233029]">
-      <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0F0D] border border-[#233029]">
-        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#18211C] border border-[#34D399]/40 flex items-center justify-center text-sm font-bold text-[#34D399]">A</div>
+    <div class="space-y-3 pt-4 border-t border-[#2A3035]">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
+        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#181C20] border border-[#CBD5E1]/40 flex items-center justify-center text-sm font-bold text-[#E2E8F0]">A</div>
         <div class="min-w-0 flex-1">
-          <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#E8F1EC]">Visitante</p>
-          <p id="sidebarSyncStatus" class="text-[11px] text-[#677A70] truncate">Nuvem Conectada</p>
+          <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#F1F5F8]">Visitante</p>
+          <p id="sidebarSyncStatus" class="text-[11px] text-[#7D8994] truncate">Nuvem Conectada</p>
         </div>
       </div>
       <div class="flex gap-2">
@@ -63,18 +63,18 @@
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
   <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full">
 
-    <header class="sticky top-0 z-20 bg-[#0B0F0D]/85 backdrop-blur-md border-b border-[#233029] px-4 md:px-8 h-16 flex items-center justify-between">
+    <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="mobile-only w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E9E63] to-[#34D399] flex items-center justify-center text-[#062114] font-extrabold">A</div>
-        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#E8F1EC]">Dashboard</h2>
-        <span id="connBadge" class="badge-green hidden sm:inline-flex">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Firebase Online
+        <div class="mobile-only w-8 h-8 rounded-lg silver-badge flex items-center justify-center font-extrabold">A</div>
+        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8]">Dashboard</h2>
+        <span id="connBadge" class="badge-silver hidden sm:inline-flex">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]"></span> Firebase Online
         </span>
       </div>
 
       <div class="flex items-center gap-2">
         <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
-          <i data-lucide="disc" class="w-4 h-4 text-[#34D399]"></i>
+          <i data-lucide="disc" class="w-4 h-4 text-[#CBD5E1]"></i>
           <span class="hidden sm:inline">Anilhas</span>
         </button>
         <button type="button" data-open-modal="authModal" class="btn-primary text-xs py-2 px-3" id="topAuthBtn">
@@ -88,14 +88,20 @@
 
       <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-section space-y-6 animate-in">
-        <div class="hero-banner h-52 md:h-64 flex items-center">
-          <img src="banner-apex.jpg" alt="Academia Apex Academy" class="absolute inset-0 w-full h-full object-cover object-center" />
+        <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] min-h-[260px] md:min-h-[340px] flex items-center">
+          <img
+            src="banner-apex.jpg"
+            alt="Academia Apex Academy"
+            class="absolute inset-0 w-full h-full object-cover object-[50%_20%] md:object-[50%_25%]"
+          />
+          <div class="absolute inset-0 bg-[#0B0D0F]/65 md:bg-gradient-to-r md:from-[#0B0D0F]/95 md:via-[#0B0D0F]/55 md:to-[#0B0D0F]/20"></div>
+
           <div class="relative z-10 p-6 md:p-10 max-w-xl">
-            <span class="badge-green mb-3">Black & Green Pro Edition</span>
-            <h2 class="text-2xl md:text-4xl font-extrabold text-[#E8F1EC] leading-tight">
-              Fala, <span id="heroUserName" class="text-[#34D399]">Atleta</span>. Hora de bater PR.
+            <span class="badge-silver mb-3">Black &amp; Silver Pro Edition</span>
+            <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+              Fala, <span id="heroUserName" class="silver-text underline decoration-[#CBD5E1]/70 decoration-2 underline-offset-4">Atleta</span>. Hora de bater PR.
             </h2>
-            <p class="text-sm text-[#9CB0A5] mt-2">
+            <p class="text-sm text-[#CBD5E1] mt-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
               Acompanhe sua planilha personalizada, dieta calculada nos macros e evolução real em um só lugar.
             </p>
             <div class="flex flex-wrap gap-3 mt-4">
@@ -111,32 +117,32 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="card p-5">
-            <p class="text-xs text-[#677A70] uppercase tracking-wider font-semibold">Treinos Feitos</p>
-            <p id="kpiWorkouts" class="text-2xl md:text-3xl font-extrabold font-mono text-[#E8F1EC] mt-1">0</p>
-            <p class="text-xs text-[#34D399] mt-1">Sessões registradas</p>
+            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Treinos Feitos</p>
+            <p id="kpiWorkouts" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0</p>
+            <p class="text-xs silver-text mt-1">Sessões registradas</p>
           </div>
           <div class="card p-5">
-            <p class="text-xs text-[#677A70] uppercase tracking-wider font-semibold">Volume Total</p>
-            <p id="kpiVolume" class="text-2xl md:text-3xl font-extrabold font-mono text-[#E8F1EC] mt-1">0 <span class="text-sm text-[#9CB0A5]">kg</span></p>
-            <p class="text-xs text-[#9CB0A5] mt-1">Carga acumulada</p>
+            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Volume Total</p>
+            <p id="kpiVolume" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0 <span class="text-sm text-[#9AA6B2]">kg</span></p>
+            <p class="text-xs text-[#9AA6B2] mt-1">Carga acumulada</p>
           </div>
           <div class="card p-5">
-            <p class="text-xs text-[#677A70] uppercase tracking-wider font-semibold">Meta Diária</p>
-            <p id="kpiKcal" class="text-2xl md:text-3xl font-extrabold font-mono text-[#34D399] mt-1">— <span class="text-sm text-[#9CB0A5]">kcal</span></p>
-            <p id="kpiGoalLabel" class="text-xs text-[#9CB0A5] mt-1">Configure a dieta</p>
+            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Meta Diária</p>
+            <p id="kpiKcal" class="text-2xl md:text-3xl font-extrabold font-mono silver-text mt-1">— <span class="text-sm text-[#9AA6B2]">kcal</span></p>
+            <p id="kpiGoalLabel" class="text-xs text-[#9AA6B2] mt-1">Configure a dieta</p>
           </div>
           <div class="card p-5">
-            <p class="text-xs text-[#677A70] uppercase tracking-wider font-semibold">Peso Atual</p>
-            <p id="kpiWeight" class="text-2xl md:text-3xl font-extrabold font-mono text-[#E8F1EC] mt-1">— <span class="text-sm text-[#9CB0A5]">kg</span></p>
-            <p class="text-xs text-[#9CB0A5] mt-1">Último registro</p>
+            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Peso Atual</p>
+            <p id="kpiWeight" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">— <span class="text-sm text-[#9AA6B2]">kg</span></p>
+            <p class="text-xs text-[#9AA6B2] mt-1">Último registro</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-[#E8F1EC]">Volume por Sessão (kg)</h3>
-              <span class="text-xs text-[#677A70] font-mono">Últimos treinos</span>
+              <h3 class="font-bold text-[#F1F5F8]">Volume por Sessão (kg)</h3>
+              <span class="text-xs text-[#7D8994] font-mono">Últimos treinos</span>
             </div>
             <div class="h-60">
               <canvas id="volumeChart"></canvas>
@@ -145,24 +151,24 @@
 
           <div class="card p-5 flex flex-col justify-between gap-4">
             <div>
-              <h3 class="font-bold text-[#E8F1EC] mb-3">Acesso Rápido</h3>
+              <h3 class="font-bold text-[#F1F5F8] mb-3">Acesso Rápido</h3>
               <div class="space-y-2.5">
                 <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="clipboard-list" class="w-4 h-4 text-[#34D399]"></i> Gerar/Refazer Planilha
+                  <i data-lucide="clipboard-list" class="w-4 h-4 text-[#CBD5E1]"></i> Gerar/Refazer Planilha
                 </button>
                 <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="calculator" class="w-4 h-4 text-[#34D399]"></i> Calcular Nova Dieta
+                  <i data-lucide="calculator" class="w-4 h-4 text-[#CBD5E1]"></i> Calcular Nova Dieta
                 </button>
                 <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="disc" class="w-4 h-4 text-[#34D399]"></i> Calculadora de Anilhas
+                  <i data-lucide="disc" class="w-4 h-4 text-[#CBD5E1]"></i> Calculadora de Anilhas
                 </button>
                 <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="camera" class="w-4 h-4 text-[#34D399]"></i> Postar Evolução
+                  <i data-lucide="camera" class="w-4 h-4 text-[#CBD5E1]"></i> Postar Evolução
                 </button>
               </div>
             </div>
-            <div class="p-3 rounded-xl bg-[#0B0F0D] border border-[#233029] text-xs text-[#9CB0A5]">
-              Dica: ao marcar uma série como concluída no Logger, o <strong class="text-[#34D399]">cronômetro de descanso</strong> dispara automaticamente.
+            <div class="p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035] text-xs text-[#9AA6B2]">
+              Dica: ao marcar uma série como concluída no Logger, o <strong class="silver-text">cronômetro de descanso</strong> dispara automaticamente.
             </div>
           </div>
         </div>
@@ -172,12 +178,12 @@
       <section id="tab-workout" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Treinos & Logger</h2>
-            <p class="text-sm text-[#9CB0A5]">Planilha personalizada com controle de cargas, séries e descanso.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos & Logger</h2>
+            <p class="text-sm text-[#9AA6B2]">Planilha personalizada com controle de cargas, séries e descanso.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" data-action="open-workout-quiz" class="btn-secondary text-sm">
-              <i data-lucide="sliders" class="w-4 h-4 text-[#34D399]"></i> Questionário
+              <i data-lucide="sliders" class="w-4 h-4 text-[#CBD5E1]"></i> Questionário
             </button>
             <button type="button" data-action="finish-workout" class="btn-primary text-sm">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar Treino
@@ -187,14 +193,14 @@
 
         <div id="workoutQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-lg text-[#E8F1EC]">Anamnese de Treino</h3>
-            <button type="button" data-action="close-workout-quiz" class="text-[#677A70] hover:text-[#E8F1EC]">
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese de Treino</h3>
+            <button type="button" data-action="close-workout-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
           <form id="workoutQuizForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Objetivo principal</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo principal</label>
               <select id="wqGoal" class="w-full">
                 <option value="hipertrofia">Hipertrofia (ganho de massa)</option>
                 <option value="forca">Força & Progressão de carga</option>
@@ -202,7 +208,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Nível de experiência</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Nível de experiência</label>
               <select id="wqLevel" class="w-full">
                 <option value="iniciante">Iniciante (0–6 meses)</option>
                 <option value="intermediario" selected>Intermediário (6m–2 anos)</option>
@@ -210,7 +216,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Dias por semana</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Dias por semana</label>
               <select id="wqDays" class="w-full">
                 <option value="3">3 dias (ABC)</option>
                 <option value="4" selected>4 dias (ABCD)</option>
@@ -218,7 +224,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Equipamento disponível</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Equipamento disponível</label>
               <select id="wqEquip" class="w-full">
                 <option value="academia">Academia completa</option>
                 <option value="halteres">Halteres & Barra em casa</option>
@@ -240,8 +246,8 @@
       <section id="tab-diet" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Dieta & Macros</h2>
-            <p class="text-sm text-[#9CB0A5]">Cálculo automático de TMB, TDEE e refeições com troca de alimentos.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Dieta & Macros</h2>
+            <p class="text-sm text-[#9AA6B2]">Cálculo automático de TMB, TDEE e refeições com troca de alimentos.</p>
           </div>
           <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">
             <i data-lucide="calculator" class="w-4 h-4"></i> Questionário da Dieta
@@ -250,33 +256,33 @@
 
         <div id="dietQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-lg text-[#E8F1EC]">Anamnese Nutricional</h3>
-            <button type="button" data-action="close-diet-quiz" class="text-[#677A70] hover:text-[#E8F1EC]">
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese Nutricional</h3>
+            <button type="button" data-action="close-diet-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
           <form id="dietQuizForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Sexo biológico</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Sexo biológico</label>
               <select id="dqSex" class="w-full">
                 <option value="m">Masculino</option>
                 <option value="f">Feminino</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Idade</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Idade</label>
               <input type="number" id="dqAge" value="20" min="14" max="90" class="w-full" required />
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Peso (kg)</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label>
               <input type="number" id="dqWeight" value="70" step="0.1" min="35" max="250" class="w-full" required />
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Altura (cm)</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Altura (cm)</label>
               <input type="number" id="dqHeight" value="175" min="120" max="230" class="w-full" required />
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Nível de atividade</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Nível de atividade</label>
               <select id="dqActivity" class="w-full">
                 <option value="1.2">Sedentário</option>
                 <option value="1.375">Leve (1–3x/sem)</option>
@@ -285,7 +291,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Objetivo</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label>
               <select id="dqGoal" class="w-full">
                 <option value="cut">Cutting (Déficit -400 kcal)</option>
                 <option value="recomp" selected>Recomposição (Manutenção)</option>
@@ -308,17 +314,17 @@
       <section id="tab-feed" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Comunidade & Resultados</h2>
-            <p class="text-sm text-[#9CB0A5]">Poste seus PRs, shape e evolução diária em tempo real.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Comunidade & Resultados</h2>
+            <p class="text-sm text-[#9AA6B2]">Poste seus PRs, shape e evolução diária em tempo real.</p>
           </div>
-          <span id="feedProfileAgeBadge" class="badge-green">Idade não definida</span>
+          <span id="feedProfileAgeBadge" class="badge-silver">Idade não definida</span>
         </div>
 
         <form id="feedForm" class="card p-5 space-y-4">
           <textarea id="postText" rows="2" placeholder="Mandou algum PR hoje? Conta pra rapaziada..." class="w-full resize-none" required></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="btn-secondary text-xs cursor-pointer">
-              <i data-lucide="image" class="w-4 h-4 text-[#34D399]"></i>
+              <i data-lucide="image" class="w-4 h-4 text-[#CBD5E1]"></i>
               <span id="postImgLabel">Adicionar foto</span>
               <input type="file" id="postImageInput" accept="image/*" class="hidden" />
             </label>
@@ -326,7 +332,7 @@
               <i data-lucide="send" class="w-4 h-4"></i> Publicar
             </button>
           </div>
-          <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#233029] object-cover" alt="Preview" />
+          <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#2A3035] object-cover" alt="Preview" />
         </form>
 
         <div id="feedPostsContainer" class="space-y-4"></div>
@@ -336,15 +342,15 @@
       <section id="tab-history" class="tab-section hidden space-y-6 animate-in">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#E8F1EC]">Evolução & Backup</h2>
-            <p class="text-sm text-[#9CB0A5]">Registre seu peso corporal, veja o histórico e faça backup em JSON.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução & Backup</h2>
+            <p class="text-sm text-[#9AA6B2]">Registre seu peso corporal, veja o histórico e faça backup em JSON.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="export-backup" class="btn-secondary text-xs">
-              <i data-lucide="download" class="w-4 h-4 text-[#34D399]"></i> Exportar JSON
+              <i data-lucide="download" class="w-4 h-4 text-[#CBD5E1]"></i> Exportar JSON
             </button>
             <label class="btn-secondary text-xs cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-[#34D399]"></i> Importar JSON
+              <i data-lucide="upload" class="w-4 h-4 text-[#CBD5E1]"></i> Importar JSON
               <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
             </label>
             <button type="button" data-action="reset-data" class="btn-secondary text-xs text-red-400 hover:border-red-500">
@@ -355,9 +361,9 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form id="weightForm" class="card p-5 space-y-4">
-            <h3 class="font-bold text-[#E8F1EC]">Registrar Peso Atual</h3>
+            <h3 class="font-bold text-[#F1F5F8]">Registrar Peso Atual</h3>
             <div>
-              <label class="block text-xs text-[#9CB0A5] mb-1.5">Peso (kg)</label>
+              <label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label>
               <input type="number" id="newWeightInput" step="0.1" placeholder="Ex: 70.5" class="w-full" required />
             </div>
             <button type="submit" class="btn-primary w-full text-sm">
@@ -366,7 +372,7 @@
           </form>
 
           <div class="card p-5 lg:col-span-2">
-            <h3 class="font-bold text-[#E8F1EC] mb-4">Evolução de Peso (kg)</h3>
+            <h3 class="font-bold text-[#F1F5F8] mb-4">Evolução de Peso (kg)</h3>
             <div class="h-56">
               <canvas id="weightChart"></canvas>
             </div>
@@ -374,7 +380,7 @@
         </div>
 
         <div class="card p-5">
-          <h3 class="font-bold text-[#E8F1EC] mb-4">Sessões de Treino Concluídas</h3>
+          <h3 class="font-bold text-[#F1F5F8] mb-4">Sessões de Treino Concluídas</h3>
           <div id="sessionHistoryList" class="space-y-2.5 text-sm"></div>
         </div>
       </section>
@@ -383,20 +389,20 @@
   </div>
 
   <!-- BOTTOM NAV (MOBILE) -->
-  <nav class="mobile-only fixed bottom-0 left-0 right-0 z-30 bg-[#121815]/95 backdrop-blur-md border-t border-[#233029] flex justify-around py-2 px-1">
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#34D399]" data-tab="dashboard">
+  <nav class="mobile-only fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] flex justify-around py-2 px-1">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#E2E8F0]" data-tab="dashboard">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
     </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="workout">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout">
       <i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span>
     </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="diet">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="diet">
       <i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span>
     </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="feed">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="feed">
       <i data-lucide="flame" class="w-5 h-5"></i><span>Feed</span>
     </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9CB0A5]" data-tab="history">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="history">
       <i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span>
     </button>
   </nav>
@@ -404,8 +410,8 @@
   <!-- CRONÔMETRO -->
   <div id="restTimer" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
     <div>
-      <p class="text-[10px] uppercase tracking-wider text-[#34D399] font-bold">Descanso</p>
-      <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#E8F1EC] leading-none">01:30</p>
+      <p class="text-[10px] uppercase tracking-wider silver-text font-bold">Descanso</p>
+      <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#F1F5F8] leading-none">01:30</p>
     </div>
     <div class="flex items-center gap-1.5">
       <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar/Retomar">
@@ -421,26 +427,26 @@
   <!-- MODAL: AUTH -->
   <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-5 relative animate-in">
-      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
+      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
       <div>
-        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Acesso Apex Academy</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">Entre com Google ou E-mail/Senha. A idade é definida uma única vez.</p>
+        <h3 class="text-xl font-extrabold text-[#F1F5F8]">Acesso Apex Academy</h3>
+        <p class="text-xs text-[#9AA6B2] mt-1">Entre com Google ou E-mail/Senha. A idade é definida uma única vez.</p>
       </div>
 
       <div id="authSignedInView" class="hidden space-y-4">
-        <div class="p-4 rounded-xl bg-[#0B0F0D] border border-[#233029] flex items-center gap-3">
-          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#18211C] border border-[#34D399] flex items-center justify-center font-bold text-[#34D399]">A</div>
+        <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex items-center gap-3">
+          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#181C20] border border-[#CBD5E1] flex items-center justify-center font-bold text-[#E2E8F0]">A</div>
           <div class="min-w-0">
-            <p id="modalUserName" class="font-bold text-[#E8F1EC] truncate"></p>
-            <p id="modalUserEmail" class="text-xs text-[#9CB0A5] truncate"></p>
+            <p id="modalUserName" class="font-bold text-[#F1F5F8] truncate"></p>
+            <p id="modalUserEmail" class="text-xs text-[#9AA6B2] truncate"></p>
           </div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[#0B0F0D] border border-[#233029] flex items-center justify-between text-xs">
-          <span class="text-[#9CB0A5]">Idade confirmada (bloqueada)</span>
-          <span id="modalLockedAge" class="font-mono font-bold text-[#34D399]">—</span>
+        <div class="p-3.5 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex items-center justify-between text-xs">
+          <span class="text-[#9AA6B2]">Idade confirmada (bloqueada)</span>
+          <span id="modalLockedAge" class="font-mono font-bold silver-text">—</span>
         </div>
 
         <button type="button" data-action="logout" class="btn-secondary w-full text-red-400 hover:border-red-500">
@@ -450,10 +456,10 @@
 
       <div id="authFormsView" class="space-y-4">
         <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm">
-          <i data-lucide="chrome" class="w-4 h-4 text-[#34D399]"></i> Entrar com Google
+          <i data-lucide="chrome" class="w-4 h-4 text-[#CBD5E1]"></i> Entrar com Google
         </button>
-        <div class="flex items-center gap-2 text-[11px] text-[#677A70]">
-          <span class="h-px bg-[#233029] flex-1"></span> ou e-mail e senha <span class="h-px bg-[#233029] flex-1"></span>
+        <div class="flex items-center gap-2 text-[11px] text-[#7D8994]">
+          <span class="h-px bg-[#2A3035] flex-1"></span> ou e-mail e senha <span class="h-px bg-[#2A3035] flex-1"></span>
         </div>
         <form id="emailAuthForm" class="space-y-3">
           <input type="email" id="authEmail" placeholder="Seu e-mail" class="w-full" required />
@@ -464,19 +470,19 @@
             <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar Conta</button>
           </div>
         </form>
-        <p id="authFeedback" class="text-xs text-center text-[#34D399] min-h-[16px]"></p>
+        <p id="authFeedback" class="text-xs text-center silver-text min-h-[16px]"></p>
       </div>
     </div>
   </div>
 
   <!-- MODAL: VERIFICAÇÃO ÚNICA DE IDADE -->
   <div id="ageGateModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-6 space-y-5 animate-in border border-[#34D399]/50">
+    <div class="card w-full max-w-md p-6 space-y-5 animate-in border border-[#CBD5E1]/40">
       <div>
-        <span class="badge-green mb-2">Verificação única</span>
-        <h3 class="text-xl font-extrabold text-[#E8F1EC]">Quantos anos você tem?</h3>
-        <p class="text-xs text-[#9CB0A5] mt-1">
-          A conta do Google não envia idade automaticamente. Confirme agora — <strong class="text-[#34D399]">só pode ser preenchida uma vez</strong> e não dá pra alterar depois.
+        <span class="badge-silver mb-2">Verificação única</span>
+        <h3 class="text-xl font-extrabold text-[#F1F5F8]">Quantos anos você tem?</h3>
+        <p class="text-xs text-[#9AA6B2] mt-1">
+          A conta do Google não envia idade automaticamente. Confirme agora — <strong class="silver-text">só pode ser preenchida uma vez</strong> e não dá pra alterar depois.
         </p>
       </div>
 
@@ -491,22 +497,22 @@
     </div>
   </div>
 
-  <!-- MODAL: COMENTÁRIOS (ESTILO INSTAGRAM) -->
+  <!-- MODAL: COMENTÁRIOS -->
   <div id="commentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="card w-full max-w-lg h-[82vh] sm:h-[72vh] flex flex-col rounded-t-2xl sm:rounded-2xl overflow-hidden animate-in">
-      <div class="px-4 py-3.5 border-b border-[#233029] flex items-center justify-between bg-[#121815]">
+      <div class="px-4 py-3.5 border-b border-[#2A3035] flex items-center justify-between bg-[#121517]">
         <div>
-          <h3 id="commentsModalTitle" class="font-bold text-[#E8F1EC] text-sm">Comentários</h3>
-          <p id="commentsModalCount" class="text-[11px] text-[#34D399] font-mono">0 comentários</p>
+          <h3 id="commentsModalTitle" class="font-bold text-[#F1F5F8] text-sm">Comentários</h3>
+          <p id="commentsModalCount" class="text-[11px] silver-text font-mono">0 comentários</p>
         </div>
-        <button type="button" data-close-modal="commentsModal" class="p-1.5 rounded-lg text-[#9CB0A5] hover:text-[#E8F1EC] hover:bg-[#18211C]" title="Fechar comentários">
+        <button type="button" data-close-modal="commentsModal" class="p-1.5 rounded-lg text-[#9AA6B2] hover:text-[#F1F5F8] hover:bg-[#191E23]" title="Fechar comentários">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div id="commentsModalList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#0B0F0D]"></div>
+      <div id="commentsModalList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#0B0D0F]"></div>
 
-      <form id="commentsModalForm" class="p-3 border-t border-[#233029] bg-[#121815] flex gap-2">
+      <form id="commentsModalForm" class="p-3 border-t border-[#2A3035] bg-[#121517] flex gap-2">
         <input type="text" id="commentsModalInput" placeholder="Escreva um comentário..." class="flex-1 text-sm py-2" required />
         <button type="submit" class="btn-primary text-xs px-4">Comentar</button>
       </form>
@@ -516,24 +522,24 @@
   <!-- MODAL: ANILHAS -->
   <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-4 relative animate-in">
-      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#677A70] hover:text-[#E8F1EC]">
+      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <h3 class="text-xl font-extrabold text-[#E8F1EC]">Calculadora de Anilhas</h3>
+      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Calculadora de Anilhas</h3>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs text-[#9CB0A5] mb-1">Peso Total (kg)</label>
+          <label class="block text-xs text-[#9AA6B2] mb-1">Peso Total (kg)</label>
           <input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" />
         </div>
         <div>
-          <label class="block text-xs text-[#9CB0A5] mb-1">Barra (kg)</label>
+          <label class="block text-xs text-[#9AA6B2] mb-1">Barra (kg)</label>
           <input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" />
         </div>
       </div>
-      <div class="p-4 rounded-xl bg-[#0B0F0D] border border-[#233029] flex flex-col items-center gap-3">
-        <p class="text-xs text-[#9CB0A5]">Anilhas por lado:</p>
+      <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex flex-col items-center gap-3">
+        <p class="text-xs text-[#9AA6B2]">Anilhas por lado:</p>
         <div id="plateVisual" class="flex items-center justify-center gap-1 min-h-[70px]"></div>
-        <p id="plateSummary" class="font-mono text-xs text-[#34D399] text-center"></p>
+        <p id="plateSummary" class="font-mono text-xs silver-text text-center"></p>
       </div>
     </div>
   </div>
@@ -666,14 +672,13 @@
       });
       document.querySelectorAll(".nav-mob").forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.classList.toggle("text-[#34D399]", active);
-        btn.classList.toggle("text-[#9CB0A5]", !active);
+        btn.classList.toggle("text-[#E2E8F0]", active);
+        btn.classList.toggle("text-[#9AA6B2]", !active);
       });
 
       if (tab === "dashboard" || tab === "history") renderCharts();
     }
 
-    // Delegação global de cliques
     document.addEventListener("click", async (e) => {
       const tabBtn = e.target.closest("[data-tab]");
       if (tabBtn) {
@@ -780,7 +785,6 @@
       }
     });
 
-    // Verificação única de idade (bloqueada após confirmar)
     document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser || !fbDb) return;
@@ -819,7 +823,6 @@
       }
     });
 
-    // Logger
     document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
       const target = e.target;
       if (!target.dataset.ei) return;
@@ -838,7 +841,6 @@
       }
     });
 
-    // Firebase Init
     function initFirebaseFromStorage() {
       const cfg = getActiveFirebaseConfig();
 
@@ -846,7 +848,7 @@
         const app = initializeApp(cfg);
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
-        document.getElementById("connBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> Firebase Online`;
+        document.getElementById("connBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]"></span> Firebase Online`;
         document.getElementById("sidebarSyncStatus").textContent = "Nuvem Conectada";
 
         onAuthStateChanged(fbAuth, async (user) => {
@@ -925,7 +927,6 @@
       document.getElementById("authFeedback").textContent = msg;
     }
 
-    // Compressão de Imagem
     function compressImageFile(file, maxWidth = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1037,20 +1038,20 @@
         const list = document.getElementById("commentsModalList");
         updateModalCountLabel(snap.size);
         if (snap.empty) {
-          list.innerHTML = `<p class="text-center text-xs text-[#677A70] py-10">Nenhum comentário ainda. Puxa o papo!</p>`;
+          list.innerHTML = `<p class="text-center text-xs text-[#7D8994] py-10">Nenhum comentário ainda. Puxa o papo!</p>`;
           return;
         }
         list.innerHTML = snap.docs.map(d => {
           const cd = d.data();
           const canDelete = currentUser && cd.authorUid === currentUser.uid;
           return `
-            <div class="p-3 rounded-xl bg-[#121815] border border-[#233029] flex items-start justify-between gap-3">
+            <div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex items-start justify-between gap-3">
               <div class="text-xs space-y-1 min-w-0">
-                <p class="font-semibold text-[#34D399]">${escapeHtml(cd.authorName || "Atleta")}</p>
-                <p class="text-[#E8F1EC] break-words">${escapeHtml(cd.text || "")}</p>
+                <p class="font-semibold silver-text">${escapeHtml(cd.authorName || "Atleta")}</p>
+                <p class="text-[#F1F5F8] break-words">${escapeHtml(cd.text || "")}</p>
               </div>
               ${canDelete ? `
-                <button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-[#677A70] hover:text-red-400 shrink-0" title="Apagar comentário">
+                <button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-[#7D8994] hover:text-red-400 shrink-0" title="Apagar comentário">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               ` : ""}
@@ -1138,7 +1139,7 @@
     function renderRealtimeFeed(posts) {
       const container = document.getElementById("feedPostsContainer");
       if (posts.length === 0) {
-        container.innerHTML = `<p class="text-center text-[#677A70] py-6">Nenhum post no momento. Seja o primeiro!</p>`;
+        container.innerHTML = `<p class="text-center text-[#7D8994] py-6">Nenhum post no momento. Seja o primeiro!</p>`;
         return;
       }
 
@@ -1150,19 +1151,19 @@
           <article class="card p-5 space-y-3" id="post-${escapeHtml(p.id)}">
             <div class="flex items-center justify-between">
               <div>
-                <p class="font-bold text-[#E8F1EC] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "—")} anos</p>
-                <p class="text-[11px] text-[#677A70]">Membro Apex</p>
+                <p class="font-bold text-[#F1F5F8] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "—")} anos</p>
+                <p class="text-[11px] text-[#7D8994]">Membro Apex</p>
               </div>
               ${canDelete ? `
-                <button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#677A70] hover:text-red-400">
+                <button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#7D8994] hover:text-red-400">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               ` : ""}
             </div>
-            <p class="text-sm text-[#E8F1EC]">${escapeHtml(p.text || "")}</p>
-            ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#233029]" alt="Post" />` : ""}
+            <p class="text-sm text-[#F1F5F8]">${escapeHtml(p.text || "")}</p>
+            ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Post" />` : ""}
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#34D399] text-[#34D399]' : ''}">
+              <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#CBD5E1] text-[#F1F5F8]' : ''}">
                 <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount) || 0}
               </button>
               <button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3">
@@ -1176,7 +1177,6 @@
       lucide.createIcons();
     }
 
-    // Treinos
     function buildWorkoutPlan(goal, level, days) {
       const setsCount = level === "iniciante" ? 3 : 4;
       const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
@@ -1218,7 +1218,7 @@
       if (!state.workoutPlan) {
         tabsEl.innerHTML = "";
         contEl.innerHTML = `<div class="card p-8 text-center space-y-3">
-          <p class="text-[#9CB0A5]">Você ainda não gerou uma planilha personalizada.</p>
+          <p class="text-[#9AA6B2]">Você ainda não gerou uma planilha personalizada.</p>
           <button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder Questionário</button>
         </div>`;
         return;
@@ -1233,28 +1233,28 @@
       const current = state.workoutPlan[state.activeSplit];
       contEl.innerHTML = `
         <div class="hero-banner h-32 flex items-end p-5">
-          <img src="${current.img}" alt="${current.name}" class="absolute inset-0" />
+          <img src="${current.img}" alt="${current.name}" class="absolute inset-0 w-full h-full object-cover" />
           <div class="relative z-10">
-            <p class="text-xs text-[#34D399] font-mono">Divisão Ativa</p>
-            <h3 class="text-xl font-extrabold text-[#E8F1EC]">${current.name}</h3>
+            <p class="text-xs silver-text font-mono">Divisão Ativa</p>
+            <h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3>
           </div>
         </div>
         ${current.exercises.map((ex, ei) => `
           <div class="card p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="font-bold text-[#E8F1EC]">${ex.name}</h4>
-              <span class="badge-green">${ex.targetReps} reps</span>
+              <h4 class="font-bold text-[#F1F5F8]">${ex.name}</h4>
+              <span class="badge-silver">${ex.targetReps} reps</span>
             </div>
             <div class="space-y-2">
-              <div class="grid grid-cols-12 text-[11px] text-[#677A70] px-2 font-mono">
+              <div class="grid grid-cols-12 text-[11px] text-[#7D8994] px-2 font-mono">
                 <span class="col-span-2">Série</span>
                 <span class="col-span-4">Carga (kg)</span>
                 <span class="col-span-4">Reps</span>
                 <span class="col-span-2 text-center">OK</span>
               </div>
               ${ex.sets.map((s, si) => `
-                <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0F0D] border border-[#233029] rounded-lg px-2 py-2">
-                  <span class="col-span-2 font-mono text-xs text-[#9CB0A5]">#${si + 1}</span>
+                <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2">
+                  <span class="col-span-2 font-mono text-xs text-[#9AA6B2]">#${si + 1}</span>
                   <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-4 text-xs py-1 px-2" value="${s.weight}" />
                   <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-4 text-xs py-1 px-2" value="${s.reps}" />
                   <div class="col-span-2 flex justify-center">
@@ -1287,7 +1287,6 @@
       alert(`Treino salvo! Volume total: ${volume.toLocaleString("pt-BR")} kg (${completedSets} séries).`);
     }
 
-    // Cronômetro
     function startRestTimer(sec) {
       timerSeconds = sec;
       timerPaused = false;
@@ -1331,7 +1330,6 @@
       } catch {}
     }
 
-    // Dieta
     const mealSwaps = {
       "Café da Manhã": ["3 ovos mexidos + 2 fatias pão integral + café", "Crepioca (2 ovos + tapioca) + queijo minas", "Iogurte natural + aveia + banana"],
       "Almoço": ["150g frango grelhado + 180g arroz + feijão + salada", "150g patinho moído + 180g arroz + brócolis", "160g peixe grelhado + 200g batata doce"],
@@ -1372,36 +1370,35 @@
       if (!state.diet) {
         sumEl.innerHTML = "";
         mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3">
-          <p class="text-[#9CB0A5]">Preencha o questionário para calcular suas metas diárias e cardápio.</p>
+          <p class="text-[#9AA6B2]">Preencha o questionário para calcular suas metas diárias e cardápio.</p>
           <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular Agora</button>
         </div>`;
         return;
       }
 
       sumEl.innerHTML = `
-        <div class="card p-4"><p class="text-xs text-[#677A70]">Calorias</p><p class="text-2xl font-extrabold font-mono text-[#34D399]">${state.diet.kcal}</p></div>
-        <div class="card p-4"><p class="text-xs text-[#677A70]">Proteína</p><p class="text-2xl font-extrabold font-mono text-[#E8F1EC]">${state.diet.protein}g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#677A70]">Carboidrato</p><p class="text-2xl font-extrabold font-mono text-[#E8F1EC]">${state.diet.carbs}g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#677A70]">Água / Gordura</p><p class="text-lg font-extrabold font-mono text-[#E8F1EC]">${state.diet.water}L <span class="text-xs text-[#9CB0A5]">| ${state.diet.fat}g</span></p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${state.diet.kcal}</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${state.diet.protein}g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidrato</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${state.diet.carbs}g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Água / Gordura</p><p class="text-lg font-extrabold font-mono text-[#F1F5F8]">${state.diet.water}L <span class="text-xs text-[#9AA6B2]">| ${state.diet.fat}g</span></p></div>
       `;
 
       mealsEl.innerHTML = state.diet.meals.map((m, i) => `
         <div class="card p-5 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <h4 class="font-bold text-[#E8F1EC]">${m.title}</h4>
+              <h4 class="font-bold text-[#F1F5F8]">${m.title}</h4>
               <button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">
-                <i data-lucide="refresh-cw" class="w-3 h-3 text-[#34D399]"></i> Trocar
+                <i data-lucide="refresh-cw" class="w-3 h-3 text-[#CBD5E1]"></i> Trocar
               </button>
             </div>
-            <p class="text-sm text-[#9CB0A5]">${mealSwaps[m.title][m.optionIdx]}</p>
+            <p class="text-sm text-[#9AA6B2]">${mealSwaps[m.title][m.optionIdx]}</p>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width: ${25 + (i % 2) * 15}%"></div></div>
         </div>
       `).join("");
     }
 
-    // Peso & Backup
     document.getElementById("weightForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const w = Number(document.getElementById("newWeightInput").value);
@@ -1438,7 +1435,6 @@
       reader.readAsText(file);
     });
 
-    // Anilhas
     document.getElementById("plateTotal").addEventListener("input", calcPlates);
     document.getElementById("plateBar").addEventListener("input", calcPlates);
 
@@ -1456,28 +1452,27 @@
       }
       const heights = { 25: 66, 20: 60, 15: 52, 10: 44, 5: 36, 2.5: 28, 1.25: 22 };
       document.getElementById("plateVisual").innerHTML = used.length
-        ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded bg-gradient-to-b from-[#34D399] to-[#2E9E63] text-[#062114] font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("")
-        : `<span class="text-xs text-[#677A70]">Apenas a barra</span>`;
+        ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("")
+        : `<span class="text-xs text-[#7D8994]">Apenas a barra</span>`;
       document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg` : "Sem anilhas necessárias.";
     }
 
-    // Dashboard & Gráficos
     function renderDashboard() {
       const totalVol = state.sessions.reduce((acc, s) => acc + (s.volume || 0), 0);
       document.getElementById("kpiWorkouts").textContent = state.sessions.length;
-      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9CB0A5]">kg</span>`;
-      document.getElementById("kpiKcal").innerHTML = state.diet ? `${state.diet.kcal} <span class="text-sm text-[#9CB0A5]">kcal</span>` : `— <span class="text-sm text-[#9CB0A5]">kcal</span>`;
+      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
+      document.getElementById("kpiKcal").innerHTML = state.diet ? `${state.diet.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
       document.getElementById("kpiGoalLabel").textContent = state.diet ? state.diet.goal.toUpperCase() : "Configure a dieta";
-      document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9CB0A5]">kg</span>`;
+      document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
 
       document.getElementById("sessionHistoryList").innerHTML = state.sessions.length
         ? state.sessions.slice().reverse().map(s => `
-            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0F0D] border border-[#233029]">
-              <div><p class="font-semibold text-[#E8F1EC]">${s.name}</p><p class="text-[11px] text-[#677A70]">${s.date} • ${s.sets} séries</p></div>
-              <span class="font-mono font-bold text-[#34D399]">${s.volume.toLocaleString("pt-BR")} kg</span>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
+              <div><p class="font-semibold text-[#F1F5F8]">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries</p></div>
+              <span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span>
             </div>
           `).join("")
-        : `<p class="text-[#677A70]">Nenhuma sessão finalizada ainda.</p>`;
+        : `<p class="text-[#7D8994]">Nenhuma sessão finalizada ainda.</p>`;
     }
 
     function renderCharts() {
@@ -1492,7 +1487,7 @@
             datasets: [{
               label: "Volume (kg)",
               data: recent.length ? recent.map(s => s.volume) : [0],
-              backgroundColor: "rgba(52, 211, 153, 0.7)",
+              backgroundColor: "rgba(203, 213, 225, 0.65)",
               borderRadius: 8
             }]
           },
@@ -1500,8 +1495,8 @@
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#677A70" }, grid: { display: false } },
-              y: { ticks: { color: "#677A70" }, grid: { color: "rgba(35,48,41,0.5)" } }
+              x: { ticks: { color: "#7D8994" }, grid: { display: false } },
+              y: { ticks: { color: "#7D8994" }, grid: { color: "rgba(42,48,53,0.65)" } }
             }
           }
         });
@@ -1517,8 +1512,8 @@
             datasets: [{
               label: "Peso (kg)",
               data: state.weightHistory.map(h => h.weight),
-              borderColor: "#34D399",
-              backgroundColor: "rgba(52, 211, 153, 0.14)",
+              borderColor: "#CBD5E1",
+              backgroundColor: "rgba(203, 213, 225, 0.14)",
               fill: true,
               tension: 0.35
             }]
@@ -1527,8 +1522,8 @@
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#677A70" }, grid: { display: false } },
-              y: { ticks: { color: "#677A70" }, grid: { color: "rgba(35,48,41,0.5)" } }
+              x: { ticks: { color: "#7D8994" }, grid: { display: false } },
+              y: { ticks: { color: "#7D8994" }, grid: { color: "rgba(42,48,53,0.65)" } }
             }
           }
         });
