@@ -10,10 +10,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="min-h-screen flex">
+<body class="min-h-screen flex overflow-x-hidden">
 
   <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
-  <aside class="desktop-only w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
+  <aside class="desktop-only hidden md:flex w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
     <div>
       <div class="flex items-center gap-3 mb-8 px-1">
         <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">
@@ -61,18 +61,18 @@
   </aside>
 
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
-  <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full">
+  <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full min-w-0 pb-20 md:pb-0">
 
     <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="mobile-only w-8 h-8 rounded-lg silver-badge flex items-center justify-center font-extrabold">A</div>
-        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8]">Dashboard</h2>
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="mobile-only flex md:hidden w-8 h-8 rounded-lg silver-badge items-center justify-center font-extrabold shrink-0">A</div>
+        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8] truncate">Dashboard</h2>
         <span id="connBadge" class="badge-silver hidden sm:inline-flex">
           <span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> Firebase Online
         </span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
           <i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i>
           <span class="hidden sm:inline">Anilhas</span>
@@ -387,7 +387,7 @@
   </div>
 
   <!-- BOTTOM NAV (MOBILE) -->
-  <nav class="mobile-only fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] flex justify-around py-2 px-1">
+  <nav class="mobile-only flex md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] justify-around py-2 px-1">
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard">
       <i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span>
     </button>
