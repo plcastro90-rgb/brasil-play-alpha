@@ -88,27 +88,32 @@
 
       <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-section space-y-6 animate-in">
-        <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] min-h-[260px] md:min-h-[340px] flex items-center">
-          <img
-            src="banner-apex.jpg"
-            alt="Academia Apex Academy"
-            class="absolute inset-0 w-full h-full object-cover object-[50%_20%] md:object-[50%_25%]"
-          />
-          <div class="absolute inset-0 bg-[#0B0D0F]/65 md:bg-gradient-to-r md:from-[#0B0D0F]/95 md:via-[#0B0D0F]/55 md:to-[#0B0D0F]/20"></div>
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+            <div>
+              <span class="badge-silver mb-2">Black &amp; Silver Pro Edition</span>
+              <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight">
+                Fala, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Atleta</span>. Hora de bater PR.
+              </h2>
+              <p class="text-sm text-[#9AA6B2] mt-1">
+                Acompanhe sua planilha personalizada, dieta calculada nos macros e evolução real em um só lugar.
+              </p>
+            </div>
+          </div>
 
-          <div class="relative z-10 p-6 md:p-10 max-w-xl">
-            <span class="badge-silver mb-3">Black &amp; Silver Pro Edition</span>
-            <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-              Fala, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Atleta</span>. Hora de bater PR.
-            </h2>
-            <p class="text-sm text-[#CBD5E1] mt-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
-              Acompanhe sua planilha personalizada, dieta calculada nos macros e evolução real em um só lugar.
-            </p>
-            <div class="flex flex-wrap gap-3 mt-4">
-              <button type="button" data-tab="workout" class="btn-primary text-sm">
+          <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] bg-[#0B0D0F] aspect-[16/10] md:aspect-[21/9] flex items-end">
+            <img
+              src="banner-apex.jpg"
+              alt="Academia Apex Academy"
+              class="absolute inset-0 w-full h-full object-cover object-center md:object-contain"
+            />
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0D0F]/90 via-[#0B0D0F]/45 to-transparent pointer-events-none"></div>
+
+            <div class="relative z-10 p-4 md:p-6 flex flex-wrap gap-3">
+              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg">
                 <i data-lucide="play" class="w-4 h-4"></i> Iniciar Treino
               </button>
-              <button type="button" data-tab="diet" class="btn-secondary text-sm">
+              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg">
                 <i data-lucide="utensils" class="w-4 h-4"></i> Ver Dieta
               </button>
             </div>
@@ -348,13 +353,6 @@
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="export-backup" class="btn-secondary text-xs">
               <i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON
-            </button>
-            <label class="btn-secondary text-xs cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-[#E2E8F0]"></i> Importar JSON
-              <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-            </label>
-            <button type="button" data-action="reset-data" class="btn-secondary text-xs text-red-400 hover:border-red-500">
-              <i data-lucide="trash-2" class="w-4 h-4"></i> Resetar
             </button>
           </div>
         </div>
@@ -754,12 +752,6 @@
         a.href = URL.createObjectURL(blob);
         a.download = `apex-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
-      } else if (act === "reset-data") {
-        if (!confirm("Tem certeza que deseja apagar todos os dados locais?")) return;
-        const keepAge = hasLockedAge() ? { age: state.profile.age, ageLocked: true } : { age: null, ageLocked: false };
-        localStorage.removeItem(STORAGE_KEY);
-        state = { ...structuredClone(defaultState), profile: { ...defaultState.profile, ...keepAge } };
-        renderAll();
       } else if (act === "google-login") {
         if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
         try {
@@ -1411,31 +1403,6 @@
       e.target.reset();
       persistState();
       renderAll();
-    });
-
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const lockedAge = hasLockedAge()
-            ? { age: state.profile.age, ageLocked: true }
-            : { age: parsed.profile?.ageLocked ? parsed.profile.age : null, ageLocked: Boolean(parsed.profile?.ageLocked) };
-          state = {
-            ...defaultState,
-            ...parsed,
-            profile: { ...defaultState.profile, ...(parsed.profile || {}), ...lockedAge }
-          };
-          persistState();
-          renderAll();
-          alert("Backup restaurado com sucesso!");
-        } catch {
-          alert("Arquivo JSON inválido.");
-        }
-      };
-      reader.readAsText(file);
     });
 
     document.getElementById("plateTotal").addEventListener("input", calcPlates);
