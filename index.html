@@ -8,12 +8,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body class="min-h-screen overflow-x-hidden md:flex">
 
   <canvas id="emberCanvas" aria-hidden="true"></canvas>
-  <div id="toastStack" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+  <div id="toastStack" class="fixed top-20 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <div id="dumbbellCursor" aria-hidden="true">
     <svg viewBox="0 0 64 24" fill="none">
@@ -42,7 +42,7 @@
         <button type="button" class="nav-item w-full text-left" data-tab="workout"><i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos e registro</button>
         <button type="button" class="nav-item w-full text-left" data-tab="diet"><i data-lucide="utensils" class="w-4 h-4"></i> Dieta e macros</button>
         <button type="button" class="nav-item w-full text-left" data-tab="feed"><i data-lucide="flame" class="w-4 h-4"></i> Comunidade</button>
-        <button type="button" class="nav-item w-full text-left" data-tab="history"><i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e backup</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="history"><i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e cópia</button>
       </nav>
     </div>
 
@@ -300,12 +300,12 @@
         <div id="feedPostsContainer" class="space-y-4"></div>
       </section>
 
-      <!-- EVOLUÇÃO E BACKUP -->
+      <!-- EVOLUÇÃO E CÓPIA -->
       <section id="tab-history" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e backup</h2>
-            <p class="text-sm text-[#9AA6B2]">Peso corporal, 1RM estimado e exportação/restauração em JSON.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e cópia</h2>
+            <p class="text-sm text-[#9AA6B2]">Peso corporal, 1RM estimado e exportação/cópia em JSON.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="export-backup" class="btn-secondary text-xs"><i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON</button>
@@ -333,15 +333,11 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-[#F1F5F8]">Progressão por exercício (1RM est.)</h3>
 
-            <!-- Dropdown customizado (substitui o picker nativo feio do mobile) -->
-            <div class="apex-select relative min-w-[210px]" id="exerciseCustomSelect">
-              <select id="exerciseChartSelect" class="sr-only" aria-hidden="true"></select>
-              <button type="button" id="exerciseSelectTrigger" class="apex-select-trigger w-full flex items-center justify-between gap-2 text-xs py-2 px-3.5" aria-expanded="false">
-                <span id="exerciseSelectLabel" class="truncate">Sem histórico</span>
-                <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-[#CBD5E1]"></i>
-              </button>
-              <div id="exerciseSelectMenu" class="apex-select-menu hidden" role="listbox"></div>
-            </div>
+            <!-- Gatilho customizado (abre o Apex Picker Sheet) -->
+            <button type="button" id="exerciseSelectTrigger" class="apex-picker-btn min-w-[190px] flex items-center justify-between gap-2 text-xs py-2 px-3.5">
+              <span id="exerciseSelectLabel" class="truncate">Sem histórico</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-[#CBD5E1]"></i>
+            </button>
           </div>
           <div class="h-56"><canvas id="exerciseChart"></canvas></div>
         </div>
@@ -374,6 +370,22 @@
       <button type="button" data-action="toggle-timer" class="btn-secondary p-2"><i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i></button>
       <button type="button" data-action="add-timer" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
       <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+
+  <!-- APEX PICKER SHEET (substitui o bottom-sheet nativo do Chrome em 100% dos selects) -->
+  <div id="apexPickerModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="apex-picker-panel w-full max-w-md p-4 space-y-3 modal-panel">
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-[#94A3B8]">Seleção Apex</p>
+          <h3 id="apexPickerTitle" class="text-base font-extrabold text-[#F1F5F8] text-left">Escolher</h3>
+        </div>
+        <button type="button" data-close-modal="apexPickerModal" class="text-[#94A3B8] hover:text-[#F1F5F8] p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="apexPickerList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5"></div>
     </div>
   </div>
 
@@ -471,7 +483,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "apex_academy_state_v6";
+    const STORAGE_KEY = "apex_academy_state_v7";
     const VIDEO_BASE_PATH = "videos/";
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
@@ -482,6 +494,13 @@
       appId: "1:69584465139:web:53a7f547c02288af561b86",
       measurementId: "G-JS6T04V2GL"
     };
+
+    const SET_KIND_OPTIONS = [
+      { value: "warmup", label: "Aquec." },
+      { value: "normal", label: "Normal" },
+      { value: "drop", label: "Drop" },
+      { value: "failure", label: "Falha" }
+    ];
 
     const EXERCISE_CATALOG = {
       "Supino reto": {
@@ -622,7 +641,7 @@
     };
 
     const defaultState = {
-      schemaVersion: 6,
+      schemaVersion: 7,
       profile: { name: "Hécate", weight: 70, age: null, ageLocked: false },
       workoutPlan: null,
       activeSplit: 0,
@@ -642,6 +661,8 @@
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
     let isSwitchingTab = false;
+    let selectedExerciseChartKey = "";
+    let pickerCallback = null;
 
     const escapeHtml = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
     const calcE1RM = (w, r) => (!w || !r || r < 1) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
@@ -657,65 +678,48 @@
       setTimeout(() => { el.classList.remove("is-visible"); setTimeout(() => el.remove(), 220); }, 2800);
     }
 
-    /* Dropdown customizado sincronizado com #exerciseChartSelect */
-    function setExerciseSelectOpen(open) {
-      const menu = document.getElementById("exerciseSelectMenu");
-      const trigger = document.getElementById("exerciseSelectTrigger");
-      if (!menu || !trigger) return;
-      menu.classList.toggle("hidden", !open);
-      trigger.setAttribute("aria-expanded", String(open));
-    }
-
-    function syncCustomExerciseSelect(keys) {
-      const sel = document.getElementById("exerciseChartSelect");
-      const label = document.getElementById("exerciseSelectLabel");
-      const menu = document.getElementById("exerciseSelectMenu");
-      if (!sel || !label || !menu) return;
-
-      const currentVal = sel.value || keys[0] || "";
-      if (!keys.length) {
-        label.textContent = "Sem histórico";
-        menu.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-[#7D8994]">Sem histórico</div>`;
-        return;
+    /* Apex Picker Sheet */
+    function openApexPicker({ title, options, currentValue, onSelect }) {
+      pickerCallback = onSelect;
+      document.getElementById("apexPickerTitle").textContent = title || "Escolher";
+      const list = document.getElementById("apexPickerList");
+      if (!options.length) {
+        list.innerHTML = `<p class="text-xs text-[#7D8994] text-center py-4">Sem opções disponíveis.</p>`;
+      } else {
+        list.innerHTML = options.map(opt => {
+          const active = opt.value === currentValue;
+          return `
+            <button type="button" data-picker-value="${escapeHtml(opt.value)}" class="apex-picker-option ${active ? "is-selected" : ""}">
+              <span class="truncate">${escapeHtml(opt.label)}</span>
+              <span class="apex-picker-radio" aria-hidden="true"></span>
+            </button>
+          `;
+        }).join("");
       }
-
-      const activeKey = keys.includes(currentVal) ? currentVal : keys[0];
-      sel.value = activeKey;
-      label.textContent = activeKey;
-
-      menu.innerHTML = keys.map(k => {
-        const active = k === activeKey;
-        return `
-          <button type="button" role="option" aria-selected="${active}" data-select-value="${escapeHtml(k)}" class="apex-select-option ${active ? "is-selected" : ""}">
-            <span class="truncate">${escapeHtml(k)}</span>
-            <span class="apex-select-dot" aria-hidden="true"></span>
-          </button>
-        `;
-      }).join("");
+      openModal("apexPickerModal");
     }
 
-    document.getElementById("exerciseSelectTrigger").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const isOpen = !document.getElementById("exerciseSelectMenu").classList.contains("hidden");
-      setExerciseSelectOpen(!isOpen);
+    document.getElementById("apexPickerList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-picker-value]");
+      if (!btn) return;
+      const val = btn.dataset.pickerValue;
+      const cb = pickerCallback;
+      pickerCallback = null;
+      closeModal("apexPickerModal");
+      if (cb) cb(val);
     });
 
-    document.getElementById("exerciseSelectMenu").addEventListener("click", (e) => {
-      const opt = e.target.closest("[data-select-value]");
-      if (!opt) return;
-      const val = opt.dataset.selectValue;
-      const sel = document.getElementById("exerciseChartSelect");
-      sel.value = val;
-      setExerciseSelectOpen(false);
-      renderCharts();
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#exerciseCustomSelect")) setExerciseSelectOpen(false);
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setExerciseSelectOpen(false);
+    document.getElementById("exerciseSelectTrigger").addEventListener("click", () => {
+      const keys = Object.keys(state.exerciseHistory || {});
+      openApexPicker({
+        title: "Exercício (1RM est.)",
+        options: keys.map(k => ({ value: k, label: k })),
+        currentValue: selectedExerciseChartKey,
+        onSelect: (val) => {
+          selectedExerciseChartKey = val;
+          renderCharts();
+        }
+      });
     });
 
     /* Cursor halter */
@@ -805,6 +809,7 @@
       if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
       const el = document.getElementById(id);
       if (!el) return;
+      if (id === "apexPickerModal") pickerCallback = null;
       if (id === "videoModal") {
         const vid = document.getElementById("exerciseVideoPlayer");
         if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
@@ -827,7 +832,6 @@
     }
 
     function switchTab(tab) {
-      setExerciseSelectOpen(false);
       const target = document.getElementById(`tab-${tab}`);
       const current = document.querySelector(".tab-section:not(.hidden)");
       if (!target || target === current || isSwitchingTab) return;
@@ -836,7 +840,7 @@
         document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
         target.classList.remove("hidden");
         requestAnimationFrame(() => target.classList.add("tab-visible"));
-        const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e backup" };
+        const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e cópia" };
         document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
         document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
         document.querySelectorAll(".nav-mob").forEach(btn => {
@@ -870,6 +874,22 @@
         state.exerciseHistory = { "Supino reto": [78, 84, 90], "Agachamento livre": [105, 112, 120] };
         persistState(); renderAll(); notify("Exemplo carregado para testar os gráficos.");
       }
+      else if (act === "pick-set-kind") {
+        const ei = Number(actBtn.dataset.ei);
+        const si = Number(actBtn.dataset.si);
+        const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
+        if (!ex) return;
+        openApexPicker({
+          title: `Tipo de série — ${ex.name}`,
+          options: SET_KIND_OPTIONS,
+          currentValue: ex.sets[si].kind,
+          onSelect: (val) => {
+            ex.sets[si].kind = val;
+            persistState();
+            renderWorkout();
+          }
+        });
+      }
       else if (act === "open-video") openVideoModal(actBtn.dataset.exercise || "");
       else if (act === "open-workout-quiz") { switchTab("workout"); document.getElementById("workoutQuizBox").classList.remove("hidden"); }
       else if (act === "close-workout-quiz") document.getElementById("workoutQuizBox").classList.add("hidden");
@@ -896,8 +916,8 @@
       }
       else if (act === "export-backup") {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
-        notify("Backup JSON exportado.");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-copia-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        notify("Cópia JSON exportada.");
       }
       else if (act === "toggle-like") await togglePostLike(actBtn.dataset.id);
       else if (act === "delete-post") await deletePost(actBtn.dataset.id);
@@ -929,7 +949,7 @@
           const parsed = JSON.parse(r.result);
           if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido para restauração.", "warn");
           state = { ...defaultState, ...parsed, profile: { ...defaultState.profile, ...parsed.profile } };
-          persistState(); renderAll(); notify("Backup restaurado com sucesso.");
+          persistState(); renderAll(); notify("Cópia restaurada com sucesso.");
         } catch { notify("Falha ao ler o arquivo JSON.", "warn"); }
       };
       r.readAsText(f);
@@ -968,8 +988,7 @@
       const t = e.target; if (!t.dataset.ei) return;
       const ei = Number(t.dataset.ei), si = Number(t.dataset.si);
       const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei]; if (!ex) return;
-      if (t.dataset.field === "kind") { ex.sets[si].kind = t.value; persistState(); renderWorkout(); }
-      else if (["weight", "reps", "rpe"].includes(t.dataset.field)) { ex.sets[si][t.dataset.field] = Number(t.value) || 0; persistState(); renderWorkout(); }
+      if (["weight", "reps", "rpe"].includes(t.dataset.field)) { ex.sets[si][t.dataset.field] = Number(t.value) || 0; persistState(); renderWorkout(); }
       else if (t.type === "checkbox") { ex.sets[si].done = t.checked; persistState(); if (t.checked) startRestTimer(ex.compound ? 180 : 75, ex.compound ? "Composto (180s)" : "Isolado (75s)"); }
     });
 
@@ -1005,6 +1024,10 @@
       state.activeSplit = 0; document.getElementById("workoutQuizBox").classList.add("hidden");
       persistState(); renderWorkout(); notify("Planilha gerada.");
     });
+
+    function getSetKindLabel(kind) {
+      return SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal";
+    }
 
     function renderWorkout() {
       const tabsEl = document.getElementById("workoutSplitTabs"), contEl = document.getElementById("workoutExercisesContainer"), alertsEl = document.getElementById("plateauAlertsBox");
@@ -1045,7 +1068,7 @@
                 </div>
               </div>
 
-              <details class="exec-box rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
+              <details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
                 <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
                 <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">
                   ${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}
@@ -1060,12 +1083,10 @@
               <div class="space-y-2">
                 ${ex.sets.map((s, si) => `
                   <div class="grid grid-cols-12 items-center gap-1.5 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2 text-xs">
-                    <select data-ei="${ei}" data-si="${si}" data-field="kind" class="col-span-3 py-1 px-1 text-[11px]">
-                      <option value="warmup" ${s.kind==="warmup"?"selected":""}>Aquec.</option>
-                      <option value="normal" ${s.kind==="normal"?"selected":""}>Normal</option>
-                      <option value="drop" ${s.kind==="drop"?"selected":""}>Drop</option>
-                      <option value="failure" ${s.kind==="failure"?"selected":""}>Falha</option>
-                    </select>
+                    <button type="button" data-action="pick-set-kind" data-ei="${ei}" data-si="${si}" class="col-span-3 apex-picker-btn py-1.5 px-2 text-[11px] justify-between">
+                      <span class="truncate">${escapeHtml(getSetKindLabel(s.kind))}</span>
+                      <i data-lucide="chevron-down" class="w-3 h-3 shrink-0 text-[#94A3B8]"></i>
+                    </button>
                     <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-3 py-1 px-1.5" value="${s.weight}" />
                     <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-2 py-1 px-1.5" value="${s.reps}" />
                     <input type="number" min="5" max="10" step="0.5" data-ei="${ei}" data-si="${si}" data-field="rpe" class="col-span-2 py-1 px-1" value="${s.rpe ?? 8}" />
@@ -1197,14 +1218,10 @@
       mk("volumeChart", "line", r.length ? r.map(s => s.date) : ["Sem dados"], r.length ? r.map(s => s.volume) : [0], "Volume");
       mk("weightChart", "line", state.weightHistory.map(h => h.date), state.weightHistory.map(h => h.weight), "Peso");
 
-      const sel = document.getElementById("exerciseChartSelect");
       const keys = Object.keys(state.exerciseHistory || {});
-      sel.innerHTML = keys.length ? keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("") : `<option value="">Sem histórico</option>`;
-      syncCustomExerciseSelect(keys);
-
-      const chosen = keys.includes(sel.value) ? sel.value : (keys[0] || "");
-      if (chosen) sel.value = chosen;
-      const series = chosen ? state.exerciseHistory[chosen] : [0];
+      if (!keys.includes(selectedExerciseChartKey)) selectedExerciseChartKey = keys[0] || "";
+      document.getElementById("exerciseSelectLabel").textContent = selectedExerciseChartKey || "Sem histórico";
+      const series = selectedExerciseChartKey ? state.exerciseHistory[selectedExerciseChartKey] : [0];
       mk("exerciseChart", "line", series.map((_, i) => `#${i + 1}`), series, "1RM est.");
     }
 
