@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APEX ACADEMY — Performance, Treino & Nutrição</title>
+  <title>APEX ACADEMY — Desempenho, Treino e Nutrição</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
-<body class="min-h-screen flex overflow-x-hidden">
+<body class="min-h-screen overflow-x-hidden md:flex">
 
   <canvas id="emberCanvas" aria-hidden="true"></canvas>
 
@@ -26,42 +26,42 @@
     </svg>
   </div>
 
-  <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
+  <!-- ==================== BARRA LATERAL (COMPUTADOR) ==================== -->
   <aside class="desktop-only hidden md:flex w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
     <div>
       <div class="flex items-center gap-3 mb-8 px-1">
         <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">A</div>
         <div>
           <h1 class="font-extrabold tracking-tight text-[#F1F5F8] leading-none text-lg">APEX ACADEMY</h1>
-          <span class="text-[11px] font-mono silver-text tracking-widest">PERFORMANCE</span>
+          <span class="text-[11px] font-mono silver-text tracking-widest">DESEMPENHO</span>
         </div>
       </div>
 
       <nav class="space-y-1.5" id="desktopNav">
         <button type="button" class="nav-item active w-full text-left" data-tab="dashboard">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Painel
         </button>
         <button type="button" class="nav-item w-full text-left" data-tab="workout">
-          <i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos & Logger
+          <i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos e Registro
         </button>
         <button type="button" class="nav-item w-full text-left" data-tab="diet">
-          <i data-lucide="utensils" class="w-4 h-4"></i> Dieta & Macros
+          <i data-lucide="utensils" class="w-4 h-4"></i> Dieta e Macros
         </button>
         <button type="button" class="nav-item w-full text-left" data-tab="feed">
           <i data-lucide="flame" class="w-4 h-4"></i> Comunidade
         </button>
         <button type="button" class="nav-item w-full text-left" data-tab="history">
-          <i data-lucide="trending-up" class="w-4 h-4"></i> Evolução & Backup
+          <i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e Cópia
         </button>
       </nav>
     </div>
 
     <div class="space-y-3 pt-4 border-t border-[#2A3035]">
       <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
-        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#181C20] border border-[#CBD5E1]/40 flex items-center justify-center text-sm font-bold text-[#E2E8F0]">A</div>
+        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#181C20] border border-[#CBD5E1]/40 flex items-center justify-center text-sm font-bold text-[#E2E8F0]">H</div>
         <div class="min-w-0 flex-1">
-          <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#F1F5F8]">Visitante</p>
-          <p id="sidebarSyncStatus" class="text-[11px] text-[#7D8994] truncate">Nuvem Conectada</p>
+          <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#F1F5F8]">Hécate</p>
+          <p id="sidebarSyncStatus" class="text-[11px] text-[#7D8994] truncate">Nuvem conectada</p>
         </div>
       </div>
       <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary w-full text-xs py-2.5 px-3">Entrar</button>
@@ -69,14 +69,14 @@
   </aside>
 
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
-  <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full min-w-0 pb-20 md:pb-0 relative z-10">
+  <div id="appShell" class="flex-1 md:ml-64 flex flex-col min-h-screen w-full max-w-full min-w-0 pb-24 md:pb-0 relative z-10">
 
-    <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="mobile-only flex md:hidden w-8 h-8 rounded-lg silver-badge items-center justify-center font-extrabold shrink-0">A</div>
-        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8] truncate">Dashboard</h2>
-        <span id="connBadge" class="badge-silver hidden sm:inline-flex">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> Firebase Online
+        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8] truncate">Painel</h2>
+        <span id="connBadge" class="badge-silver hidden sm:inline-flex shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> Nuvem ativa
         </span>
       </div>
 
@@ -93,16 +93,16 @@
       </div>
     </header>
 
-    <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6 min-w-0">
 
-      <!-- DASHBOARD -->
-      <section id="tab-dashboard" class="tab-section tab-visible space-y-6">
+      <!-- PAINEL -->
+      <section id="tab-dashboard" class="tab-section tab-visible space-y-6 min-w-0">
         <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-            <div>
-              <span class="badge-silver mb-2">Black &amp; Silver Pro Edition</span>
-              <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight">
-                Fala, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Atleta</span>. Hora de bater PR.
+            <div class="min-w-0">
+              <span class="badge-silver mb-2">Edição Pro Preto e Prata</span>
+              <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight break-words">
+                Fala, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Hécate</span>. Hora de bater recorde.
               </h2>
               <p class="text-sm text-[#9AA6B2] mt-1">
                 Telemetria de carga, prontidão pré-treino, ciclo calórico e evolução real em um só lugar.
@@ -114,43 +114,43 @@
             <img src="banner-apex.jpg" alt="Academia Apex Academy" class="hero-img absolute inset-0 w-full h-full object-cover object-center md:object-contain" />
             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0D0F]/90 via-[#0B0D0F]/45 to-transparent pointer-events-none"></div>
             <div class="relative z-10 p-4 md:p-6 flex flex-wrap gap-3">
-              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg"><i data-lucide="play" class="w-4 h-4"></i> Iniciar Treino</button>
-              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg"><i data-lucide="utensils" class="w-4 h-4"></i> Ver Dieta</button>
+              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg"><i data-lucide="play" class="w-4 h-4"></i> Iniciar treino</button>
+              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg"><i data-lucide="utensils" class="w-4 h-4"></i> Ver dieta</button>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="card p-5">
-            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Treinos Feitos</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Treinos feitos</p>
             <p id="kpiWorkouts" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0</p>
-            <p id="kpiDensity" class="text-xs silver-text mt-1">Densidade: — kg/min</p>
+            <p id="kpiDensity" class="text-xs silver-text mt-1 truncate">Densidade: — kg/min</p>
           </div>
-          <div class="card p-5">
-            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Volume Total</p>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Volume total</p>
             <p id="kpiVolume" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0 <span class="text-sm text-[#9AA6B2]">kg</span></p>
-            <p class="text-xs text-[#9AA6B2] mt-1">Carga acumulada</p>
+            <p class="text-xs text-[#9AA6B2] mt-1 truncate">Carga acumulada</p>
           </div>
-          <div class="card p-5">
-            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Meta Diária</p>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Meta diária</p>
             <p id="kpiKcal" class="text-2xl md:text-3xl font-extrabold font-mono silver-text mt-1">— <span class="text-sm text-[#9AA6B2]">kcal</span></p>
-            <p id="kpiGoalLabel" class="text-xs text-[#9AA6B2] mt-1">Configure a dieta</p>
+            <p id="kpiGoalLabel" class="text-xs text-[#9AA6B2] mt-1 truncate">Configure a dieta</p>
           </div>
-          <div class="card p-5">
-            <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Peso Atual</p>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Peso atual</p>
             <p id="kpiWeight" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">— <span class="text-sm text-[#9AA6B2]">kg</span></p>
-            <p class="text-xs text-[#9AA6B2] mt-1">Último registro</p>
+            <p class="text-xs text-[#9AA6B2] mt-1 truncate">Último registro</p>
           </div>
         </div>
 
-        <!-- Score de prontidão pré-treino -->
-        <div class="card p-5 space-y-4">
+        <!-- Pontuação de prontidão pré-treino -->
+        <div class="card p-5 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-[#F1F5F8]">Check-in de Prontidão Pré-Treino</h3>
-              <p class="text-xs text-[#9AA6B2]">Sono, dor muscular e estresse definem se o dia é de PR ou controle de carga.</p>
+              <h3 class="font-bold text-[#F1F5F8]">Avaliação de prontidão pré-treino</h3>
+              <p class="text-xs text-[#9AA6B2]">Sono, dor muscular e estresse definem se o dia é de recorde ou controle de carga.</p>
             </div>
-            <span id="readinessVerdict" class="badge-silver font-mono">Score: —/100</span>
+            <span id="readinessVerdict" class="badge-silver font-mono">Nota: —/100</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <label class="space-y-1.5">
@@ -162,29 +162,29 @@
               <input type="range" id="rRecovery" min="1" max="10" value="7" class="w-full accent-[#E2E8F0]" />
             </label>
             <label class="space-y-1.5">
-              <span class="flex justify-between text-[#9AA6B2]">Estresse baixo / Foco (1–10) <strong id="valStress" class="text-[#F1F5F8]">8</strong></span>
+              <span class="flex justify-between text-[#9AA6B2]">Estresse baixo e foco (1–10) <strong id="valStress" class="text-[#F1F5F8]">8</strong></span>
               <input type="range" id="rStress" min="1" max="10" value="8" class="w-full accent-[#E2E8F0]" />
             </label>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="card p-5 lg:col-span-2">
+          <div class="card p-5 lg:col-span-2 min-w-0">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-[#F1F5F8]">Volume por Sessão (kg)</h3>
+              <h3 class="font-bold text-[#F1F5F8]">Volume por sessão (kg)</h3>
               <span class="text-xs text-[#7D8994] font-mono">Últimos treinos</span>
             </div>
             <div class="h-60"><canvas id="volumeChart"></canvas></div>
           </div>
 
-          <div class="card p-5 flex flex-col justify-between gap-4">
+          <div class="card p-5 flex flex-col justify-between gap-4 min-w-0">
             <div>
-              <h3 class="font-bold text-[#F1F5F8] mb-3">Acesso Rápido</h3>
+              <h3 class="font-bold text-[#F1F5F8] mb-3">Acesso rápido</h3>
               <div class="space-y-2.5">
-                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="clipboard-list" class="w-4 h-4 text-[#E2E8F0]"></i> Gerar/Refazer Planilha</button>
-                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="calculator" class="w-4 h-4 text-[#E2E8F0]"></i> Calcular Nova Dieta</button>
-                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm"><i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i> Calculadora de Anilhas</button>
-                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm"><i data-lucide="camera" class="w-4 h-4 text-[#E2E8F0]"></i> Postar Evolução</button>
+                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="clipboard-list" class="w-4 h-4 text-[#E2E8F0]"></i> Gerar ou refazer planilha</button>
+                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="calculator" class="w-4 h-4 text-[#E2E8F0]"></i> Calcular nova dieta</button>
+                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm"><i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i> Calculadora de anilhas</button>
+                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm"><i data-lucide="camera" class="w-4 h-4 text-[#E2E8F0]"></i> Publicar evolução</button>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035] text-xs text-[#9AA6B2]">
@@ -194,22 +194,22 @@
         </div>
       </section>
 
-      <!-- TREINOS & LOGGER -->
-      <section id="tab-workout" class="tab-section hidden space-y-6">
+      <!-- TREINOS E REGISTRO -->
+      <section id="tab-workout" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos & Logger</h2>
-            <p class="text-sm text-[#9AA6B2]">e1RM, RPE, TUT, setup biomecânico, alerta de platô e modo foco.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registro</h2>
+            <p class="text-sm text-[#9AA6B2]">1RM estimado, esforço percebido, cadência, ajustes, alerta de platô e modo foco.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm">
-              <i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo Foco
+              <i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo foco
             </button>
             <button type="button" data-action="open-workout-quiz" class="btn-secondary text-sm">
               <i data-lucide="sliders" class="w-4 h-4 text-[#E2E8F0]"></i> Questionário
             </button>
             <button type="button" data-action="finish-workout" class="btn-primary text-sm">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar Treino
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar treino
             </button>
           </div>
         </div>
@@ -224,7 +224,7 @@
 
         <div id="workoutQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese de Treino</h3>
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Questionário de treino</h3>
             <button type="button" data-action="close-workout-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <form id="workoutQuizForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -232,8 +232,8 @@
               <label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo principal</label>
               <select id="wqGoal" class="w-full">
                 <option value="hipertrofia">Hipertrofia (ganho de massa)</option>
-                <option value="forca">Força & Progressão de carga</option>
-                <option value="emagrecimento">Definição / Emagrecimento</option>
+                <option value="forca">Força e progressão de carga</option>
+                <option value="emagrecimento">Definição e emagrecimento</option>
               </select>
             </div>
             <div>
@@ -256,11 +256,11 @@
               <label class="block text-xs text-[#9AA6B2] mb-1.5">Equipamento disponível</label>
               <select id="wqEquip" class="w-full">
                 <option value="academia">Academia completa</option>
-                <option value="halteres">Halteres & Barra em casa</option>
+                <option value="halteres">Halteres e barra em casa</option>
               </select>
             </div>
             <div class="md:col-span-2 flex justify-end mt-2">
-              <button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Gerar Minha Planilha</button>
+              <button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Gerar minha planilha</button>
             </div>
           </form>
         </div>
@@ -269,22 +269,22 @@
         <div id="workoutExercisesContainer" class="space-y-4"></div>
       </section>
 
-      <!-- DIETA & MACROS -->
-      <section id="tab-diet" class="tab-section hidden space-y-6">
+      <!-- DIETA E MACROS -->
+      <section id="tab-diet" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Dieta & Macros</h2>
-            <p class="text-sm text-[#9AA6B2]">Ciclo calórico (treino vs. descanso), hidratação e troca de refeições.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Dieta e macros</h2>
+            <p class="text-sm text-[#9AA6B2]">Ciclo calórico (treino e descanso), hidratação e troca de refeições.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" data-action="toggle-day-type" id="dayTypeBtn" class="btn-secondary text-sm">Dia: Treino</button>
-            <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm"><i data-lucide="calculator" class="w-4 h-4"></i> Questionário da Dieta</button>
+            <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm"><i data-lucide="calculator" class="w-4 h-4"></i> Questionário da dieta</button>
           </div>
         </div>
 
         <div id="dietQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese Nutricional</h3>
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Questionário nutricional</h3>
             <button type="button" data-action="close-diet-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <form id="dietQuizForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -293,8 +293,8 @@
             <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label><input type="number" id="dqWeight" value="70" step="0.1" min="35" max="250" class="w-full" required /></div>
             <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Altura (cm)</label><input type="number" id="dqHeight" value="175" min="120" max="230" class="w-full" required /></div>
             <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Nível de atividade</label><select id="dqActivity" class="w-full"><option value="1.2">Sedentário</option><option value="1.375">Leve</option><option value="1.55" selected>Moderado</option><option value="1.725">Intenso</option></select></div>
-            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label><select id="dqGoal" class="w-full"><option value="cut">Cutting (-400 kcal)</option><option value="recomp" selected>Recomposição</option><option value="bulk">Bulking (+350 kcal)</option></select></div>
-            <div class="sm:col-span-2 lg:col-span-3 flex justify-end mt-2"><button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Calcular & Gerar Cardápio</button></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label><select id="dqGoal" class="w-full"><option value="cut">Secagem (-400 kcal)</option><option value="recomp" selected>Recomposição</option><option value="bulk">Ganho de massa (+350 kcal)</option></select></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end mt-2"><button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Calcular e gerar cardápio</button></div>
           </form>
         </div>
 
@@ -304,7 +304,7 @@
         <div class="card p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-[#F1F5F8]">Hidratação Diária</h3>
+              <h3 class="font-bold text-[#F1F5F8]">Hidratação diária</h3>
               <p id="hydrationLabel" class="text-xs text-[#9AA6B2] font-mono">0 / 2800 ml</p>
             </div>
             <div class="flex gap-2">
@@ -320,17 +320,17 @@
       </section>
 
       <!-- COMUNIDADE -->
-      <section id="tab-feed" class="tab-section hidden space-y-6">
+      <section id="tab-feed" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Comunidade & Resultados</h2>
-            <p class="text-sm text-[#9AA6B2]">Poste seus PRs, shape e evolução diária em tempo real.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Comunidade e resultados</h2>
+            <p class="text-sm text-[#9AA6B2]">Publique seus recordes, físico e evolução diária em tempo real.</p>
           </div>
           <span id="feedProfileAgeBadge" class="badge-silver">Idade não definida</span>
         </div>
 
         <form id="feedForm" class="card p-5 space-y-4">
-          <textarea id="postText" rows="2" placeholder="Mandou algum PR hoje? Conta pra rapaziada..." class="w-full resize-none" required></textarea>
+          <textarea id="postText" rows="2" placeholder="Bateu algum recorde hoje? Conta pra galera..." class="w-full resize-none" required></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="btn-secondary text-xs cursor-pointer">
               <i data-lucide="image" class="w-4 h-4 text-[#E2E8F0]"></i>
@@ -339,34 +339,34 @@
             </label>
             <button type="submit" class="btn-primary text-sm"><i data-lucide="send" class="w-4 h-4"></i> Publicar</button>
           </div>
-          <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#2A3035] object-cover" alt="Preview" />
+          <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#2A3035] object-cover" alt="Prévia da foto" />
         </form>
 
         <div id="feedPostsContainer" class="space-y-4"></div>
       </section>
 
-      <!-- EVOLUÇÃO & BACKUP -->
-      <section id="tab-history" class="tab-section hidden space-y-6">
+      <!-- EVOLUÇÃO E CÓPIA -->
+      <section id="tab-history" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução & Backup</h2>
-            <p class="text-sm text-[#9AA6B2]">Peso corporal, progressão por exercício e backup em JSON.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e cópia</h2>
+            <p class="text-sm text-[#9AA6B2]">Peso corporal, progressão por exercício e cópia de segurança em JSON.</p>
           </div>
           <button type="button" data-action="export-backup" class="btn-secondary text-xs"><i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form id="weightForm" class="card p-5 space-y-4">
-            <h3 class="font-bold text-[#F1F5F8]">Registrar Peso Atual</h3>
+            <h3 class="font-bold text-[#F1F5F8]">Registrar peso atual</h3>
             <div>
               <label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label>
               <input type="number" id="newWeightInput" step="0.1" placeholder="Ex: 70.5" class="w-full" required />
             </div>
-            <button type="submit" class="btn-primary w-full text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Salvar Peso</button>
+            <button type="submit" class="btn-primary w-full text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Salvar peso</button>
           </form>
 
           <div class="card p-5 lg:col-span-2">
-            <h3 class="font-bold text-[#F1F5F8] mb-4">Evolução de Peso (kg)</h3>
+            <h3 class="font-bold text-[#F1F5F8] mb-4">Evolução de peso (kg)</h3>
             <div class="h-56"><canvas id="weightChart"></canvas></div>
           </div>
         </div>
@@ -374,14 +374,14 @@
         <!-- Gráfico de progressão por exercício -->
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold text-[#F1F5F8]">Progressão por Exercício (e1RM)</h3>
+            <h3 class="font-bold text-[#F1F5F8]">Progressão por exercício (1RM estimado)</h3>
             <select id="exerciseChartSelect" class="text-xs py-1.5 px-3"></select>
           </div>
           <div class="h-56"><canvas id="exerciseChart"></canvas></div>
         </div>
 
         <div class="card p-5">
-          <h3 class="font-bold text-[#F1F5F8] mb-4">Sessões de Treino Concluídas</h3>
+          <h3 class="font-bold text-[#F1F5F8] mb-4">Sessões de treino concluídas</h3>
           <div id="sessionHistoryList" class="space-y-2.5 text-sm"></div>
         </div>
       </section>
@@ -389,7 +389,7 @@
     </main>
   </div>
 
-  <!-- BOTTOM NAV (MOBILE) -->
+  <!-- NAVEGAÇÃO INFERIOR (CELULAR) -->
   <nav class="mobile-only flex md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] justify-around py-2 px-1">
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span></button>
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout"><i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span></button>
@@ -405,23 +405,23 @@
       <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#F1F5F8] leading-none">01:30</p>
     </div>
     <div class="flex items-center gap-1.5">
-      <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar/Retomar"><i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i></button>
+      <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar ou retomar"><i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i></button>
       <button type="button" data-action="add-timer" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
       <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
   </div>
 
-  <!-- MODAIS -->
+  <!-- JANELAS -->
   <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-5 relative modal-panel">
       <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div>
         <h3 class="text-xl font-extrabold text-[#F1F5F8]">Acesso Apex Academy</h3>
-        <p class="text-xs text-[#9AA6B2] mt-1">Entre com Google ou E-mail/Senha. A idade é definida uma única vez.</p>
+        <p class="text-xs text-[#9AA6B2] mt-1">Entre com Google ou e-mail e senha. A idade é definida uma única vez.</p>
       </div>
       <div id="authSignedInView" class="hidden space-y-4">
         <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex items-center gap-3">
-          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#181C20] border border-[#CBD5E1] flex items-center justify-center font-bold text-[#E2E8F0]">A</div>
+          <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#181C20] border border-[#CBD5E1] flex items-center justify-center font-bold text-[#E2E8F0]">H</div>
           <div class="min-w-0">
             <p id="modalUserName" class="font-bold text-[#F1F5F8] truncate"></p>
             <p id="modalUserEmail" class="text-xs text-[#9AA6B2] truncate"></p>
@@ -442,7 +442,7 @@
           <input type="number" id="authAge" placeholder="Sua idade ao criar conta (12–100)" min="12" max="100" class="w-full" />
           <div class="flex gap-2">
             <button type="submit" class="btn-primary flex-1 text-sm">Entrar</button>
-            <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar Conta</button>
+            <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar conta</button>
           </div>
         </form>
         <p id="authFeedback" class="text-xs text-center silver-text min-h-[16px]"></p>
@@ -461,7 +461,7 @@
         <input type="number" id="ageGateInput" min="12" max="100" placeholder="Ex: 20" class="w-full text-base" required />
         <p id="ageGateFeedback" class="text-xs text-red-400 min-h-[16px]"></p>
         <div class="flex gap-2">
-          <button type="submit" id="ageGateSubmitBtn" class="btn-primary flex-1 text-sm">Confirmar e Travar Idade</button>
+          <button type="submit" id="ageGateSubmitBtn" class="btn-primary flex-1 text-sm">Confirmar e travar idade</button>
           <button type="button" data-action="logout" class="btn-secondary text-xs px-3">Sair</button>
         </div>
       </form>
@@ -488,13 +488,13 @@
   <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-4 relative modal-panel">
       <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
-      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Calculadora de Anilhas</h3>
+      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Calculadora de anilhas</h3>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="block text-xs text-[#9AA6B2] mb-1">Peso Total (kg)</label><input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" /></div>
+        <div><label class="block text-xs text-[#9AA6B2] mb-1">Peso total (kg)</label><input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" /></div>
         <div><label class="block text-xs text-[#9AA6B2] mb-1">Barra (kg)</label><input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" /></div>
       </div>
       <label class="flex items-center gap-2 text-xs text-[#9AA6B2] cursor-pointer">
-        <input type="checkbox" id="plateCollars" checked /> Incluir presilhas/travas (2.5 kg total)
+        <input type="checkbox" id="plateCollars" checked /> Incluir presilhas e travas (2,5 kg no total)
       </label>
       <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex flex-col items-center gap-3">
         <p class="text-xs text-[#9AA6B2]">Anilhas por lado:</p>
@@ -509,8 +509,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "apex_academy_state_v3";
-    const FB_CONFIG_KEY = "apex_academy_fb_config";
+    const STORAGE_KEY = "apex_academy_state_v4";
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
       authDomain: "login-academia-d60cb.firebaseapp.com",
@@ -522,7 +521,7 @@
     };
 
     const defaultState = {
-      profile: { name: "Atleta", weight: 70, age: null, ageLocked: false },
+      profile: { name: "Hécate", weight: 70, age: null, ageLocked: false },
       workoutPlan: null,
       activeSplit: 0,
       focusMode: false,
@@ -543,7 +542,7 @@
     const commentCountUnsubs = new Map(), commentCounts = new Map();
     let isSwitchingTab = false;
 
-    /* Cursor halter + reflexo especular */
+    /* Cursor halter e reflexo metálico */
     (function initCursorAndGlare() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -670,7 +669,7 @@
         document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
         target.classList.remove("hidden");
         requestAnimationFrame(() => target.classList.add("tab-visible"));
-        const titles = { dashboard: "Dashboard", workout: "Treinos & Logger", diet: "Dieta & Macros", feed: "Comunidade", history: "Evolução & Backup" };
+        const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e cópia" };
         document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
         document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
         document.querySelectorAll(".nav-mob").forEach(btn => {
@@ -722,7 +721,7 @@
       else if (act === "stop-timer") stopTimer();
       else if (act === "export-backup") {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-academy-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-academy-copia-${new Date().toISOString().slice(0,10)}.json`; a.click();
       }
       else if (act === "google-login" && fbAuth) { try { await signInWithPopup(fbAuth, new GoogleAuthProvider()); closeModal("authModal"); } catch (err) { setAuthMsg(err.message); } }
       else if (act === "email-register" && fbAuth) {
@@ -757,12 +756,12 @@
       document.getElementById("valRecovery").textContent = recovery;
       document.getElementById("valStress").textContent = stress;
       const score = Math.round(((sleep + recovery + stress) / 30) * 100);
-      const tag = score >= 80 ? "PR Liberado" : score >= 60 ? "Carga Moderada" : "Controle / Deload";
+      const tag = score >= 80 ? "Recorde liberado" : score >= 60 ? "Carga moderada" : "Controle ou descanso ativo";
       document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`;
-      document.getElementById("readinessVerdict").textContent = `Score: ${score}/100 • ${tag}`;
+      document.getElementById("readinessVerdict").textContent = `Nota: ${score}/100 • ${tag}`;
     }
 
-    /* Logger: cargas, RPE, TUT, setup, checkboxes */
+    /* Registro: cargas, esforço, cadência, ajustes, confirmações */
     document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => {
       const t = e.target;
       const ei = Number(t.dataset.ei);
@@ -792,21 +791,21 @@
       const setsCount = level === "iniciante" ? 3 : 4;
       const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
       const templates = [
-        { name: "Treino A — Peito & Tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Supino Reto com Barra", compound: true }, { name: "Supino Inclinado com Halteres", compound: true },
-          { name: "Crucifixo na Polia", compound: false }, { name: "Tríceps Pulley Corda", compound: false }, { name: "Tríceps Testa", compound: false }
+        { name: "Treino A — Peito e tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Supino reto com barra", compound: true }, { name: "Supino inclinado com halteres", compound: true },
+          { name: "Crucifixo na polia", compound: false }, { name: "Tríceps pulley corda", compound: false }, { name: "Tríceps testa", compound: false }
         ]},
-        { name: "Treino B — Costas & Bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Puxada Frontal Aberta", compound: true }, { name: "Remada Curvada", compound: true },
-          { name: "Remada Baixa Triângulo", compound: false }, { name: "Rosca Direta", compound: false }, { name: "Rosca Martelo", compound: false }
+        { name: "Treino B — Costas e bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Puxada frontal aberta", compound: true }, { name: "Remada curvada", compound: true },
+          { name: "Remada baixa no triângulo", compound: false }, { name: "Rosca direta", compound: false }, { name: "Rosca martelo", compound: false }
         ]},
-        { name: "Treino C — Pernas Completo", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Agachamento Livre", compound: true }, { name: "Leg Press 45°", compound: true },
-          { name: "Cadeira Extensora", compound: false }, { name: "Mesa Flexora", compound: false }, { name: "Panturrilha em Pé", compound: false }
+        { name: "Treino C — Pernas completo", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Agachamento livre", compound: true }, { name: "Leg press 45°", compound: true },
+          { name: "Cadeira extensora", compound: false }, { name: "Mesa flexora", compound: false }, { name: "Panturrilha em pé", compound: false }
         ]},
-        { name: "Treino D — Ombros & Abdômen", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Desenvolvimento Militar", compound: true }, { name: "Elevação Lateral", compound: false },
-          { name: "Elevação Frontal", compound: false }, { name: "Crucifixo Inverso", compound: false }, { name: "Prancha Isométrica", compound: false }
+        { name: "Treino D — Ombros e abdômen", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Desenvolvimento militar", compound: true }, { name: "Elevação lateral", compound: false },
+          { name: "Elevação frontal", compound: false }, { name: "Crucifixo inverso", compound: false }, { name: "Prancha isométrica", compound: false }
         ]}
       ];
       return templates.slice(0, Number(days)).map(t => ({
@@ -831,7 +830,7 @@
       const alertsEl = document.getElementById("plateauAlertsBox");
       if (!state.workoutPlan) {
         tabsEl.innerHTML = ""; alertsEl.innerHTML = "";
-        contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Gere sua planilha na anamnese.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder Questionário</button></div>`;
+        contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Gere sua planilha no questionário.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder questionário</button></div>`;
         return;
       }
       tabsEl.innerHTML = state.workoutPlan.map((sp, i) => `<button type="button" data-action="select-split" data-index="${i}" class="${i===state.activeSplit?'btn-primary':'btn-secondary'} text-xs whitespace-nowrap">${sp.name.split("—")[0].trim()}</button>`).join("");
@@ -843,12 +842,12 @@
         const last3 = hist.slice(-3);
         return last3.every(v => v <= last3[0]);
       });
-      alertsEl.innerHTML = plateaus.map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)} (deload/troca)</span>`).join("");
+      alertsEl.innerHTML = plateaus.map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)} (redução ou troca)</span>`).join("");
 
       contEl.innerHTML = `
         <div class="hero-banner h-32 flex items-end p-5">
           <img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" />
-          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão Ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3></div>
+          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3></div>
         </div>
         ${current.exercises.map((ex, ei) => {
           const bestE1RM = Math.max(0, ...ex.sets.map(s => calcE1RM(s.weight, s.reps)));
@@ -857,17 +856,17 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="font-bold text-[#F1F5F8]">${ex.name}</h4>
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-mono text-[#9AA6B2]">e1RM: <strong class="silver-text">${bestE1RM} kg</strong></span>
-                  <span class="badge-silver">${ex.targetReps} reps</span>
+                  <span class="text-[11px] font-mono text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span>
+                  <span class="badge-silver">${ex.targetReps} repetições</span>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="TUT / Cadência (ex: 3-1-1-0)" class="py-1.5 px-2.5 font-mono" />
-                <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Setup: banco, pino, pegada..." class="py-1.5 px-2.5" />
+                <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência (ex: 3-1-1-0)" class="py-1.5 px-2.5 font-mono" />
+                <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste: banco, pino, pegada..." class="py-1.5 px-2.5" />
               </div>
               <div class="space-y-2">
                 <div class="grid grid-cols-12 text-[11px] text-[#7D8994] px-2 font-mono">
-                  <span class="col-span-2">Série</span><span class="col-span-3">Carga</span><span class="col-span-3">Reps</span><span class="col-span-2">RPE</span><span class="col-span-2 text-center">OK</span>
+                  <span class="col-span-2">Série</span><span class="col-span-3">Carga</span><span class="col-span-3">Reps</span><span class="col-span-2">Esforço</span><span class="col-span-2 text-center">Feito</span>
                 </div>
                 ${ex.sets.map((s, si) => `
                   <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2">
@@ -923,11 +922,13 @@
     function playBeep() { try { if (navigator.vibrate) navigator.vibrate([120,60,120]); const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = 660; o.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();},250); } catch {} }
 
     const mealSwaps = {
-      "Café da Manhã": ["3 ovos mexidos + 2 fatias pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"],
-      "Almoço": ["150g frango + 180g arroz + feijão + salada", "150g patinho moído + 180g arroz + brócolis", "160g peixe + 200g batata doce"],
-      "Lanche da Tarde": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche natural de frango"],
-      "Jantar": ["150g carne magra + 150g arroz + legumes", "150g frango + macarrão integral", "Omelete 3 ovos + batata doce"]
+      "Café da manhã": ["3 ovos mexidos + 2 fatias de pão integral + café", "Crepioca + queijo-minas", "Iogurte natural + aveia + banana"],
+      "Almoço": ["150g de frango + 180g de arroz + feijão + salada", "150g de patinho moído + 180g de arroz + brócolis", "160g de peixe + 200g de batata-doce"],
+      "Lanche da tarde": ["Whey + banana + 30g de aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche natural de frango"],
+      "Jantar": ["150g de carne magra + 150g de arroz + legumes", "150g de frango + macarrão integral", "Omelete de 3 ovos + batata-doce"]
     };
+
+    const goalLabels = { cut: "SECAGEM", recomp: "RECOMPOSIÇÃO", bulk: "GANHO DE MASSA" };
 
     document.getElementById("dietQuizForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -952,7 +953,7 @@
     function renderDiet() {
       const sumEl = document.getElementById("dietSummary"), mealsEl = document.getElementById("dietMealsContainer");
       const dayBtn = document.getElementById("dayTypeBtn");
-      if (dayBtn) dayBtn.textContent = state.dayType === "rest" ? "Dia: Descanso (-Carbs)" : "Dia: Treino";
+      if (dayBtn) dayBtn.textContent = state.dayType === "rest" ? "Dia: Descanso (-Carbos)" : "Dia: Treino";
 
       const goalWater = state.diet?.waterMl || Math.round((state.profile.weight || 70) * 40);
       const curWater = state.waterMl || 0;
@@ -962,14 +963,14 @@
       const m = getCycledMacros();
       if (!m) {
         sumEl.innerHTML = "";
-        mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3"><p class="text-[#9AA6B2]">Calcule sua dieta na anamnese.</p><button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular Agora</button></div>`;
+        mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3"><p class="text-[#9AA6B2]">Calcule sua dieta no questionário.</p><button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular agora</button></div>`;
         return;
       }
       sumEl.innerHTML = `
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias (${state.dayType==="rest"?"Descanso":"Treino"})</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div>
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${m.protein}g</p></div>
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidrato</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${m.carbs}g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura / Meta Água</p><p class="text-lg font-extrabold font-mono text-[#F1F5F8]">${m.fat}g <span class="text-xs text-[#9AA6B2]">| ${(goalWater/1000).toFixed(1)}L</span></p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura e meta de água</p><p class="text-lg font-extrabold font-mono text-[#F1F5F8]">${m.fat}g <span class="text-xs text-[#9AA6B2]">| ${(goalWater/1000).toFixed(1)}L</span></p></div>
       `;
       mealsEl.innerHTML = m.meals.map((meal, i) => `
         <div class="card p-5 flex flex-col justify-between gap-3">
@@ -999,9 +1000,9 @@
       const avail = [25, 20, 15, 10, 5, 2.5, 1.25], used = [];
       for (const p of avail) while (side >= p - 0.001) { used.push(p); side -= p; }
       const heights = { 25:66, 20:60, 15:52, 10:44, 5:36, 2.5:28, 1.25:22 };
-      document.getElementById("plateVisual").innerHTML = used.length ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("") : `<span class="text-xs text-[#7D8994]">Apenas barra${collars?" + travas":""}</span>`;
+      document.getElementById("plateVisual").innerHTML = used.length ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("") : `<span class="text-xs text-[#7D8994]">Apenas barra${collars?" e travas":""}</span>`;
       const rem = (side * 2).toFixed(2);
-      document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg${Number(rem)>0.05?` (diferença ${rem} kg)`:""}` : "Sem anilhas.";
+      document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg${Number(rem)>0.05?` (diferença de ${rem} kg)`:""}` : "Sem anilhas.";
     }
 
     function renderDashboard() {
@@ -1012,7 +1013,7 @@
       document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
       document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
       document.getElementById("kpiKcal").innerHTML = m ? `${m.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
-      document.getElementById("kpiGoalLabel").textContent = m ? `${m.goal.toUpperCase()} (${state.dayType==="rest"?"REST":"TREINO"})` : "Configure a dieta";
+      document.getElementById("kpiGoalLabel").textContent = m ? `${goalLabels[m.goal] || m.goal.toUpperCase()} (${state.dayType==="rest"?"DESCANSO":"TREINO"})` : "Configure a dieta";
       document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
       document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
@@ -1040,12 +1041,12 @@
         const activeKey = sel.value || keys[0];
         const series = activeKey ? state.exerciseHistory[activeKey] : [0];
         if (exerciseChartInst) exerciseChartInst.destroy();
-        exerciseChartInst = new Chart(exCtx, { type:"line", data:{ labels:series.map((_,i)=>`#${i+1}`), datasets:[{ label:"e1RM (kg)", data:series, borderColor:"#E2E8F0", backgroundColor:"rgba(255,165,95,0.14)", fill:true, tension:0.3 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#7D8994"},grid:{display:false}}, y:{ticks:{color:"#7D8994"},grid:{color:"rgba(42,48,53,0.65)"}} } } });
+        exerciseChartInst = new Chart(exCtx, { type:"line", data:{ labels:series.map((_,i)=>`#${i+1}`), datasets:[{ label:"1RM estimado (kg)", data:series, borderColor:"#E2E8F0", backgroundColor:"rgba(255,165,95,0.14)", fill:true, tension:0.3 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#7D8994"},grid:{display:false}}, y:{ticks:{color:"#7D8994"},grid:{color:"rgba(42,48,53,0.65)"}} } } });
       }
     }
     document.getElementById("exerciseChartSelect").addEventListener("change", renderCharts);
 
-    /* Firebase Auth + Feed */
+    /* Autenticação e comunidade */
     function initFirebaseFromStorage() {
       try {
         const app = initializeApp(DEFAULT_FB_CONFIG);
@@ -1067,7 +1068,7 @@
       const signedIn = !!currentUser;
       document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn);
       document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
-      const name = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Visitante");
+      const name = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Hécate");
       document.getElementById("sidebarUserName").textContent = name; document.getElementById("heroUserName").textContent = name;
       document.getElementById("sidebarAvatar").textContent = name.charAt(0).toUpperCase();
       document.getElementById("sidebarAuthBtn").textContent = signedIn ? "Conta" : "Entrar";
@@ -1093,13 +1094,13 @@
           c.getContext("2d").drawImage(img,0,0,c.width,c.height);
           pendingPostImage = c.toDataURL("image/jpeg", 0.72);
           const pv = document.getElementById("postImgPreview"); pv.src = pendingPostImage; pv.classList.remove("hidden");
-          document.getElementById("postImgLabel").textContent = "Foto ok";
+          document.getElementById("postImgLabel").textContent = "Foto pronta";
         }; img.src = r.result;
       }; r.readAsDataURL(file);
     });
 
     document.getElementById("feedForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!fbDb || !currentUser) return alert("Faça login para postar.");
+      e.preventDefault(); if (!fbDb || !currentUser) return alert("Faça login para publicar.");
       if (!hasLockedAge()) return openModal("ageGateModal");
       const text = document.getElementById("postText").value.trim(); if (!text) return;
       await addDoc(collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: serverTimestamp() });
@@ -1151,11 +1152,11 @@
 
     function renderRealtimeFeed(posts) {
       const c = document.getElementById("feedPostsContainer");
-      if (!posts.length) { c.innerHTML = `<p class="text-center text-[#7D8994] py-6">Nenhum post ainda.</p>`; return; }
+      if (!posts.length) { c.innerHTML = `<p class="text-center text-[#7D8994] py-6">Nenhuma publicação ainda.</p>`; return; }
       c.innerHTML = posts.map(p => {
         const liked = currentUser && (p.likedBy||[]).includes(currentUser.uid);
         const canDel = currentUser && p.authorUid === currentUser.uid;
-        return `<article class="card p-5 space-y-3"><div class="flex items-center justify-between"><div><p class="font-bold text-[#F1F5F8] text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p><p class="text-[11px] text-[#7D8994]">Membro Apex</p></div>${canDel?`<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#7D8994] hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`:""}</div><p class="text-sm text-[#F1F5F8]">${escapeHtml(p.text||"")}</p>${p.image?`<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Post" />`:""}<div class="flex gap-2 pt-1"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked?'border-[#CBD5E1]':''}"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${commentCounts.get(p.id)||0})</button></div></article>`;
+        return `<article class="card p-5 space-y-3"><div class="flex items-center justify-between"><div><p class="font-bold text-[#F1F5F8] text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p><p class="text-[11px] text-[#7D8994]">Membro Apex</p></div>${canDel?`<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#7D8994] hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`:""}</div><p class="text-sm text-[#F1F5F8]">${escapeHtml(p.text||"")}</p>${p.image?`<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Publicação" />`:""}<div class="flex gap-2 pt-1"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked?'border-[#CBD5E1]':''}"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${commentCounts.get(p.id)||0})</button></div></article>`;
       }).join("");
       lucide.createIcons();
     }
