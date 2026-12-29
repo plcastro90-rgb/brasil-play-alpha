@@ -656,7 +656,7 @@
     };
 
     let state = loadLocalState();
-    let fbAuth = null, fbDb = null, currentUser = null;
+    let fbApp = null, fbAuth = null, fbDb = null, fbInitError = "", currentUser = null;
     let volumeChartInst = null, weightChartInst = null, exerciseChartInst = null;
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
@@ -676,6 +676,12 @@
       stack.appendChild(el);
       requestAnimationFrame(() => el.classList.add("is-visible"));
       setTimeout(() => { el.classList.remove("is-visible"); setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function ensureAuthReady() {
+      if (fbAuth && fbDb) return true;
+      setAuthMsg(fbInitError ? `Firebase indisponível: ${fbInitError}` : "Firebase ainda não inicializou. Recarregue a página.");
+      return false;
     }
 
     /* Apex Picker Sheet */
@@ -926,18 +932,37 @@
       else if (act === "toggle-timer") { timerPaused = !timerPaused; document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause"); lucide.createIcons(); }
       else if (act === "add-timer") { timerSeconds += 30; updateTimerDisplay(); }
       else if (act === "stop-timer") stopTimer();
-      else if (act === "google-login" && fbAuth) { try { await signInWithPopup(fbAuth, new GoogleAuthProvider()); closeModal("authModal"); } catch (err) { setAuthMsg(err.message); } }
-      else if (act === "email-register" && fbAuth) {
-        const email = document.getElementById("authEmail").value, pass = document.getElementById("authPassword").value, age = Number(document.getElementById("authAge").value);
+      else if (act === "google-login") {
+        if (!ensureAuthReady()) return;
+        try {
+          await signInWithPopup(fbAuth, new GoogleAuthProvider());
+          closeModal("authModal");
+        } catch (err) {
+          setAuthMsg(err?.message || "Falha no login Google.");
+        }
+      }
+      else if (act === "email-register") {
+        if (!ensureAuthReady()) return;
+        const email = document.getElementById("authEmail").value;
+        const pass = document.getElementById("authPassword").value;
+        const age = Number(document.getElementById("authAge").value);
         if (!age || age < 12 || age > 100) return setAuthMsg("Indique uma idade entre 12 e 100.");
         try {
           const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
-          state.profile.age = age; state.profile.ageLocked = true;
+          state.profile.age = age;
+          state.profile.ageLocked = true;
           await setDoc(doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); closeModal("authModal");
-        } catch (err) { setAuthMsg(err.message); }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          closeModal("authModal");
+        } catch (err) {
+          setAuthMsg(err?.message || "Falha ao criar conta.");
+        }
       }
-      else if (act === "logout") { if (fbAuth) await signOut(fbAuth); document.getElementById("ageGateModal").classList.add("hidden"); closeModal("authModal"); }
+      else if (act === "logout") {
+        if (fbAuth) await signOut(fbAuth);
+        document.getElementById("ageGateModal").classList.add("hidden");
+        closeModal("authModal");
+      }
     });
 
     document.getElementById("importBackupInput").addEventListener("change", (e) => {
@@ -1227,19 +1252,37 @@
 
     function initFirebase() {
       try {
-        const app = initializeApp(DEFAULT_FB_CONFIG);
-        fbAuth = getAuth(app); fbDb = getFirestore(app);
+        if (!DEFAULT_FB_CONFIG?.apiKey || !DEFAULT_FB_CONFIG?.projectId) {
+          throw new Error("Configuração do Firebase incompleta.");
+        }
+        fbApp = initializeApp(DEFAULT_FB_CONFIG);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+        fbInitError = "";
+
         onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user; updateAuthUI();
+          currentUser = user;
+          updateAuthUI();
           if (user) {
             setSyncBadge("Nuvem ligada");
             const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
-            if (snap.exists()) { state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } }; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
-            if (!hasLockedAge()) openModal("ageGateModal"); else document.getElementById("ageGateModal").classList.add("hidden");
+            if (snap.exists()) {
+              state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+            }
+            if (!hasLockedAge()) openModal("ageGateModal");
+            else document.getElementById("ageGateModal").classList.add("hidden");
           }
           subscribeFeedRealtime();
         });
-      } catch { setSyncBadge("Modo local"); }
+      } catch (err) {
+        fbAuth = null;
+        fbDb = null;
+        fbInitError = err?.message || "Falha ao iniciar Firebase";
+        setSyncBadge("Modo local");
+        setAuthMsg(`Erro ao iniciar: ${fbInitError}`);
+      }
     }
 
     const updateAgeBadge = () => { const b = document.getElementById("feedProfileAgeBadge"); if (b) b.textContent = hasLockedAge() ? `Idade: ${state.profile.age} anos` : "Idade não definida"; };
@@ -1253,9 +1296,20 @@
       updateAgeBadge();
     }
     const setAuthMsg = (m) => { document.getElementById("authFeedback").textContent = m; };
-    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value, document.getElementById("authPassword").value); closeModal("authModal"); } catch (err) { setAuthMsg(err.message); } });
+    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!ensureAuthReady()) return;
+      try {
+        await signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value, document.getElementById("authPassword").value);
+        closeModal("authModal");
+      } catch (err) {
+        setAuthMsg(err?.message || "Falha ao entrar.");
+      }
+    });
     document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return;
+      e.preventDefault();
+      if (!ensureAuthReady() || !currentUser) return;
+      const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return;
       state.profile.age = age; state.profile.ageLocked = true;
       await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden");
