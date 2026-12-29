@@ -12,13 +12,25 @@
 </head>
 <body class="min-h-screen flex overflow-x-hidden">
 
+  <canvas id="emberCanvas" aria-hidden="true"></canvas>
+
+  <div id="dumbbellCursor" aria-hidden="true">
+    <svg viewBox="0 0 64 24" fill="none">
+      <rect x="24" y="10" width="16" height="4" rx="2" fill="#E2E8F0" />
+      <rect x="16" y="4" width="5" height="16" rx="1.5" fill="#CBD5E1" />
+      <rect x="43" y="4" width="5" height="16" rx="1.5" fill="#CBD5E1" />
+      <rect x="8" y="6" width="6" height="12" rx="1.5" fill="#94A3B8" />
+      <rect x="50" y="6" width="6" height="12" rx="1.5" fill="#94A3B8" />
+      <rect x="2" y="8" width="4" height="8" rx="1" fill="#64748B" />
+      <rect x="58" y="8" width="4" height="8" rx="1" fill="#64748B" />
+    </svg>
+  </div>
+
   <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
   <aside class="desktop-only hidden md:flex w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
     <div>
       <div class="flex items-center gap-3 mb-8 px-1">
-        <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">
-          A
-        </div>
+        <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">A</div>
         <div>
           <h1 class="font-extrabold tracking-tight text-[#F1F5F8] leading-none text-lg">APEX ACADEMY</h1>
           <span class="text-[11px] font-mono silver-text tracking-widest">PERFORMANCE</span>
@@ -52,16 +64,12 @@
           <p id="sidebarSyncStatus" class="text-[11px] text-[#7D8994] truncate">Nuvem Conectada</p>
         </div>
       </div>
-      <div class="flex gap-2">
-        <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary flex-1 text-xs py-2.5 px-3">
-          Entrar
-        </button>
-      </div>
+      <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary w-full text-xs py-2.5 px-3">Entrar</button>
     </div>
   </aside>
 
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
-  <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full min-w-0 pb-20 md:pb-0">
+  <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full min-w-0 pb-20 md:pb-0 relative z-10">
 
     <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3 min-w-0">
@@ -73,6 +81,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <span id="readinessBadge" class="badge-silver hidden lg:inline-flex font-mono">Prontidão: —</span>
         <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de Anilhas">
           <i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i>
           <span class="hidden sm:inline">Anilhas</span>
@@ -87,7 +96,7 @@
     <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6">
 
       <!-- DASHBOARD -->
-      <section id="tab-dashboard" class="tab-section space-y-6 animate-in">
+      <section id="tab-dashboard" class="tab-section tab-visible space-y-6">
         <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
             <div>
@@ -96,26 +105,17 @@
                 Fala, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Atleta</span>. Hora de bater PR.
               </h2>
               <p class="text-sm text-[#9AA6B2] mt-1">
-                Acompanhe sua planilha personalizada, dieta calculada nos macros e evolução real em um só lugar.
+                Telemetria de carga, prontidão pré-treino, ciclo calórico e evolução real em um só lugar.
               </p>
             </div>
           </div>
 
           <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] bg-[#0B0D0F] aspect-[16/10] md:aspect-[21/9] flex items-end">
-            <img
-              src="banner-apex.jpg"
-              alt="Academia Apex Academy"
-              class="absolute inset-0 w-full h-full object-cover object-center md:object-contain"
-            />
+            <img src="banner-apex.jpg" alt="Academia Apex Academy" class="hero-img absolute inset-0 w-full h-full object-cover object-center md:object-contain" />
             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0D0F]/90 via-[#0B0D0F]/45 to-transparent pointer-events-none"></div>
-
             <div class="relative z-10 p-4 md:p-6 flex flex-wrap gap-3">
-              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg">
-                <i data-lucide="play" class="w-4 h-4"></i> Iniciar Treino
-              </button>
-              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg">
-                <i data-lucide="utensils" class="w-4 h-4"></i> Ver Dieta
-              </button>
+              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg"><i data-lucide="play" class="w-4 h-4"></i> Iniciar Treino</button>
+              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg"><i data-lucide="utensils" class="w-4 h-4"></i> Ver Dieta</button>
             </div>
           </div>
         </div>
@@ -124,7 +124,7 @@
           <div class="card p-5">
             <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Treinos Feitos</p>
             <p id="kpiWorkouts" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0</p>
-            <p class="text-xs silver-text mt-1">Sessões registradas</p>
+            <p id="kpiDensity" class="text-xs silver-text mt-1">Densidade: — kg/min</p>
           </div>
           <div class="card p-5">
             <p class="text-xs text-[#7D8994] uppercase tracking-wider font-semibold">Volume Total</p>
@@ -143,50 +143,68 @@
           </div>
         </div>
 
+        <!-- Score de prontidão pré-treino -->
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-[#F1F5F8]">Check-in de Prontidão Pré-Treino</h3>
+              <p class="text-xs text-[#9AA6B2]">Sono, dor muscular e estresse definem se o dia é de PR ou controle de carga.</p>
+            </div>
+            <span id="readinessVerdict" class="badge-silver font-mono">Score: —/100</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Sono (1–10) <strong id="valSleep" class="text-[#F1F5F8]">8</strong></span>
+              <input type="range" id="rSleep" min="1" max="10" value="8" class="w-full accent-[#E2E8F0]" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Recuperação muscular (1–10) <strong id="valRecovery" class="text-[#F1F5F8]">7</strong></span>
+              <input type="range" id="rRecovery" min="1" max="10" value="7" class="w-full accent-[#E2E8F0]" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Estresse baixo / Foco (1–10) <strong id="valStress" class="text-[#F1F5F8]">8</strong></span>
+              <input type="range" id="rStress" min="1" max="10" value="8" class="w-full accent-[#E2E8F0]" />
+            </label>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-bold text-[#F1F5F8]">Volume por Sessão (kg)</h3>
               <span class="text-xs text-[#7D8994] font-mono">Últimos treinos</span>
             </div>
-            <div class="h-60">
-              <canvas id="volumeChart"></canvas>
-            </div>
+            <div class="h-60"><canvas id="volumeChart"></canvas></div>
           </div>
 
           <div class="card p-5 flex flex-col justify-between gap-4">
             <div>
               <h3 class="font-bold text-[#F1F5F8] mb-3">Acesso Rápido</h3>
               <div class="space-y-2.5">
-                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="clipboard-list" class="w-4 h-4 text-[#E2E8F0]"></i> Gerar/Refazer Planilha
-                </button>
-                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="calculator" class="w-4 h-4 text-[#E2E8F0]"></i> Calcular Nova Dieta
-                </button>
-                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i> Calculadora de Anilhas
-                </button>
-                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm">
-                  <i data-lucide="camera" class="w-4 h-4 text-[#E2E8F0]"></i> Postar Evolução
-                </button>
+                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="clipboard-list" class="w-4 h-4 text-[#E2E8F0]"></i> Gerar/Refazer Planilha</button>
+                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="calculator" class="w-4 h-4 text-[#E2E8F0]"></i> Calcular Nova Dieta</button>
+                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm"><i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i> Calculadora de Anilhas</button>
+                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm"><i data-lucide="camera" class="w-4 h-4 text-[#E2E8F0]"></i> Postar Evolução</button>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035] text-xs text-[#9AA6B2]">
-              Dica: ao marcar uma série como concluída no Logger, o <strong class="silver-text">cronômetro de descanso</strong> dispara automaticamente.
+              Compostos disparam <strong class="silver-text">180s</strong> e isolados <strong class="silver-text">75s</strong> automaticamente.
             </div>
           </div>
         </div>
       </section>
 
       <!-- TREINOS & LOGGER -->
-      <section id="tab-workout" class="tab-section hidden space-y-6 animate-in">
+      <section id="tab-workout" class="tab-section hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos & Logger</h2>
-            <p class="text-sm text-[#9AA6B2]">Planilha personalizada com controle de cargas, séries e descanso.</p>
+            <p class="text-sm text-[#9AA6B2]">e1RM, RPE, TUT, setup biomecânico, alerta de platô e modo foco.</p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm">
+              <i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo Foco
+            </button>
             <button type="button" data-action="open-workout-quiz" class="btn-secondary text-sm">
               <i data-lucide="sliders" class="w-4 h-4 text-[#E2E8F0]"></i> Questionário
             </button>
@@ -196,12 +214,18 @@
           </div>
         </div>
 
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3">
+            <span class="text-[#9AA6B2]">Duração da sessão (min):</span>
+            <input type="number" id="sessionDurationInput" min="15" max="240" value="65" class="w-20 py-1 px-2 font-mono" />
+          </div>
+          <div id="plateauAlertsBox" class="flex flex-wrap gap-2"></div>
+        </div>
+
         <div id="workoutQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese de Treino</h3>
-            <button type="button" data-action="close-workout-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+            <button type="button" data-action="close-workout-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <form id="workoutQuizForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -236,9 +260,7 @@
               </select>
             </div>
             <div class="md:col-span-2 flex justify-end mt-2">
-              <button type="submit" class="btn-primary text-sm">
-                <i data-lucide="sparkles" class="w-4 h-4"></i> Gerar Minha Planilha
-              </button>
+              <button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Gerar Minha Planilha</button>
             </div>
           </form>
         </div>
@@ -248,75 +270,57 @@
       </section>
 
       <!-- DIETA & MACROS -->
-      <section id="tab-diet" class="tab-section hidden space-y-6 animate-in">
+      <section id="tab-diet" class="tab-section hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Dieta & Macros</h2>
-            <p class="text-sm text-[#9AA6B2]">Cálculo automático de TMB, TDEE e refeições com troca de alimentos.</p>
+            <p class="text-sm text-[#9AA6B2]">Ciclo calórico (treino vs. descanso), hidratação e troca de refeições.</p>
           </div>
-          <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">
-            <i data-lucide="calculator" class="w-4 h-4"></i> Questionário da Dieta
-          </button>
+          <div class="flex gap-2">
+            <button type="button" data-action="toggle-day-type" id="dayTypeBtn" class="btn-secondary text-sm">Dia: Treino</button>
+            <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm"><i data-lucide="calculator" class="w-4 h-4"></i> Questionário da Dieta</button>
+          </div>
         </div>
 
         <div id="dietQuizBox" class="card p-6 hidden">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg text-[#F1F5F8]">Anamnese Nutricional</h3>
-            <button type="button" data-action="close-diet-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+            <button type="button" data-action="close-diet-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <form id="dietQuizForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Sexo biológico</label>
-              <select id="dqSex" class="w-full">
-                <option value="m">Masculino</option>
-                <option value="f">Feminino</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Idade</label>
-              <input type="number" id="dqAge" value="20" min="14" max="90" class="w-full" required />
-            </div>
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label>
-              <input type="number" id="dqWeight" value="70" step="0.1" min="35" max="250" class="w-full" required />
-            </div>
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Altura (cm)</label>
-              <input type="number" id="dqHeight" value="175" min="120" max="230" class="w-full" required />
-            </div>
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Nível de atividade</label>
-              <select id="dqActivity" class="w-full">
-                <option value="1.2">Sedentário</option>
-                <option value="1.375">Leve (1–3x/sem)</option>
-                <option value="1.55" selected>Moderado (4–5x/sem)</option>
-                <option value="1.725">Intenso (6–7x/sem)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label>
-              <select id="dqGoal" class="w-full">
-                <option value="cut">Cutting (Déficit -400 kcal)</option>
-                <option value="recomp" selected>Recomposição (Manutenção)</option>
-                <option value="bulk">Bulking (Superávit +350 kcal)</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2 lg:col-span-3 flex justify-end mt-2">
-              <button type="submit" class="btn-primary text-sm">
-                <i data-lucide="sparkles" class="w-4 h-4"></i> Calcular & Gerar Cardápio
-              </button>
-            </div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Sexo biológico</label><select id="dqSex" class="w-full"><option value="m">Masculino</option><option value="f">Feminino</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Idade</label><input type="number" id="dqAge" value="20" min="14" max="90" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label><input type="number" id="dqWeight" value="70" step="0.1" min="35" max="250" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Altura (cm)</label><input type="number" id="dqHeight" value="175" min="120" max="230" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Nível de atividade</label><select id="dqActivity" class="w-full"><option value="1.2">Sedentário</option><option value="1.375">Leve</option><option value="1.55" selected>Moderado</option><option value="1.725">Intenso</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label><select id="dqGoal" class="w-full"><option value="cut">Cutting (-400 kcal)</option><option value="recomp" selected>Recomposição</option><option value="bulk">Bulking (+350 kcal)</option></select></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end mt-2"><button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Calcular & Gerar Cardápio</button></div>
           </form>
         </div>
 
         <div id="dietSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Hidratação fracionada -->
+        <div class="card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-[#F1F5F8]">Hidratação Diária</h3>
+              <p id="hydrationLabel" class="text-xs text-[#9AA6B2] font-mono">0 / 2800 ml</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="add-water" data-ml="250" class="btn-secondary text-xs py-1.5 px-3">+250 ml</button>
+              <button type="button" data-action="add-water" data-ml="500" class="btn-secondary text-xs py-1.5 px-3">+500 ml</button>
+              <button type="button" data-action="reset-water" class="btn-secondary text-xs py-1.5 px-3">Zerar</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="hydrationBar" class="progress-fill" style="width: 0%"></div></div>
+        </div>
+
         <div id="dietMealsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- COMUNIDADE -->
-      <section id="tab-feed" class="tab-section hidden space-y-6 animate-in">
+      <section id="tab-feed" class="tab-section hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Comunidade & Resultados</h2>
@@ -333,9 +337,7 @@
               <span id="postImgLabel">Adicionar foto</span>
               <input type="file" id="postImageInput" accept="image/*" class="hidden" />
             </label>
-            <button type="submit" class="btn-primary text-sm">
-              <i data-lucide="send" class="w-4 h-4"></i> Publicar
-            </button>
+            <button type="submit" class="btn-primary text-sm"><i data-lucide="send" class="w-4 h-4"></i> Publicar</button>
           </div>
           <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#2A3035] object-cover" alt="Preview" />
         </form>
@@ -344,17 +346,13 @@
       </section>
 
       <!-- EVOLUÇÃO & BACKUP -->
-      <section id="tab-history" class="tab-section hidden space-y-6 animate-in">
+      <section id="tab-history" class="tab-section hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução & Backup</h2>
-            <p class="text-sm text-[#9AA6B2]">Registre seu peso corporal, veja o histórico e faça backup em JSON.</p>
+            <p class="text-sm text-[#9AA6B2]">Peso corporal, progressão por exercício e backup em JSON.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" data-action="export-backup" class="btn-secondary text-xs">
-              <i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON
-            </button>
-          </div>
+          <button type="button" data-action="export-backup" class="btn-secondary text-xs"><i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -364,17 +362,22 @@
               <label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label>
               <input type="number" id="newWeightInput" step="0.1" placeholder="Ex: 70.5" class="w-full" required />
             </div>
-            <button type="submit" class="btn-primary w-full text-sm">
-              <i data-lucide="plus" class="w-4 h-4"></i> Salvar Peso
-            </button>
+            <button type="submit" class="btn-primary w-full text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Salvar Peso</button>
           </form>
 
           <div class="card p-5 lg:col-span-2">
             <h3 class="font-bold text-[#F1F5F8] mb-4">Evolução de Peso (kg)</h3>
-            <div class="h-56">
-              <canvas id="weightChart"></canvas>
-            </div>
+            <div class="h-56"><canvas id="weightChart"></canvas></div>
           </div>
+        </div>
+
+        <!-- Gráfico de progressão por exercício -->
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-[#F1F5F8]">Progressão por Exercício (e1RM)</h3>
+            <select id="exerciseChartSelect" class="text-xs py-1.5 px-3"></select>
+          </div>
+          <div class="h-56"><canvas id="exerciseChart"></canvas></div>
         </div>
 
         <div class="card p-5">
@@ -388,51 +391,34 @@
 
   <!-- BOTTOM NAV (MOBILE) -->
   <nav class="mobile-only flex md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] justify-around py-2 px-1">
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard">
-      <i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span>
-    </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout">
-      <i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span>
-    </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="diet">
-      <i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span>
-    </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="feed">
-      <i data-lucide="flame" class="w-5 h-5"></i><span>Feed</span>
-    </button>
-    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="history">
-      <i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span>
-    </button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout"><i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="diet"><i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="feed"><i data-lucide="flame" class="w-5 h-5"></i><span>Feed</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="history"><i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span></button>
   </nav>
 
   <!-- CRONÔMETRO -->
   <div id="restTimer" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
     <div>
-      <p class="text-[10px] uppercase tracking-wider silver-text font-bold">Descanso</p>
+      <p id="restTimerLabel" class="text-[10px] uppercase tracking-wider silver-text font-bold">Descanso</p>
       <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#F1F5F8] leading-none">01:30</p>
     </div>
     <div class="flex items-center gap-1.5">
-      <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar/Retomar">
-        <i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i>
-      </button>
+      <button type="button" data-action="toggle-timer" class="btn-secondary p-2" title="Pausar/Retomar"><i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i></button>
       <button type="button" data-action="add-timer" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
-      <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400" title="Fechar">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400" title="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
   </div>
 
-  <!-- MODAL: AUTH -->
+  <!-- MODAIS -->
   <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-6 space-y-5 relative animate-in">
-      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+    <div class="card w-full max-w-md p-6 space-y-5 relative modal-panel">
+      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div>
         <h3 class="text-xl font-extrabold text-[#F1F5F8]">Acesso Apex Academy</h3>
         <p class="text-xs text-[#9AA6B2] mt-1">Entre com Google ou E-mail/Senha. A idade é definida uma única vez.</p>
       </div>
-
       <div id="authSignedInView" class="hidden space-y-4">
         <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex items-center gap-3">
           <div id="modalUserAvatar" class="w-11 h-11 rounded-full bg-[#181C20] border border-[#CBD5E1] flex items-center justify-center font-bold text-[#E2E8F0]">A</div>
@@ -441,24 +427,15 @@
             <p id="modalUserEmail" class="text-xs text-[#9AA6B2] truncate"></p>
           </div>
         </div>
-
         <div class="p-3.5 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex items-center justify-between text-xs">
           <span class="text-[#9AA6B2]">Idade confirmada (bloqueada)</span>
           <span id="modalLockedAge" class="font-mono font-bold silver-text">—</span>
         </div>
-
-        <button type="button" data-action="logout" class="btn-secondary w-full text-red-400 hover:border-red-500">
-          <i data-lucide="log-out" class="w-4 h-4"></i> Sair da conta
-        </button>
+        <button type="button" data-action="logout" class="btn-secondary w-full text-red-400 hover:border-red-500"><i data-lucide="log-out" class="w-4 h-4"></i> Sair da conta</button>
       </div>
-
       <div id="authFormsView" class="space-y-4">
-        <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm">
-          <i data-lucide="chrome" class="w-4 h-4 text-[#E2E8F0]"></i> Entrar com Google
-        </button>
-        <div class="flex items-center gap-2 text-[11px] text-[#7D8994]">
-          <span class="h-px bg-[#2A3035] flex-1"></span> ou e-mail e senha <span class="h-px bg-[#2A3035] flex-1"></span>
-        </div>
+        <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm"><i data-lucide="chrome" class="w-4 h-4 text-[#E2E8F0]"></i> Entrar com Google</button>
+        <div class="flex items-center gap-2 text-[11px] text-[#7D8994]"><span class="h-px bg-[#2A3035] flex-1"></span> ou e-mail e senha <span class="h-px bg-[#2A3035] flex-1"></span></div>
         <form id="emailAuthForm" class="space-y-3">
           <input type="email" id="authEmail" placeholder="Seu e-mail" class="w-full" required />
           <input type="password" id="authPassword" placeholder="Sua senha (mín. 6 caracteres)" class="w-full" minlength="6" required />
@@ -473,17 +450,13 @@
     </div>
   </div>
 
-  <!-- MODAL: VERIFICAÇÃO ÚNICA DE IDADE -->
   <div id="ageGateModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-6 space-y-5 animate-in border border-[#CBD5E1]/40">
+    <div class="card w-full max-w-md p-6 space-y-5 modal-panel border border-[#CBD5E1]/40">
       <div>
         <span class="badge-silver mb-2">Verificação única</span>
         <h3 class="text-xl font-extrabold text-[#F1F5F8]">Quantos anos você tem?</h3>
-        <p class="text-xs text-[#9AA6B2] mt-1">
-          A conta do Google não envia idade automaticamente. Confirme agora — <strong class="silver-text">só pode ser preenchida uma vez</strong> e não dá pra alterar depois.
-        </p>
+        <p class="text-xs text-[#9AA6B2] mt-1">Confirme agora — <strong class="silver-text">só pode ser preenchida uma vez</strong>.</p>
       </div>
-
       <form id="ageGateForm" class="space-y-4">
         <input type="number" id="ageGateInput" min="12" max="100" placeholder="Ex: 20" class="w-full text-base" required />
         <p id="ageGateFeedback" class="text-xs text-red-400 min-h-[16px]"></p>
@@ -495,21 +468,16 @@
     </div>
   </div>
 
-  <!-- MODAL: COMENTÁRIOS -->
   <div id="commentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="card w-full max-w-lg h-[82vh] sm:h-[72vh] flex flex-col rounded-t-2xl sm:rounded-2xl overflow-hidden animate-in">
+    <div class="card w-full max-w-lg h-[82vh] sm:h-[72vh] flex flex-col rounded-t-2xl sm:rounded-2xl overflow-hidden modal-panel">
       <div class="px-4 py-3.5 border-b border-[#2A3035] flex items-center justify-between bg-[#121517]">
         <div>
           <h3 id="commentsModalTitle" class="font-bold text-[#F1F5F8] text-sm">Comentários</h3>
           <p id="commentsModalCount" class="text-[11px] silver-text font-mono">0 comentários</p>
         </div>
-        <button type="button" data-close-modal="commentsModal" class="p-1.5 rounded-lg text-[#9AA6B2] hover:text-[#F1F5F8] hover:bg-[#191E23]" title="Fechar comentários">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button type="button" data-close-modal="commentsModal" class="p-1.5 rounded-lg text-[#9AA6B2] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div id="commentsModalList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#0B0D0F]"></div>
-
       <form id="commentsModalForm" class="p-3 border-t border-[#2A3035] bg-[#121517] flex gap-2">
         <input type="text" id="commentsModalInput" placeholder="Escreva um comentário..." class="flex-1 text-sm py-2" required />
         <button type="submit" class="btn-primary text-xs px-4">Comentar</button>
@@ -517,23 +485,17 @@
     </div>
   </div>
 
-  <!-- MODAL: ANILHAS -->
   <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-6 space-y-4 relative animate-in">
-      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+    <div class="card w-full max-w-md p-6 space-y-4 relative modal-panel">
+      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
       <h3 class="text-xl font-extrabold text-[#F1F5F8]">Calculadora de Anilhas</h3>
       <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs text-[#9AA6B2] mb-1">Peso Total (kg)</label>
-          <input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" />
-        </div>
-        <div>
-          <label class="block text-xs text-[#9AA6B2] mb-1">Barra (kg)</label>
-          <input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" />
-        </div>
+        <div><label class="block text-xs text-[#9AA6B2] mb-1">Peso Total (kg)</label><input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" /></div>
+        <div><label class="block text-xs text-[#9AA6B2] mb-1">Barra (kg)</label><input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" /></div>
       </div>
+      <label class="flex items-center gap-2 text-xs text-[#9AA6B2] cursor-pointer">
+        <input type="checkbox" id="plateCollars" checked /> Incluir presilhas/travas (2.5 kg total)
+      </label>
       <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex flex-col items-center gap-3">
         <p class="text-xs text-[#9AA6B2]">Anilhas por lado:</p>
         <div id="plateVisual" class="flex items-center justify-center gap-1 min-h-[70px]"></div>
@@ -547,9 +509,8 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "apex_academy_state_v2";
+    const STORAGE_KEY = "apex_academy_state_v3";
     const FB_CONFIG_KEY = "apex_academy_fb_config";
-
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
       authDomain: "login-academia-d60cb.firebaseapp.com",
@@ -564,69 +525,122 @@
       profile: { name: "Atleta", weight: 70, age: null, ageLocked: false },
       workoutPlan: null,
       activeSplit: 0,
+      focusMode: false,
+      dayType: "training",
+      waterMl: 0,
+      readiness: { sleep: 8, recovery: 7, stress: 8 },
       diet: null,
       sessions: [],
+      exerciseHistory: {},
       weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
     };
 
     let state = loadLocalState();
     let fbAuth = null, fbDb = null, currentUser = null;
-    let volumeChartInst = null, weightChartInst = null;
+    let volumeChartInst = null, weightChartInst = null, exerciseChartInst = null;
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
-    let pendingPostImage = null;
-    let unsubscribeFeed = null;
-    let unsubscribeModalComments = null;
-    let activeCommentPostId = null;
-    let latestPosts = [];
-    const commentCountUnsubs = new Map();
-    const commentCounts = new Map();
+    let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
+    const commentCountUnsubs = new Map(), commentCounts = new Map();
+    let isSwitchingTab = false;
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
+    /* Cursor halter + reflexo especular */
+    (function initCursorAndGlare() {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const cursor = document.getElementById("dumbbellCursor");
+      if (!cursor || reduced || coarse) return;
+      let tx = -200, ty = -200, cx = -200, cy = -200, lx = -200, angle = 0;
 
-    function hasLockedAge() {
-      const age = Number(state.profile?.age);
-      return Boolean(state.profile?.ageLocked) && Number.isFinite(age) && age >= 12 && age <= 100;
-    }
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        angle = Math.max(-18, Math.min(18, (e.clientX - lx) * 0.65));
+        lx = e.clientX; tx = e.clientX; ty = e.clientY;
+        cursor.classList.add("is-visible");
+        const card = e.target.closest(".card");
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        }
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+      document.addEventListener("pointerover", (e) => {
+        cursor.classList.toggle("is-hover", Boolean(e.target.closest("button, a, .card, .hero-banner, input, select, textarea")));
+      }, { passive: true });
+
+      (function tick() {
+        cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; angle *= 0.86;
+        cursor.style.transform = `translate3d(${cx - 32}px, ${cy - 12}px, 0) rotate(${angle}deg)`;
+        requestAnimationFrame(tick);
+      })();
+    })();
+
+    /* Partículas de brasa discretas */
+    (function initEmbers() {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("emberCanvas");
+      if (!canvas || reduced) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const embers = Array.from({ length: window.innerWidth < 768 ? 14 : 28 }, () => spawn(true));
+
+      function spawn(randomY = false) {
+        return {
+          x: Math.random() * (w || window.innerWidth),
+          y: randomY ? Math.random() * (h || window.innerHeight) : (h || window.innerHeight) + 20,
+          r: 0.9 + Math.random() * 1.8,
+          vy: -(0.22 + Math.random() * 0.52),
+          vx: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.12 + Math.random() * 0.24,
+          warm: Math.random() > 0.35
+        };
+      }
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.width = Math.floor(window.innerWidth * dpr);
+        h = canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      (function draw() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const p of embers) {
+          p.y += p.vy; p.x += p.vx + Math.sin(p.phase += 0.015) * 0.18;
+          if (p.y < -20) Object.assign(p, spawn(false));
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+          if (p.warm) {
+            g.addColorStop(0, `rgba(255, 165, 95, ${p.alpha})`);
+            g.addColorStop(0.5, `rgba(226, 232, 240, ${p.alpha * 0.22})`);
+            g.addColorStop(1, "rgba(0,0,0,0)");
+          } else {
+            g.addColorStop(0, `rgba(226, 232, 240, ${p.alpha * 0.65})`);
+            g.addColorStop(1, "rgba(0,0,0,0)");
+          }
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      })();
+    })();
+
+    const escapeHtml = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    const calcE1RM = (w, r) => (!w || !r || r < 1) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
+    const hasLockedAge = () => Boolean(state.profile?.ageLocked) && Number(state.profile?.age) >= 12 && Number(state.profile?.age) <= 100;
 
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          ...defaultState,
-          ...parsed,
-          profile: { ...defaultState.profile, ...(parsed.profile || {}) }
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function getActiveFirebaseConfig() {
-      const raw = localStorage.getItem(FB_CONFIG_KEY);
-      if (!raw) return DEFAULT_FB_CONFIG;
-      try {
-        return { ...DEFAULT_FB_CONFIG, ...JSON.parse(raw) };
-      } catch {
-        return DEFAULT_FB_CONFIG;
-      }
+        const p = raw ? JSON.parse(raw) : {};
+        return { ...defaultState, ...p, profile: { ...defaultState.profile, ...(p.profile || {}) }, readiness: { ...defaultState.readiness, ...(p.readiness || {}) } };
+      } catch { return structuredClone(defaultState); }
     }
 
     async function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (fbDb && currentUser) {
-        try {
-          await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
-        } catch (err) {
-          console.warn("Erro ao sincronizar Firestore:", err);
-        }
+        try { await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true }); } catch {}
       }
     }
 
@@ -634,762 +648,336 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.remove("hidden");
+      requestAnimationFrame(() => el.classList.add("modal-open"));
       if (id === "plateModal") calcPlates();
     }
 
     function closeModal(id) {
       if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
       const el = document.getElementById(id);
-      if (el) el.classList.add("hidden");
-      if (id === "commentsModal") {
-        if (unsubscribeModalComments) {
-          unsubscribeModalComments();
-          unsubscribeModalComments = null;
-        }
-        activeCommentPostId = null;
-      }
+      if (!el) return;
+      el.classList.remove("modal-open");
+      setTimeout(() => el.classList.add("hidden"), 180);
+      if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
     }
 
     function switchTab(tab) {
       const target = document.getElementById(`tab-${tab}`);
-      if (!target) return;
-      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
-      target.classList.remove("hidden");
-
-      const titles = {
-        dashboard: "Dashboard",
-        workout: "Treinos & Logger",
-        diet: "Dieta & Macros",
-        feed: "Comunidade",
-        history: "Evolução & Backup"
+      const current = document.querySelector(".tab-section:not(.hidden)");
+      if (!target || target === current || isSwitchingTab) return;
+      isSwitchingTab = true;
+      const finish = () => {
+        document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
+        target.classList.remove("hidden");
+        requestAnimationFrame(() => target.classList.add("tab-visible"));
+        const titles = { dashboard: "Dashboard", workout: "Treinos & Logger", diet: "Dieta & Macros", feed: "Comunidade", history: "Evolução & Backup" };
+        document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
+        document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+        document.querySelectorAll(".nav-mob").forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle("silver-text", active); btn.classList.toggle("font-semibold", active); btn.classList.toggle("text-[#9AA6B2]", !active);
+          const icon = btn.querySelector("i, svg");
+          if (icon) icon.classList.toggle("text-[#E2E8F0]", active);
+        });
+        if (tab === "dashboard" || tab === "history") renderCharts();
+        isSwitchingTab = false;
       };
-      document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
-
-      document.querySelectorAll("#desktopNav .nav-item").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-      document.querySelectorAll(".nav-mob").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle("silver-text", active);
-        btn.classList.toggle("font-semibold", active);
-        btn.classList.toggle("text-[#9AA6B2]", !active);
-        const icon = btn.querySelector("i, svg");
-        if (icon) icon.classList.toggle("text-[#E2E8F0]", active);
-      });
-
-      if (tab === "dashboard" || tab === "history") renderCharts();
+      if (current) { current.classList.add("tab-leaving"); setTimeout(finish, 150); } else finish();
     }
 
     document.addEventListener("click", async (e) => {
       const tabBtn = e.target.closest("[data-tab]");
-      if (tabBtn) {
-        e.preventDefault();
-        switchTab(tabBtn.dataset.tab);
-        return;
-      }
-
+      if (tabBtn) { e.preventDefault(); switchTab(tabBtn.dataset.tab); return; }
       const openBtn = e.target.closest("[data-open-modal]");
-      if (openBtn) {
-        e.preventDefault();
-        openModal(openBtn.dataset.openModal);
-        return;
-      }
-
+      if (openBtn) { e.preventDefault(); openModal(openBtn.dataset.openModal); return; }
       const closeBtn = e.target.closest("[data-close-modal]");
-      if (closeBtn) {
-        e.preventDefault();
-        closeModal(closeBtn.dataset.closeModal);
-        return;
-      }
-
-      const actionBtn = e.target.closest("[data-action]");
-      if (!actionBtn) return;
+      if (closeBtn) { e.preventDefault(); closeModal(closeBtn.dataset.closeModal); return; }
+      const actBtn = e.target.closest("[data-action]");
+      if (!actBtn) return;
       e.preventDefault();
+      const act = actBtn.dataset.action;
 
-      const act = actionBtn.dataset.action;
-      if (act === "open-workout-quiz") {
-        switchTab("workout");
-        document.getElementById("workoutQuizBox").classList.remove("hidden");
-      } else if (act === "close-workout-quiz") {
-        document.getElementById("workoutQuizBox").classList.add("hidden");
-      } else if (act === "open-diet-quiz") {
-        switchTab("diet");
-        document.getElementById("dietQuizBox").classList.remove("hidden");
-      } else if (act === "close-diet-quiz") {
-        document.getElementById("dietQuizBox").classList.add("hidden");
-      } else if (act === "select-split") {
-        state.activeSplit = Number(actionBtn.dataset.index) || 0;
-        renderWorkout();
-      } else if (act === "finish-workout") {
-        finishWorkoutSession();
-      } else if (act === "swap-meal") {
-        const mi = Number(actionBtn.dataset.index);
-        const m = state.diet?.meals?.[mi];
+      if (act === "open-workout-quiz") { switchTab("workout"); document.getElementById("workoutQuizBox").classList.remove("hidden"); }
+      else if (act === "close-workout-quiz") document.getElementById("workoutQuizBox").classList.add("hidden");
+      else if (act === "open-diet-quiz") { switchTab("diet"); document.getElementById("dietQuizBox").classList.remove("hidden"); }
+      else if (act === "close-diet-quiz") document.getElementById("dietQuizBox").classList.add("hidden");
+      else if (act === "select-split") { state.activeSplit = Number(actBtn.dataset.index) || 0; renderWorkout(); }
+      else if (act === "toggle-focus") { state.focusMode = !state.focusMode; document.body.classList.toggle("focus-mode", state.focusMode); persistState(); }
+      else if (act === "toggle-day-type") { state.dayType = state.dayType === "training" ? "rest" : "training"; persistState(); renderDiet(); renderDashboard(); }
+      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); }
+      else if (act === "reset-water") { state.waterMl = 0; persistState(); renderDiet(); }
+      else if (act === "finish-workout") finishWorkoutSession();
+      else if (act === "swap-meal") {
+        const m = state.diet?.meals?.[Number(actBtn.dataset.index)];
         if (!m) return;
         m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length;
-        persistState();
-        renderDiet();
-      } else if (act === "toggle-like") {
-        await togglePostLike(actionBtn.dataset.id);
-      } else if (act === "delete-post") {
-        await deletePost(actionBtn.dataset.id);
-      } else if (act === "open-comments") {
-        openCommentsModal(actionBtn.dataset.id);
-      } else if (act === "delete-comment") {
-        await deleteComment(actionBtn.dataset.postId, actionBtn.dataset.commentId);
-      } else if (act === "toggle-timer") {
-        timerPaused = !timerPaused;
-        document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause");
-        lucide.createIcons();
-      } else if (act === "add-timer") {
-        timerSeconds += 30;
-        updateTimerDisplay();
-      } else if (act === "stop-timer") {
-        stopTimer();
-      } else if (act === "export-backup") {
+        persistState(); renderDiet();
+      }
+      else if (act === "toggle-like") await togglePostLike(actBtn.dataset.id);
+      else if (act === "delete-post") await deletePost(actBtn.dataset.id);
+      else if (act === "open-comments") openCommentsModal(actBtn.dataset.id);
+      else if (act === "delete-comment") await deleteComment(actBtn.dataset.postId, actBtn.dataset.commentId);
+      else if (act === "toggle-timer") { timerPaused = !timerPaused; document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause"); lucide.createIcons(); }
+      else if (act === "add-timer") { timerSeconds += 30; updateTimerDisplay(); }
+      else if (act === "stop-timer") stopTimer();
+      else if (act === "export-backup") {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `apex-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-      } else if (act === "google-login") {
-        if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
-        try {
-          await signInWithPopup(fbAuth, new GoogleAuthProvider());
-          closeModal("authModal");
-        } catch (err) { setAuthMsg(err.message); }
-      } else if (act === "email-register") {
-        if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
-        const email = document.getElementById("authEmail").value;
-        const pass = document.getElementById("authPassword").value;
-        const age = Number(document.getElementById("authAge").value);
-        if (!age || age < 12 || age > 100) return setAuthMsg("Informe sua idade (12 a 100) para criar a conta.");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-academy-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+      }
+      else if (act === "google-login" && fbAuth) { try { await signInWithPopup(fbAuth, new GoogleAuthProvider()); closeModal("authModal"); } catch (err) { setAuthMsg(err.message); } }
+      else if (act === "email-register" && fbAuth) {
+        const email = document.getElementById("authEmail").value, pass = document.getElementById("authPassword").value, age = Number(document.getElementById("authAge").value);
+        if (!age || age < 12 || age > 100) return setAuthMsg("Informe sua idade (12–100).");
         try {
           const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
-          state.profile.age = age;
-          state.profile.ageLocked = true;
+          state.profile.age = age; state.profile.ageLocked = true;
           await setDoc(doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          updateAgeBadge();
-          closeModal("authModal");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); closeModal("authModal");
         } catch (err) { setAuthMsg(err.message); }
-      } else if (act === "logout") {
-        if (fbAuth) await signOut(fbAuth);
-        document.getElementById("ageGateModal").classList.add("hidden");
-        closeModal("authModal");
       }
+      else if (act === "logout") { if (fbAuth) await signOut(fbAuth); document.getElementById("ageGateModal").classList.add("hidden"); closeModal("authModal"); }
     });
 
-    document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser || !fbDb) return;
-      if (hasLockedAge()) {
-        document.getElementById("ageGateModal").classList.add("hidden");
-        return;
-      }
-      const age = Number(document.getElementById("ageGateInput").value);
-      if (!age || age < 12 || age > 100) {
-        document.getElementById("ageGateFeedback").textContent = "Digite uma idade válida entre 12 e 100.";
-        return;
-      }
+    /* Prontidão */
+    ["rSleep", "rRecovery", "rStress"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.readiness.sleep = Number(document.getElementById("rSleep").value);
+        state.readiness.recovery = Number(document.getElementById("rRecovery").value);
+        state.readiness.stress = Number(document.getElementById("rStress").value);
+        persistState(); renderReadiness();
+      });
+    });
 
-      const btn = document.getElementById("ageGateSubmitBtn");
-      btn.disabled = true;
-      try {
-        const userRef = doc(fbDb, "apex_academy_users", currentUser.uid);
-        const snap = await getDoc(userRef);
-        const existing = snap.exists() ? snap.data()?.profile : null;
-        if (existing?.ageLocked && existing?.age) {
-          state.profile.age = Number(existing.age);
-          state.profile.ageLocked = true;
-        } else {
-          state.profile.age = age;
-          state.profile.ageLocked = true;
-          await setDoc(userRef, { profile: { age, ageLocked: true } }, { merge: true });
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        updateAgeBadge();
-        updateAuthUI();
-        document.getElementById("ageGateModal").classList.add("hidden");
-      } catch (err) {
-        document.getElementById("ageGateFeedback").textContent = err?.message || "Erro ao salvar idade.";
-      } finally {
-        btn.disabled = false;
-      }
+    function renderReadiness() {
+      const { sleep, recovery, stress } = state.readiness;
+      document.getElementById("rSleep").value = sleep;
+      document.getElementById("rRecovery").value = recovery;
+      document.getElementById("rStress").value = stress;
+      document.getElementById("valSleep").textContent = sleep;
+      document.getElementById("valRecovery").textContent = recovery;
+      document.getElementById("valStress").textContent = stress;
+      const score = Math.round(((sleep + recovery + stress) / 30) * 100);
+      const tag = score >= 80 ? "PR Liberado" : score >= 60 ? "Carga Moderada" : "Controle / Deload";
+      document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`;
+      document.getElementById("readinessVerdict").textContent = `Score: ${score}/100 • ${tag}`;
+    }
+
+    /* Logger: cargas, RPE, TUT, setup, checkboxes */
+    document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => {
+      const t = e.target;
+      const ei = Number(t.dataset.ei);
+      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
+      if (!ex) return;
+      if (t.dataset.field === "tut") { ex.tut = t.value; persistState(); }
+      if (t.dataset.field === "setup") { ex.setup = t.value; persistState(); }
     });
 
     document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
-      const target = e.target;
-      if (!target.dataset.ei) return;
-      const ei = Number(target.dataset.ei);
-      const si = Number(target.dataset.si);
+      const t = e.target;
+      if (!t.dataset.ei) return;
+      const ei = Number(t.dataset.ei), si = Number(t.dataset.si);
       const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
       if (!ex) return;
-
-      if (target.dataset.field === "weight" || target.dataset.field === "reps") {
-        ex.sets[si][target.dataset.field] = Number(target.value) || 0;
+      if (["weight", "reps", "rpe"].includes(t.dataset.field)) {
+        ex.sets[si][t.dataset.field] = Number(t.value) || 0;
+        persistState(); renderWorkout();
+      } else if (t.type === "checkbox") {
+        ex.sets[si].done = t.checked;
         persistState();
-      } else if (target.type === "checkbox") {
-        ex.sets[si].done = target.checked;
-        persistState();
-        if (target.checked) startRestTimer(90);
+        if (t.checked) startRestTimer(ex.compound ? 180 : 75, ex.compound ? "Composto (180s)" : "Isolado (75s)");
       }
     });
-
-    function initFirebaseFromStorage() {
-      const cfg = getActiveFirebaseConfig();
-
-      try {
-        const app = initializeApp(cfg);
-        fbAuth = getAuth(app);
-        fbDb = getFirestore(app);
-        document.getElementById("connBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> Firebase Online`;
-        document.getElementById("sidebarSyncStatus").textContent = "Nuvem Conectada";
-
-        onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user;
-          updateAuthUI();
-          if (user) {
-            const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
-            if (snap.exists()) {
-              const data = snap.data();
-              state = {
-                ...defaultState,
-                ...data,
-                profile: { ...defaultState.profile, ...(data.profile || {}) }
-              };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-            }
-            if (!hasLockedAge()) {
-              document.getElementById("ageGateInput").value = "";
-              document.getElementById("ageGateFeedback").textContent = "";
-              openModal("ageGateModal");
-            } else {
-              document.getElementById("ageGateModal").classList.add("hidden");
-            }
-          } else {
-            document.getElementById("ageGateModal").classList.add("hidden");
-          }
-          updateAgeBadge();
-          subscribeFeedRealtime();
-        });
-      } catch (err) {
-        console.warn("Firebase config inválida:", err);
-      }
-    }
-
-    function updateAgeBadge() {
-      const badge = document.getElementById("feedProfileAgeBadge");
-      if (!badge) return;
-      badge.textContent = hasLockedAge() ? `Idade confirmada: ${state.profile.age} anos` : "Idade não definida";
-    }
-
-    function updateAuthUI() {
-      const signedIn = !!currentUser;
-      document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn);
-      document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
-
-      const displayName = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Visitante");
-      const initial = displayName.charAt(0).toUpperCase();
-
-      document.getElementById("sidebarUserName").textContent = displayName;
-      document.getElementById("heroUserName").textContent = displayName;
-      document.getElementById("sidebarAvatar").textContent = initial;
-      document.getElementById("sidebarAuthBtn").textContent = signedIn ? "Conta" : "Entrar";
-
-      if (signedIn) {
-        document.getElementById("modalUserName").textContent = displayName;
-        document.getElementById("modalUserEmail").textContent = currentUser.email;
-        document.getElementById("modalUserAvatar").textContent = initial;
-        document.getElementById("modalLockedAge").textContent = hasLockedAge() ? `${state.profile.age} anos` : "Pendente";
-      }
-      updateAgeBadge();
-    }
-
-    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!fbAuth) return setAuthMsg("Erro ao inicializar o Firebase.");
-      const email = document.getElementById("authEmail").value;
-      const pass = document.getElementById("authPassword").value;
-      try {
-        await signInWithEmailAndPassword(fbAuth, email, pass);
-        closeModal("authModal");
-      } catch (err) { setAuthMsg(err.message); }
-    });
-
-    function setAuthMsg(msg) {
-      document.getElementById("authFeedback").textContent = msg;
-    }
-
-    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById("postImageInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageFile(file);
-        pendingPostImage = compressed;
-        const img = document.getElementById("postImgPreview");
-        img.src = compressed;
-        img.classList.remove("hidden");
-        document.getElementById("postImgLabel").textContent = "Foto ok";
-      } catch {
-        alert("Erro ao comprimir imagem.");
-      }
-    });
-
-    document.getElementById("feedForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!fbDb || !currentUser) return alert("Faça login para postar.");
-      if (!hasLockedAge()) {
-        openModal("ageGateModal");
-        return;
-      }
-      const text = document.getElementById("postText").value.trim();
-      const age = String(state.profile.age);
-      const name = currentUser.displayName || currentUser.email.split("@")[0];
-      if (!text) return;
-
-      try {
-        await addDoc(collection(fbDb, "apex_academy_posts"), {
-          authorUid: currentUser.uid,
-          authorName: name,
-          authorAge: age,
-          text,
-          image: pendingPostImage || null,
-          likesCount: 0,
-          likedBy: [],
-          createdAt: serverTimestamp()
-        });
-        pendingPostImage = null;
-        e.target.reset();
-        document.getElementById("postImgPreview").classList.add("hidden");
-        document.getElementById("postImgLabel").textContent = "Adicionar foto";
-      } catch (err) {
-        alert("Erro ao salvar post: " + (err?.message || err));
-      }
-    });
-
-    async function togglePostLike(postId) {
-      if (!currentUser || !fbDb) return alert("Faça login para curtir.");
-      const postRef = doc(fbDb, "apex_academy_posts", postId);
-      const uid = currentUser.uid;
-      const snap = await getDoc(postRef);
-      if (!snap.exists()) return;
-      const data = snap.data();
-      const liked = data.likedBy && data.likedBy.includes(uid);
-      await updateDoc(postRef, {
-        likedBy: liked ? arrayRemove(uid) : arrayUnion(uid),
-        likesCount: liked ? Math.max(0, (data.likesCount || 0) - 1) : (data.likesCount || 0) + 1
-      });
-    }
-
-    async function deletePost(postId) {
-      if (!currentUser || !fbDb) return;
-      await deleteDoc(doc(fbDb, "apex_academy_posts", postId));
-    }
-
-    async function deleteComment(postId, commentId) {
-      if (!currentUser || !fbDb || !postId || !commentId) return;
-      await deleteDoc(doc(fbDb, "apex_academy_posts", postId, "comments", commentId));
-    }
-
-    function openCommentsModal(postId) {
-      if (!fbDb) return alert("Conecte-se ao Firebase para ver comentários.");
-      activeCommentPostId = postId;
-      const post = latestPosts.find(p => p.id === postId);
-      document.getElementById("commentsModalTitle").textContent = `Comentários • ${post?.authorName || "Atleta"}`;
-      updateModalCountLabel(commentCounts.get(postId) || 0);
-      openModal("commentsModal");
-
-      if (unsubscribeModalComments) unsubscribeModalComments();
-      const q = query(
-        collection(fbDb, "apex_academy_posts", postId, "comments"),
-        orderBy("createdAt", "asc")
-      );
-
-      unsubscribeModalComments = onSnapshot(q, (snap) => {
-        const list = document.getElementById("commentsModalList");
-        updateModalCountLabel(snap.size);
-        if (snap.empty) {
-          list.innerHTML = `<p class="text-center text-xs text-[#7D8994] py-10">Nenhum comentário ainda. Puxa o papo!</p>`;
-          return;
-        }
-        list.innerHTML = snap.docs.map(d => {
-          const cd = d.data();
-          const canDelete = currentUser && cd.authorUid === currentUser.uid;
-          return `
-            <div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex items-start justify-between gap-3">
-              <div class="text-xs space-y-1 min-w-0">
-                <p class="font-semibold silver-text">${escapeHtml(cd.authorName || "Atleta")}</p>
-                <p class="text-[#F1F5F8] break-words">${escapeHtml(cd.text || "")}</p>
-              </div>
-              ${canDelete ? `
-                <button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-[#7D8994] hover:text-red-400 shrink-0" title="Apagar comentário">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              ` : ""}
-            </div>
-          `;
-        }).join("");
-        lucide.createIcons();
-      });
-    }
-
-    function updateModalCountLabel(count) {
-      const el = document.getElementById("commentsModalCount");
-      if (el) el.textContent = `${count} ${count === 1 ? "comentário" : "comentários"}`;
-    }
-
-    document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!activeCommentPostId) return;
-      if (!currentUser || !fbDb) return alert("Faça login para comentar.");
-      if (!hasLockedAge()) {
-        openModal("ageGateModal");
-        return;
-      }
-      const input = document.getElementById("commentsModalInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const name = currentUser.displayName || currentUser.email.split("@")[0];
-      await addDoc(collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), {
-        authorUid: currentUser.uid,
-        authorName: name,
-        authorAge: String(state.profile.age),
-        text,
-        createdAt: serverTimestamp()
-      });
-      input.value = "";
-    });
-
-    function subscribeFeedRealtime() {
-      if (!fbDb) return;
-      if (unsubscribeFeed) unsubscribeFeed();
-
-      const q = query(
-        collection(fbDb, "apex_academy_posts"),
-        orderBy("createdAt", "desc")
-      );
-
-      unsubscribeFeed = onSnapshot(q, (snap) => {
-        const posts = [];
-        snap.forEach((d) => {
-          posts.push({ id: d.id, ...d.data() });
-        });
-        latestPosts = posts;
-        renderRealtimeFeed(posts);
-        syncCommentCountListeners(posts);
-      });
-    }
-
-    function syncCommentCountListeners(posts) {
-      const activeIds = new Set(posts.map(p => p.id));
-      for (const [id, unsub] of commentCountUnsubs.entries()) {
-        if (!activeIds.has(id)) {
-          unsub();
-          commentCountUnsubs.delete(id);
-          commentCounts.delete(id);
-        }
-      }
-
-      posts.forEach(p => {
-        if (commentCountUnsubs.has(p.id)) return;
-        const q = query(collection(fbDb, "apex_academy_posts", p.id, "comments"));
-        const unsub = onSnapshot(q, (cs) => {
-          commentCounts.set(p.id, cs.size);
-          const btn = document.getElementById(`commentBtn-${p.id}`);
-          if (btn) {
-            btn.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${cs.size})`;
-            lucide.createIcons();
-          }
-          if (activeCommentPostId === p.id) updateModalCountLabel(cs.size);
-        });
-        commentCountUnsubs.set(p.id, unsub);
-      });
-    }
-
-    function renderRealtimeFeed(posts) {
-      const container = document.getElementById("feedPostsContainer");
-      if (posts.length === 0) {
-        container.innerHTML = `<p class="text-center text-[#7D8994] py-6">Nenhum post no momento. Seja o primeiro!</p>`;
-        return;
-      }
-
-      container.innerHTML = posts.map(p => {
-        const liked = currentUser && p.likedBy && p.likedBy.includes(currentUser.uid);
-        const canDelete = currentUser && (p.authorUid === currentUser.uid);
-        const count = commentCounts.get(p.id) || 0;
-        return `
-          <article class="card p-5 space-y-3" id="post-${escapeHtml(p.id)}">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="font-bold text-[#F1F5F8] text-sm">${escapeHtml(p.authorName || "Atleta")}, ${escapeHtml(p.authorAge || "—")} anos</p>
-                <p class="text-[11px] text-[#7D8994]">Membro Apex</p>
-              </div>
-              ${canDelete ? `
-                <button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#7D8994] hover:text-red-400">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              ` : ""}
-            </div>
-            <p class="text-sm text-[#F1F5F8]">${escapeHtml(p.text || "")}</p>
-            ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Post" />` : ""}
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked ? 'border-[#CBD5E1] text-[#F1F5F8]' : ''}">
-                <i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount) || 0}
-              </button>
-              <button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${count})
-              </button>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      lucide.createIcons();
-    }
 
     function buildWorkoutPlan(goal, level, days) {
       const setsCount = level === "iniciante" ? 3 : 4;
       const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
       const templates = [
-        { name: "Treino A — Peito & Tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: ["Supino Reto com Barra", "Supino Inclinado com Halteres", "Crucifixo na Polia", "Tríceps Pulley Corda", "Tríceps Testa"] },
-        { name: "Treino B — Costas & Bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: ["Puxada Frontal Aberta", "Remada Curvada", "Remada Baixa Triângulo", "Rosca Direta", "Rosca Martelo"] },
-        { name: "Treino C — Pernas Completo", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: ["Agachamento Livre", "Leg Press 45°", "Cadeira Extensora", "Mesa Flexora", "Panturrilha em Pé"] },
-        { name: "Treino D — Ombros & Abdômen", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: ["Desenvolvimento Militar", "Elevação Lateral", "Elevação Frontal", "Crucifixo Inverso", "Prancha Isométrica"] },
-        { name: "Treino E — Upper Pump / Fracos", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=70", exercises: ["Supino Reto Halteres", "Barra Fixa", "Desenvolvimento Arnold", "Rosca Scott", "Tríceps Francês"] }
+        { name: "Treino A — Peito & Tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Supino Reto com Barra", compound: true }, { name: "Supino Inclinado com Halteres", compound: true },
+          { name: "Crucifixo na Polia", compound: false }, { name: "Tríceps Pulley Corda", compound: false }, { name: "Tríceps Testa", compound: false }
+        ]},
+        { name: "Treino B — Costas & Bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Puxada Frontal Aberta", compound: true }, { name: "Remada Curvada", compound: true },
+          { name: "Remada Baixa Triângulo", compound: false }, { name: "Rosca Direta", compound: false }, { name: "Rosca Martelo", compound: false }
+        ]},
+        { name: "Treino C — Pernas Completo", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Agachamento Livre", compound: true }, { name: "Leg Press 45°", compound: true },
+          { name: "Cadeira Extensora", compound: false }, { name: "Mesa Flexora", compound: false }, { name: "Panturrilha em Pé", compound: false }
+        ]},
+        { name: "Treino D — Ombros & Abdômen", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [
+          { name: "Desenvolvimento Militar", compound: true }, { name: "Elevação Lateral", compound: false },
+          { name: "Elevação Frontal", compound: false }, { name: "Crucifixo Inverso", compound: false }, { name: "Prancha Isométrica", compound: false }
+        ]}
       ];
       return templates.slice(0, Number(days)).map(t => ({
-        name: t.name,
-        img: t.img,
+        name: t.name, img: t.img,
         exercises: t.exercises.map(ex => ({
-          name: ex,
-          targetReps: reps,
-          sets: Array.from({ length: setsCount }, () => ({ weight: 20, reps: 10, done: false }))
+          name: ex.name, compound: ex.compound, targetReps: reps, tut: "3-1-1-0", setup: "",
+          sets: Array.from({ length: setsCount }, () => ({ weight: 20, reps: 10, rpe: 8, done: false }))
         }))
       }));
     }
 
     document.getElementById("workoutQuizForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.workoutPlan = buildWorkoutPlan(
-        document.getElementById("wqGoal").value,
-        document.getElementById("wqLevel").value,
-        document.getElementById("wqDays").value
-      );
-      state.activeSplit = 0;
-      document.getElementById("workoutQuizBox").classList.add("hidden");
-      persistState();
-      renderWorkout();
+      state.workoutPlan = buildWorkoutPlan(document.getElementById("wqGoal").value, document.getElementById("wqLevel").value, document.getElementById("wqDays").value);
+      state.activeSplit = 0; document.getElementById("workoutQuizBox").classList.add("hidden");
+      persistState(); renderWorkout();
     });
 
     function renderWorkout() {
       const tabsEl = document.getElementById("workoutSplitTabs");
       const contEl = document.getElementById("workoutExercisesContainer");
-
+      const alertsEl = document.getElementById("plateauAlertsBox");
       if (!state.workoutPlan) {
-        tabsEl.innerHTML = "";
-        contEl.innerHTML = `<div class="card p-8 text-center space-y-3">
-          <p class="text-[#9AA6B2]">Você ainda não gerou uma planilha personalizada.</p>
-          <button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder Questionário</button>
-        </div>`;
+        tabsEl.innerHTML = ""; alertsEl.innerHTML = "";
+        contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Gere sua planilha na anamnese.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Responder Questionário</button></div>`;
         return;
       }
-
-      tabsEl.innerHTML = state.workoutPlan.map((split, i) => `
-        <button type="button" data-action="select-split" data-index="${i}" class="${i === state.activeSplit ? 'btn-primary' : 'btn-secondary'} text-xs whitespace-nowrap">
-          ${split.name.split("—")[0].trim()}
-        </button>
-      `).join("");
-
+      tabsEl.innerHTML = state.workoutPlan.map((sp, i) => `<button type="button" data-action="select-split" data-index="${i}" class="${i===state.activeSplit?'btn-primary':'btn-secondary'} text-xs whitespace-nowrap">${sp.name.split("—")[0].trim()}</button>`).join("");
       const current = state.workoutPlan[state.activeSplit];
+
+      const plateaus = current.exercises.filter(ex => {
+        const hist = state.exerciseHistory?.[ex.name] || [];
+        if (hist.length < 3) return false;
+        const last3 = hist.slice(-3);
+        return last3.every(v => v <= last3[0]);
+      });
+      alertsEl.innerHTML = plateaus.map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)} (deload/troca)</span>`).join("");
+
       contEl.innerHTML = `
         <div class="hero-banner h-32 flex items-end p-5">
-          <img src="${current.img}" alt="${current.name}" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="relative z-10">
-            <p class="text-xs silver-text font-mono">Divisão Ativa</p>
-            <h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3>
-          </div>
+          <img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" />
+          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão Ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3></div>
         </div>
-        ${current.exercises.map((ex, ei) => `
-          <div class="card p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h4 class="font-bold text-[#F1F5F8]">${ex.name}</h4>
-              <span class="badge-silver">${ex.targetReps} reps</span>
-            </div>
-            <div class="space-y-2">
-              <div class="grid grid-cols-12 text-[11px] text-[#7D8994] px-2 font-mono">
-                <span class="col-span-2">Série</span>
-                <span class="col-span-4">Carga (kg)</span>
-                <span class="col-span-4">Reps</span>
-                <span class="col-span-2 text-center">OK</span>
-              </div>
-              ${ex.sets.map((s, si) => `
-                <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2">
-                  <span class="col-span-2 font-mono text-xs text-[#9AA6B2]">#${si + 1}</span>
-                  <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-4 text-xs py-1 px-2" value="${s.weight}" />
-                  <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-4 text-xs py-1 px-2" value="${s.reps}" />
-                  <div class="col-span-2 flex justify-center">
-                    <input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done ? "checked" : ""} />
-                  </div>
+        ${current.exercises.map((ex, ei) => {
+          const bestE1RM = Math.max(0, ...ex.sets.map(s => calcE1RM(s.weight, s.reps)));
+          return `
+            <div class="card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-bold text-[#F1F5F8]">${ex.name}</h4>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono text-[#9AA6B2]">e1RM: <strong class="silver-text">${bestE1RM} kg</strong></span>
+                  <span class="badge-silver">${ex.targetReps} reps</span>
                 </div>
-              `).join("")}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="TUT / Cadência (ex: 3-1-1-0)" class="py-1.5 px-2.5 font-mono" />
+                <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Setup: banco, pino, pegada..." class="py-1.5 px-2.5" />
+              </div>
+              <div class="space-y-2">
+                <div class="grid grid-cols-12 text-[11px] text-[#7D8994] px-2 font-mono">
+                  <span class="col-span-2">Série</span><span class="col-span-3">Carga</span><span class="col-span-3">Reps</span><span class="col-span-2">RPE</span><span class="col-span-2 text-center">OK</span>
+                </div>
+                ${ex.sets.map((s, si) => `
+                  <div class="grid grid-cols-12 items-center gap-2 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2">
+                    <span class="col-span-2 font-mono text-xs text-[#9AA6B2]">#${si+1}</span>
+                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-3 text-xs py-1 px-2" value="${s.weight}" />
+                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-3 text-xs py-1 px-2" value="${s.reps}" />
+                    <input type="number" min="5" max="10" step="0.5" data-ei="${ei}" data-si="${si}" data-field="rpe" class="col-span-2 text-xs py-1 px-1.5" value="${s.rpe ?? 8}" />
+                    <div class="col-span-2 flex justify-center"><input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done?"checked":""} /></div>
+                  </div>
+                `).join("")}
+              </div>
             </div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
       `;
     }
 
     function finishWorkoutSession() {
       if (!state.workoutPlan) return;
       const split = state.workoutPlan[state.activeSplit];
+      const duration = Math.max(10, Number(document.getElementById("sessionDurationInput").value) || 60);
       let volume = 0, completedSets = 0;
-      split.exercises.forEach(ex => ex.sets.forEach(s => {
-        if (s.done) { volume += s.weight * s.reps; completedSets++; s.done = false; }
-      }));
-      if (completedSets === 0) return alert("Marque pelo menos uma série concluída antes de finalizar!");
-      state.sessions.push({
-        date: new Date().toLocaleDateString("pt-BR"),
-        name: split.name,
-        volume,
-        sets: completedSets
+      const dateStr = new Date().toLocaleDateString("pt-BR");
+      split.exercises.forEach(ex => {
+        let bestEx = 0;
+        ex.sets.forEach(s => {
+          if (s.done) { volume += s.weight * s.reps; completedSets++; bestEx = Math.max(bestEx, calcE1RM(s.weight, s.reps)); s.done = false; }
+        });
+        if (bestEx > 0) {
+          state.exerciseHistory[ex.name] = state.exerciseHistory[ex.name] || [];
+          state.exerciseHistory[ex.name].push(bestEx);
+        }
       });
-      persistState();
-      renderAll();
-      alert(`Treino salvo! Volume total: ${volume.toLocaleString("pt-BR")} kg (${completedSets} séries).`);
+      if (!completedSets) return alert("Marque pelo menos uma série concluída!");
+      state.sessions.push({ date: dateStr, name: split.name, volume, sets: completedSets, duration, density: Math.round(volume / duration) });
+      persistState(); renderAll();
+      alert(`Treino salvo! ${volume.toLocaleString("pt-BR")} kg • Densidade ${Math.round(volume / duration)} kg/min.`);
     }
 
-    function startRestTimer(sec) {
-      timerSeconds = sec;
-      timerPaused = false;
+    function startRestTimer(sec, label = "Descanso") {
+      timerSeconds = sec; timerPaused = false;
+      document.getElementById("restTimerLabel").textContent = label;
       document.getElementById("restTimer").classList.remove("hidden");
-      document.getElementById("timerPauseIcon").setAttribute("data-lucide", "pause");
-      lucide.createIcons();
-      updateTimerDisplay();
-      clearInterval(timerInterval);
+      document.getElementById("timerPauseIcon").setAttribute("data-lucide", "pause"); lucide.createIcons();
+      updateTimerDisplay(); clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         if (timerPaused) return;
-        timerSeconds--;
-        if (timerSeconds <= 0) {
-          stopTimer();
-          playBeep();
-        } else {
-          updateTimerDisplay();
-        }
+        if (--timerSeconds <= 0) { stopTimer(); playBeep(); } else updateTimerDisplay();
       }, 1000);
     }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
-      const s = String(timerSeconds % 60).padStart(2, "0");
-      document.getElementById("restTimerDisplay").textContent = `${m}:${s}`;
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      document.getElementById("restTimer").classList.add("hidden");
-    }
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = 660;
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 250);
-      } catch {}
-    }
+    const updateTimerDisplay = () => { document.getElementById("restTimerDisplay").textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,"0")}:${String(timerSeconds%60).padStart(2,"0")}`; };
+    const stopTimer = () => { clearInterval(timerInterval); document.getElementById("restTimer").classList.add("hidden"); };
+    function playBeep() { try { if (navigator.vibrate) navigator.vibrate([120,60,120]); const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = 660; o.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();},250); } catch {} }
 
     const mealSwaps = {
-      "Café da Manhã": ["3 ovos mexidos + 2 fatias pão integral + café", "Crepioca (2 ovos + tapioca) + queijo minas", "Iogurte natural + aveia + banana"],
-      "Almoço": ["150g frango grelhado + 180g arroz + feijão + salada", "150g patinho moído + 180g arroz + brócolis", "160g peixe grelhado + 200g batata doce"],
-      "Lanche da Tarde": ["Whey + banana + 30g aveia", "2 ovos cozidos + 1 maçã + castanhas", "Sanduíche natural de frango desfiado"],
-      "Jantar": ["150g carne magra + 150g arroz + legumes", "150g frango + macarrão integral + salada", "Omelete 3 ovos + batata doce"]
+      "Café da Manhã": ["3 ovos mexidos + 2 fatias pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"],
+      "Almoço": ["150g frango + 180g arroz + feijão + salada", "150g patinho moído + 180g arroz + brócolis", "160g peixe + 200g batata doce"],
+      "Lanche da Tarde": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche natural de frango"],
+      "Jantar": ["150g carne magra + 150g arroz + legumes", "150g frango + macarrão integral", "Omelete 3 ovos + batata doce"]
     };
 
     document.getElementById("dietQuizForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const sex = document.getElementById("dqSex").value;
-      const age = Number(document.getElementById("dqAge").value);
-      const weight = Number(document.getElementById("dqWeight").value);
-      const height = Number(document.getElementById("dqHeight").value);
-      const act = Number(document.getElementById("dqActivity").value);
-      const goal = document.getElementById("dqGoal").value;
-
-      const tmb = sex === "m" ? 10 * weight + 6.25 * height - 5 * age + 5 : 10 * weight + 6.25 * height - 5 * age - 161;
+      const sex = document.getElementById("dqSex").value, age = Number(document.getElementById("dqAge").value), weight = Number(document.getElementById("dqWeight").value), height = Number(document.getElementById("dqHeight").value), act = Number(document.getElementById("dqActivity").value), goal = document.getElementById("dqGoal").value;
+      const tmb = sex === "m" ? 10*weight + 6.25*height - 5*age + 5 : 10*weight + 6.25*height - 5*age - 161;
       const tdee = Math.round(tmb * act);
       const kcal = goal === "cut" ? tdee - 400 : goal === "bulk" ? tdee + 350 : tdee;
-      const protein = Math.round(weight * 2);
-      const fat = Math.round(weight * 0.85);
-      const carbs = Math.max(80, Math.round((kcal - protein * 4 - fat * 9) / 4));
-      const water = (weight * 0.04).toFixed(1);
-
-      state.diet = {
-        goal, kcal, protein, carbs, fat, water,
-        meals: Object.keys(mealSwaps).map(title => ({ title, optionIdx: 0 }))
-      };
-      state.profile.weight = weight;
-      document.getElementById("dietQuizBox").classList.add("hidden");
-      persistState();
-      renderAll();
+      const protein = Math.round(weight * 2), fat = Math.round(weight * 0.85), carbs = Math.max(80, Math.round((kcal - protein*4 - fat*9)/4));
+      state.diet = { goal, kcal, protein, carbs, fat, waterMl: Math.round(weight * 40), meals: Object.keys(mealSwaps).map(title => ({ title, optionIdx: 0 })) };
+      state.profile.weight = weight; document.getElementById("dietQuizBox").classList.add("hidden");
+      persistState(); renderAll();
     });
 
+    function getCycledMacros() {
+      if (!state.diet) return null;
+      const isRest = state.dayType === "rest";
+      const kcal = isRest ? Math.round(state.diet.kcal * 0.88) : state.diet.kcal;
+      const carbs = isRest ? Math.max(60, Math.round(state.diet.carbs * 0.68)) : state.diet.carbs;
+      return { ...state.diet, kcal, carbs };
+    }
+
     function renderDiet() {
-      const sumEl = document.getElementById("dietSummary");
-      const mealsEl = document.getElementById("dietMealsContainer");
-      if (!state.diet) {
+      const sumEl = document.getElementById("dietSummary"), mealsEl = document.getElementById("dietMealsContainer");
+      const dayBtn = document.getElementById("dayTypeBtn");
+      if (dayBtn) dayBtn.textContent = state.dayType === "rest" ? "Dia: Descanso (-Carbs)" : "Dia: Treino";
+
+      const goalWater = state.diet?.waterMl || Math.round((state.profile.weight || 70) * 40);
+      const curWater = state.waterMl || 0;
+      document.getElementById("hydrationLabel").textContent = `${curWater} / ${goalWater} ml`;
+      document.getElementById("hydrationBar").style.width = `${Math.min(100, Math.round((curWater / goalWater) * 100))}%`;
+
+      const m = getCycledMacros();
+      if (!m) {
         sumEl.innerHTML = "";
-        mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3">
-          <p class="text-[#9AA6B2]">Preencha o questionário para calcular suas metas diárias e cardápio.</p>
-          <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular Agora</button>
-        </div>`;
+        mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2 space-y-3"><p class="text-[#9AA6B2]">Calcule sua dieta na anamnese.</p><button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular Agora</button></div>`;
         return;
       }
-
       sumEl.innerHTML = `
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${state.diet.kcal}</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${state.diet.protein}g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidrato</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${state.diet.carbs}g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Água / Gordura</p><p class="text-lg font-extrabold font-mono text-[#F1F5F8]">${state.diet.water}L <span class="text-xs text-[#9AA6B2]">| ${state.diet.fat}g</span></p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias (${state.dayType==="rest"?"Descanso":"Treino"})</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${m.protein}g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidrato</p><p class="text-2xl font-extrabold font-mono text-[#F1F5F8]">${m.carbs}g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura / Meta Água</p><p class="text-lg font-extrabold font-mono text-[#F1F5F8]">${m.fat}g <span class="text-xs text-[#9AA6B2]">| ${(goalWater/1000).toFixed(1)}L</span></p></div>
       `;
-
-      mealsEl.innerHTML = state.diet.meals.map((m, i) => `
+      mealsEl.innerHTML = m.meals.map((meal, i) => `
         <div class="card p-5 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="font-bold text-[#F1F5F8]">${m.title}</h4>
-              <button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">
-                <i data-lucide="refresh-cw" class="w-3 h-3 text-[#E2E8F0]"></i> Trocar
-              </button>
-            </div>
-            <p class="text-sm text-[#9AA6B2]">${mealSwaps[m.title][m.optionIdx]}</p>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-[#F1F5F8]">${meal.title}</h4><button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5"><i data-lucide="refresh-cw" class="w-3 h-3 text-[#E2E8F0]"></i> Trocar</button></div>
+            <p class="text-sm text-[#9AA6B2]">${mealSwaps[meal.title][meal.optionIdx]}</p>
           </div>
-          <div class="progress-track"><div class="progress-fill" style="width: ${25 + (i % 2) * 15}%"></div></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${25+(i%2)*15}%"></div></div>
         </div>
       `).join("");
     }
@@ -1398,120 +986,185 @@
       e.preventDefault();
       const w = Number(document.getElementById("newWeightInput").value);
       if (!w) return;
-      state.profile.weight = w;
-      state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w });
-      e.target.reset();
-      persistState();
-      renderAll();
+      state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w });
+      e.target.reset(); persistState(); renderAll();
     });
 
-    document.getElementById("plateTotal").addEventListener("input", calcPlates);
-    document.getElementById("plateBar").addEventListener("input", calcPlates);
-
+    ["plateTotal", "plateBar", "plateCollars"].forEach(id => document.getElementById(id).addEventListener("input", calcPlates));
     function calcPlates() {
       const total = Number(document.getElementById("plateTotal").value) || 0;
       const bar = Number(document.getElementById("plateBar").value) || 0;
-      let side = Math.max(0, (total - bar) / 2);
-      const avail = [25, 20, 15, 10, 5, 2.5, 1.25];
-      const used = [];
-      for (const p of avail) {
-        while (side >= p - 0.001) {
-          used.push(p);
-          side -= p;
-        }
-      }
-      const heights = { 25: 66, 20: 60, 15: 52, 10: 44, 5: 36, 2.5: 28, 1.25: 22 };
-      document.getElementById("plateVisual").innerHTML = used.length
-        ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("")
-        : `<span class="text-xs text-[#7D8994]">Apenas a barra</span>`;
-      document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg` : "Sem anilhas necessárias.";
+      const collars = document.getElementById("plateCollars").checked ? 2.5 : 0;
+      let side = Math.max(0, (total - bar - collars) / 2);
+      const avail = [25, 20, 15, 10, 5, 2.5, 1.25], used = [];
+      for (const p of avail) while (side >= p - 0.001) { used.push(p); side -= p; }
+      const heights = { 25:66, 20:60, 15:52, 10:44, 5:36, 2.5:28, 1.25:22 };
+      document.getElementById("plateVisual").innerHTML = used.length ? used.map(p => `<div style="height:${heights[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center shadow">${p}</div>`).join("") : `<span class="text-xs text-[#7D8994]">Apenas barra${collars?" + travas":""}</span>`;
+      const rem = (side * 2).toFixed(2);
+      document.getElementById("plateSummary").textContent = used.length ? `Cada lado: ${used.join(" + ")} kg${Number(rem)>0.05?` (diferença ${rem} kg)`:""}` : "Sem anilhas.";
     }
 
     function renderDashboard() {
-      const totalVol = state.sessions.reduce((acc, s) => acc + (s.volume || 0), 0);
+      const totalVol = state.sessions.reduce((a, s) => a + (s.volume || 0), 0);
+      const avgDensity = state.sessions.length ? Math.round(state.sessions.reduce((a, s) => a + (s.density || 0), 0) / state.sessions.length) : 0;
+      const m = getCycledMacros();
       document.getElementById("kpiWorkouts").textContent = state.sessions.length;
+      document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
       document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
-      document.getElementById("kpiKcal").innerHTML = state.diet ? `${state.diet.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
-      document.getElementById("kpiGoalLabel").textContent = state.diet ? state.diet.goal.toUpperCase() : "Configure a dieta";
+      document.getElementById("kpiKcal").innerHTML = m ? `${m.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
+      document.getElementById("kpiGoalLabel").textContent = m ? `${m.goal.toUpperCase()} (${state.dayType==="rest"?"REST":"TREINO"})` : "Configure a dieta";
       document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
-
-      document.getElementById("sessionHistoryList").innerHTML = state.sessions.length
-        ? state.sessions.slice().reverse().map(s => `
-            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
-              <div><p class="font-semibold text-[#F1F5F8]">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries</p></div>
-              <span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span>
-            </div>
-          `).join("")
-        : `<p class="text-[#7D8994]">Nenhuma sessão finalizada ainda.</p>`;
+      document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
+          <div><p class="font-semibold text-[#F1F5F8]">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries • ${s.density || 0} kg/min</p></div>
+          <span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span>
+        </div>`).join("") : `<p class="text-[#7D8994]">Nenhuma sessão finalizada ainda.</p>`;
     }
 
     function renderCharts() {
       const volCtx = document.getElementById("volumeChart");
       if (volCtx) {
         if (volumeChartInst) volumeChartInst.destroy();
-        const recent = state.sessions.slice(-7);
-        volumeChartInst = new Chart(volCtx, {
-          type: "bar",
-          data: {
-            labels: recent.length ? recent.map(s => s.date) : ["Sem dados"],
-            datasets: [{
-              label: "Volume (kg)",
-              data: recent.length ? recent.map(s => s.volume) : [0],
-              backgroundColor: "rgba(226, 232, 240, 0.72)",
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: "#7D8994" }, grid: { display: false } },
-              y: { ticks: { color: "#7D8994" }, grid: { color: "rgba(42,48,53,0.65)" } }
-            }
-          }
-        });
+        const r = state.sessions.slice(-7);
+        volumeChartInst = new Chart(volCtx, { type:"bar", data:{ labels:r.length?r.map(s=>s.date):["Sem dados"], datasets:[{ label:"Volume (kg)", data:r.length?r.map(s=>s.volume):[0], backgroundColor:"rgba(226,232,240,0.72)", borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#7D8994"},grid:{display:false}}, y:{ticks:{color:"#7D8994"},grid:{color:"rgba(42,48,53,0.65)"}} } } });
       }
-
       const wCtx = document.getElementById("weightChart");
       if (wCtx) {
         if (weightChartInst) weightChartInst.destroy();
-        weightChartInst = new Chart(wCtx, {
-          type: "line",
-          data: {
-            labels: state.weightHistory.map(h => h.date),
-            datasets: [{
-              label: "Peso (kg)",
-              data: state.weightHistory.map(h => h.weight),
-              borderColor: "#E2E8F0",
-              backgroundColor: "rgba(226, 232, 240, 0.16)",
-              fill: true,
-              tension: 0.35
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: "#7D8994" }, grid: { display: false } },
-              y: { ticks: { color: "#7D8994" }, grid: { color: "rgba(42,48,53,0.65)" } }
-            }
-          }
-        });
+        weightChartInst = new Chart(wCtx, { type:"line", data:{ labels:state.weightHistory.map(h=>h.date), datasets:[{ label:"Peso (kg)", data:state.weightHistory.map(h=>h.weight), borderColor:"#E2E8F0", backgroundColor:"rgba(226,232,240,0.16)", fill:true, tension:0.35 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#7D8994"},grid:{display:false}}, y:{ticks:{color:"#7D8994"},grid:{color:"rgba(42,48,53,0.65)"}} } } });
+      }
+      const sel = document.getElementById("exerciseChartSelect"), exCtx = document.getElementById("exerciseChart");
+      if (sel && exCtx) {
+        const keys = Object.keys(state.exerciseHistory || {});
+        sel.innerHTML = keys.length ? keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("") : `<option value="">Sem histórico</option>`;
+        const activeKey = sel.value || keys[0];
+        const series = activeKey ? state.exerciseHistory[activeKey] : [0];
+        if (exerciseChartInst) exerciseChartInst.destroy();
+        exerciseChartInst = new Chart(exCtx, { type:"line", data:{ labels:series.map((_,i)=>`#${i+1}`), datasets:[{ label:"e1RM (kg)", data:series, borderColor:"#E2E8F0", backgroundColor:"rgba(255,165,95,0.14)", fill:true, tension:0.3 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#7D8994"},grid:{display:false}}, y:{ticks:{color:"#7D8994"},grid:{color:"rgba(42,48,53,0.65)"}} } } });
       }
     }
+    document.getElementById("exerciseChartSelect").addEventListener("change", renderCharts);
 
-    function renderAll() {
-      renderDashboard();
-      renderWorkout();
-      renderDiet();
-      renderCharts();
-      updateAuthUI();
+    /* Firebase Auth + Feed */
+    function initFirebaseFromStorage() {
+      try {
+        const app = initializeApp(DEFAULT_FB_CONFIG);
+        fbAuth = getAuth(app); fbDb = getFirestore(app);
+        onAuthStateChanged(fbAuth, async (user) => {
+          currentUser = user; updateAuthUI();
+          if (user) {
+            const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
+            if (snap.exists()) { state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } }; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+            if (!hasLockedAge()) openModal("ageGateModal"); else document.getElementById("ageGateModal").classList.add("hidden");
+          }
+          subscribeFeedRealtime();
+        });
+      } catch {}
+    }
+
+    function updateAgeBadge() { const b = document.getElementById("feedProfileAgeBadge"); if (b) b.textContent = hasLockedAge() ? `Idade confirmada: ${state.profile.age} anos` : "Idade não definida"; }
+    function updateAuthUI() {
+      const signedIn = !!currentUser;
+      document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn);
+      document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
+      const name = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Visitante");
+      document.getElementById("sidebarUserName").textContent = name; document.getElementById("heroUserName").textContent = name;
+      document.getElementById("sidebarAvatar").textContent = name.charAt(0).toUpperCase();
+      document.getElementById("sidebarAuthBtn").textContent = signedIn ? "Conta" : "Entrar";
+      if (signedIn) { document.getElementById("modalUserName").textContent = name; document.getElementById("modalUserEmail").textContent = currentUser.email; document.getElementById("modalUserAvatar").textContent = name.charAt(0).toUpperCase(); document.getElementById("modalLockedAge").textContent = hasLockedAge() ? `${state.profile.age} anos` : "Pendente"; }
+      updateAgeBadge();
+    }
+    const setAuthMsg = (m) => { document.getElementById("authFeedback").textContent = m; };
+    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value, document.getElementById("authPassword").value); closeModal("authModal"); } catch (err) { setAuthMsg(err.message); } });
+    document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const age = Number(document.getElementById("ageGateInput").value);
+      if (!age || age < 12 || age > 100) return;
+      state.profile.age = age; state.profile.ageLocked = true;
+      await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden");
+    });
+
+    document.getElementById("postImageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader(); r.onload = () => {
+        const img = new Image(); img.onload = () => {
+          const s = Math.min(1, 900 / img.width), c = document.createElement("canvas");
+          c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          pendingPostImage = c.toDataURL("image/jpeg", 0.72);
+          const pv = document.getElementById("postImgPreview"); pv.src = pendingPostImage; pv.classList.remove("hidden");
+          document.getElementById("postImgLabel").textContent = "Foto ok";
+        }; img.src = r.result;
+      }; r.readAsDataURL(file);
+    });
+
+    document.getElementById("feedForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!fbDb || !currentUser) return alert("Faça login para postar.");
+      if (!hasLockedAge()) return openModal("ageGateModal");
+      const text = document.getElementById("postText").value.trim(); if (!text) return;
+      await addDoc(collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: serverTimestamp() });
+      pendingPostImage = null; e.target.reset(); document.getElementById("postImgPreview").classList.add("hidden"); document.getElementById("postImgLabel").textContent = "Adicionar foto";
+    });
+
+    async function togglePostLike(id) { if (!currentUser || !fbDb) return; const ref = doc(fbDb, "apex_academy_posts", id); const snap = await getDoc(ref); if (!snap.exists()) return; const liked = (snap.data().likedBy||[]).includes(currentUser.uid); await updateDoc(ref, { likedBy: liked?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 }); }
+    const deletePost = (id) => currentUser && fbDb && deleteDoc(doc(fbDb, "apex_academy_posts", id));
+    const deleteComment = (pid, cid) => currentUser && fbDb && deleteDoc(doc(fbDb, "apex_academy_posts", pid, "comments", cid));
+
+    function openCommentsModal(postId) {
+      if (!fbDb) return; activeCommentPostId = postId;
+      const post = latestPosts.find(p => p.id === postId);
+      document.getElementById("commentsModalTitle").textContent = `Comentários • ${post?.authorName || "Atleta"}`;
+      openModal("commentsModal");
+      if (unsubscribeModalComments) unsubscribeModalComments();
+      unsubscribeModalComments = onSnapshot(query(collection(fbDb, "apex_academy_posts", postId, "comments"), orderBy("createdAt", "asc")), (snap) => {
+        document.getElementById("commentsModalCount").textContent = `${snap.size} comentários`;
+        document.getElementById("commentsModalList").innerHTML = snap.empty ? `<p class="text-center text-xs text-[#7D8994] py-10">Sem comentários ainda.</p>` : snap.docs.map(d => {
+          const cd = d.data(); const canDel = currentUser && cd.authorUid === currentUser.uid;
+          return `<div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex items-start justify-between gap-3"><div class="text-xs space-y-1"><p class="font-semibold silver-text">${escapeHtml(cd.authorName||"Atleta")}</p><p class="text-[#F1F5F8]">${escapeHtml(cd.text||"")}</p></div>${canDel?`<button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-[#7D8994] hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`:""}</div>`;
+        }).join("");
+        lucide.createIcons();
+      });
+    }
+
+    document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb) return;
+      const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return;
+      await addDoc(collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: serverTimestamp() });
+      inp.value = "";
+    });
+
+    function subscribeFeedRealtime() {
+      if (!fbDb) return; if (unsubscribeFeed) unsubscribeFeed();
+      unsubscribeFeed = onSnapshot(query(collection(fbDb, "apex_academy_posts"), orderBy("createdAt", "desc")), (snap) => {
+        latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderRealtimeFeed(latestPosts);
+        latestPosts.forEach(p => {
+          if (commentCountUnsubs.has(p.id)) return;
+          commentCountUnsubs.set(p.id, onSnapshot(collection(fbDb, "apex_academy_posts", p.id, "comments"), (cs) => {
+            commentCounts.set(p.id, cs.size);
+            const btn = document.getElementById(`commentBtn-${p.id}`);
+            if (btn) { btn.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${cs.size})`; lucide.createIcons(); }
+          }));
+        });
+      });
+    }
+
+    function renderRealtimeFeed(posts) {
+      const c = document.getElementById("feedPostsContainer");
+      if (!posts.length) { c.innerHTML = `<p class="text-center text-[#7D8994] py-6">Nenhum post ainda.</p>`; return; }
+      c.innerHTML = posts.map(p => {
+        const liked = currentUser && (p.likedBy||[]).includes(currentUser.uid);
+        const canDel = currentUser && p.authorUid === currentUser.uid;
+        return `<article class="card p-5 space-y-3"><div class="flex items-center justify-between"><div><p class="font-bold text-[#F1F5F8] text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p><p class="text-[11px] text-[#7D8994]">Membro Apex</p></div>${canDel?`<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-[#7D8994] hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`:""}</div><p class="text-sm text-[#F1F5F8]">${escapeHtml(p.text||"")}</p>${p.image?`<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Post" />`:""}<div class="flex gap-2 pt-1"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3 ${liked?'border-[#CBD5E1]':''}"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" id="commentBtn-${escapeHtml(p.id)}" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ler comentários (${commentCounts.get(p.id)||0})</button></div></article>`;
+      }).join("");
       lucide.createIcons();
     }
 
-    renderAll();
-    initFirebaseFromStorage();
-    subscribeFeedRealtime();
+    function renderAll() {
+      document.body.classList.toggle("focus-mode", Boolean(state.focusMode));
+      renderReadiness(); renderDashboard(); renderWorkout(); renderDiet(); renderCharts(); updateAuthUI(); lucide.createIcons();
+    }
+    renderAll(); initFirebaseFromStorage();
   </script>
 </body>
 </html>
