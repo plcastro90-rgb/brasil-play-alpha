@@ -54,15 +54,18 @@ h3{text-align:center;flex:1}
 #dietSummary>.card{text-align:center}#dietSummary>.card:first-child{grid-column:1/-1;font-size:1.3rem}
 #weightForm{order:2}
 
-/* Dropdown customizado (substitui menu nativo do mobile) */
-.apex-select-trigger{background:#0b0e12;color:var(--text);border:1px solid rgba(226,232,240,.28);border-radius:14px;font-weight:600;transition:border-color .2s,box-shadow .2s}
-.apex-select-trigger:hover,.apex-select-trigger[aria-expanded="true"]{border-color:#e2e8f0;box-shadow:0 0 18px rgba(226,232,240,.22)}
-.apex-select-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;z-index:45;padding:6px;border-radius:18px;border:1px solid rgba(226,232,240,.28);background:linear-gradient(170deg,#161a1f,#080a0c 85%);box-shadow:0 20px 44px rgba(0,0,0,.85),0 0 28px rgba(203,213,225,.12);backdrop-filter:blur(14px)}
-.apex-select-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;font-size:.82rem;font-weight:600;color:#cbd5e1;text-align:left;transition:background .16s,color .16s}
-.apex-select-option:hover{background:rgba(226,232,240,.12);color:#fff}
-.apex-select-option.is-selected{background:rgba(226,232,240,.18);color:#fff}
-.apex-select-dot{width:8px;height:8px;border-radius:99px;border:1.5px solid rgba(226,232,240,.55)}
-.apex-select-option.is-selected .apex-select-dot{background:#f8fafc;border-color:#fff;box-shadow:0 0 8px #fff}
+/* Botões e Sheet de seleção (mata o bottom-sheet nativo marrom do Chrome) */
+.apex-picker-btn{display:inline-flex;align-items:center;border-radius:12px;background:#0b0e12;color:var(--text);border:1px solid rgba(226,232,240,.28);font-weight:600;transition:border-color .2s,box-shadow .2s,transform .15s}
+.apex-picker-btn:hover{border-color:#e2e8f0;box-shadow:0 0 16px rgba(226,232,240,.22)}
+.apex-picker-btn:active{transform:scale(.97)}
+
+.apex-picker-panel{border-radius:24px;border:1px solid rgba(226,232,240,.34);background:linear-gradient(170deg,#181d23,#07090b 85%);box-shadow:0 24px 60px rgba(0,0,0,.9),0 0 32px rgba(203,213,225,.16)}
+.apex-picker-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-radius:15px;border:1px solid rgba(226,232,240,.1);background:rgba(12,15,18,.8);color:#e2e8f0;font-size:.9rem;font-weight:600;text-align:left;transition:background .16s,border-color .16s}
+.apex-picker-option:hover{background:rgba(226,232,240,.12);border-color:rgba(226,232,240,.35)}
+.apex-picker-option.is-selected{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(148,163,184,.08));border-color:rgba(248,250,252,.7);color:#fff}
+.apex-picker-radio{width:18px;height:18px;border-radius:99px;border:2px solid rgba(226,232,240,.55);display:grid;place-items:center;flex-shrink:0}
+.apex-picker-option.is-selected .apex-picker-radio{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.45)}
+.apex-picker-option.is-selected .apex-picker-radio::after{content:"";width:8px;height:8px;border-radius:99px;background:#fff}
 
 /* Botões */
 .btn-primary,.btn-secondary{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.75rem 1.1rem;border-radius:99px;font-weight:600;transition:transform .2s,box-shadow .2s}
@@ -72,7 +75,7 @@ h3{text-align:center;flex:1}
 .btn-primary:hover,.btn-secondary:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(226,232,240,.35)}
 .btn-primary:active,.btn-secondary:active{transform:scale(.95)}
 
-/* Menu inferior flutuante (sem estourar em cima do cronômetro) */
+/* Menu inferior flutuante */
 nav.mobile-only{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;border:1px solid rgba(226,232,240,.3)!important;border-radius:99px;background:rgba(12,15,18,.92)!important;backdrop-filter:blur(14px);box-shadow:0 14px 34px #000,0 0 24px rgba(203,213,225,.2)}
 .nav-mob{min-width:3.6rem;padding:.38rem .5rem;border-radius:99px;transition:transform .2s}
 .nav-mob.silver-text{background:var(--silver)!important;color:#07090b!important;box-shadow:0 0 18px rgba(226,232,240,.5)}
@@ -89,7 +92,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:#dbe2ea
 input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:#dbe2ea}
 .toast-item{background:#14181d;opacity:0;transform:translateY(-8px);transition:.2s}.toast-item.is-visible{opacity:1;transform:none}
 .tab-section{opacity:0;transform:translateY(14px);transition:.3s}.tab-section.tab-visible{opacity:1;transform:none}.tab-section.tab-leaving{opacity:0}
-.modal-backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(8px);opacity:0;transition:.2s}.modal-backdrop.modal-open{opacity:1}
+.modal-backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(8px);opacity:0;transition:.2s}.modal-backdrop.modal-open{opacity:1}
 .progress-track{height:.6rem;width:100%;border-radius:99px;background:#1b2026;overflow:hidden}
 .progress-fill{height:100%;background:var(--silver);box-shadow:0 0 14px #e2e8f0;transition:width .3s}
 #readinessRing{transition:stroke-dashoffset .4s}
