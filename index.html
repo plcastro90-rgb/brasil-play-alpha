@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body class="min-h-screen overflow-x-hidden md:flex">
 
@@ -39,10 +39,10 @@
 
       <nav class="space-y-1.5" id="desktopNav">
         <button type="button" class="nav-item active w-full text-left" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Painel</button>
-        <button type="button" class="nav-item w-full text-left" data-tab="workout"><i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos e registo</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="workout"><i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos e registro</button>
         <button type="button" class="nav-item w-full text-left" data-tab="diet"><i data-lucide="utensils" class="w-4 h-4"></i> Dieta e macros</button>
         <button type="button" class="nav-item w-full text-left" data-tab="feed"><i data-lucide="flame" class="w-4 h-4"></i> Comunidade</button>
-        <button type="button" class="nav-item w-full text-left" data-tab="history"><i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e cópia</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="history"><i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e backup</button>
       </nav>
     </div>
 
@@ -58,7 +58,7 @@
     </div>
   </aside>
 
-  <div id="appShell" class="flex-1 md:ml-64 flex flex-col min-h-screen w-full max-w-full min-w-0 pb-24 md:pb-0 relative z-10">
+  <div id="appShell" class="flex-1 md:ml-64 flex flex-col min-h-screen w-full max-w-full min-w-0 pb-28 md:pb-0 relative z-10">
 
     <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between gap-2 min-w-0">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -87,12 +87,11 @@
       <!-- PAINEL -->
       <section id="tab-dashboard" class="tab-section tab-visible space-y-6 min-w-0">
         <div class="space-y-4">
-
           <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] bg-[#0B0D0F] aspect-[16/10] md:aspect-[21/9] flex items-end">
             <img src="banner-apex.jpg" alt="Academia Apex Academy" class="hero-img absolute inset-0 w-full h-full object-cover object-center md:object-contain" />
             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0D0F]/90 via-[#0B0D0F]/45 to-transparent pointer-events-none"></div>
             <div class="hero-content relative z-10 p-4 md:p-6 flex flex-wrap gap-3">
-<h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight break-words">
+              <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight break-words">
                 Olá, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Hécate</span>. Hora de bater recorde.
               </h2>
               <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg"><i data-lucide="play" class="w-4 h-4"></i> Iniciar treino</button>
@@ -120,7 +119,7 @@
           <div class="card p-4 sm:p-5 min-w-0">
             <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Peso atual</p>
             <p id="kpiWeight" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">— <span class="text-sm text-[#9AA6B2]">kg</span></p>
-            <p class="text-xs text-[#9AA6B2] mt-1 truncate">Último registo</p>
+            <p class="text-xs text-[#9AA6B2] mt-1 truncate">Último registro</p>
           </div>
         </div>
 
@@ -176,17 +175,17 @@
             </div>
           </div>
         </div>
-      <button type="button" data-action="seed-demo" class="btn-secondary text-xs shrink-0">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E2E8F0]"></i> Carregar exemplo
-            </button>
+        <button type="button" data-action="seed-demo" class="btn-secondary text-xs shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E2E8F0]"></i> Carregar exemplo
+        </button>
       </section>
 
-      <!-- TREINOS E REGISTO -->
+      <!-- TREINOS E REGISTRO -->
       <section id="tab-workout" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registo</h2>
-            <p class="text-sm text-[#9AA6B2]">Tipos de série, sugestão por esforço (RPE), cadência, platô e modo foco.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registro</h2>
+            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, vídeos locais e RPE.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm"><i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo foco</button>
@@ -301,12 +300,12 @@
         <div id="feedPostsContainer" class="space-y-4"></div>
       </section>
 
-      <!-- EVOLUÇÃO E CÓPIA -->
+      <!-- EVOLUÇÃO E BACKUP -->
       <section id="tab-history" class="tab-section hidden space-y-6 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e cópia</h2>
-            <p class="text-sm text-[#9AA6B2]">Peso corporal, 1RM estimado e exportação/restauro em JSON.</p>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e backup</h2>
+            <p class="text-sm text-[#9AA6B2]">Peso corporal, 1RM estimado e exportação/restauração em JSON.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="export-backup" class="btn-secondary text-xs"><i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON</button>
@@ -319,7 +318,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form id="weightForm" class="card p-5 space-y-4">
-            <h3 class="font-bold text-[#F1F5F8]">Registar peso</h3>
+            <h3 class="font-bold text-[#F1F5F8]">Registrar peso</h3>
             <input type="number" id="newWeightInput" step="0.1" placeholder="Ex.: 70,5" class="w-full" required />
             <button type="submit" class="btn-primary w-full text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Guardar peso</button>
           </form>
@@ -333,7 +332,16 @@
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-[#F1F5F8]">Progressão por exercício (1RM est.)</h3>
-            <select id="exerciseChartSelect" class="text-xs py-1.5 px-3"></select>
+
+            <!-- Dropdown customizado (substitui o picker nativo feio do mobile) -->
+            <div class="apex-select relative min-w-[210px]" id="exerciseCustomSelect">
+              <select id="exerciseChartSelect" class="sr-only" aria-hidden="true"></select>
+              <button type="button" id="exerciseSelectTrigger" class="apex-select-trigger w-full flex items-center justify-between gap-2 text-xs py-2 px-3.5" aria-expanded="false">
+                <span id="exerciseSelectLabel" class="truncate">Sem histórico</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-[#CBD5E1]"></i>
+              </button>
+              <div id="exerciseSelectMenu" class="apex-select-menu hidden" role="listbox"></div>
+            </div>
           </div>
           <div class="h-56"><canvas id="exerciseChart"></canvas></div>
         </div>
@@ -347,7 +355,8 @@
     </main>
   </div>
 
-  <nav class="mobile-only flex md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121517]/95 backdrop-blur-md border-t border-[#2A3035] justify-around py-2 px-1">
+  <!-- Navegação inferior flutuante (mobile) -->
+  <nav class="mobile-only flex md:hidden fixed bottom-3 left-3 right-3 z-30 justify-around py-2 px-1.5">
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span></button>
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout"><i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span></button>
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="diet"><i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span></button>
@@ -355,7 +364,8 @@
     <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="history"><i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span></button>
   </nav>
 
-  <div id="restTimer" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
+  <!-- Cronômetro de descanso -->
+  <div id="restTimer" class="hidden fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
     <div>
       <p id="restTimerLabel" class="text-[10px] uppercase tracking-wider silver-text font-bold">Descanso</p>
       <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#F1F5F8] leading-none">01:30</p>
@@ -368,6 +378,21 @@
   </div>
 
   <!-- MODAIS -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-xl p-5 space-y-4 relative modal-panel">
+      <button type="button" data-close-modal="videoModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div>
+        <p class="text-[11px] font-mono silver-text uppercase">Referência de execução</p>
+        <h3 id="videoModalTitle" class="text-lg font-extrabold text-[#F1F5F8] text-left">Exercício</h3>
+        <p id="videoModalMeta" class="text-xs text-[#9AA6B2]"></p>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video flex items-center justify-center">
+        <video id="exerciseVideoPlayer" controls playsinline preload="metadata" class="w-full h-full object-contain"></video>
+      </div>
+      <p id="videoModalFallback" class="text-xs text-[#9AA6B2] font-mono"></p>
+    </div>
+  </div>
+
   <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-5 relative modal-panel">
       <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -446,7 +471,8 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "apex_academy_state_v5";
+    const STORAGE_KEY = "apex_academy_state_v6";
+    const VIDEO_BASE_PATH = "videos/";
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
       authDomain: "login-academia-d60cb.firebaseapp.com",
@@ -457,8 +483,146 @@
       measurementId: "G-JS6T04V2GL"
     };
 
+    const EXERCISE_CATALOG = {
+      "Supino reto": {
+        machine: "Barra olímpica + banco reto",
+        videoFile: "supino-reto.mp4",
+        steps: [
+          "Retraia e deprima as escápulas firmes no banco; pés plantados no chão.",
+          "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.",
+          "Empurre em leve diagonal para trás até quase travar os cotovelos."
+        ]
+      },
+      "Supino inclinado": {
+        machine: "Banco inclinado 30° + barra ou halteres",
+        videoFile: "supino-inclinado.mp4",
+        steps: [
+          "Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.",
+          "Desça controlando na região clavicular com cotovelos a ~45° do tronco.",
+          "Suba mantendo peito alto e lombar com curvatura natural."
+        ]
+      },
+      "Crucifixo na polia": {
+        machine: "Cross-over / polia dupla (altura média)",
+        videoFile: "crucifixo-polia.mp4",
+        steps: [
+          "Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.",
+          "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.",
+          "Feche contraindo o centro do peito por 1 segundo."
+        ]
+      },
+      "Tríceps corda": {
+        machine: "Polia alta + acessório corda",
+        videoFile: "triceps-corda.mp4",
+        steps: [
+          "Cotovelos colados nas costelas; tronco levemente inclinado à frente.",
+          "Estenda o cotovelo e abra as pontas da corda no final.",
+          "Retorne controlando até 90° sem subir os ombros."
+        ]
+      },
+      "Puxada frontal": {
+        machine: "Pulley alto / máquina de puxada",
+        videoFile: "puxada-frontal.mp4",
+        steps: [
+          "Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.",
+          "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.",
+          "Suba controlando até estender quase por completo a dorsal."
+        ]
+      },
+      "Remada curvada": {
+        machine: "Barra olímpica ou máquina articulada",
+        videoFile: "remada-curvada.mp4",
+        steps: [
+          "Quadril encaixado, coluna neutra (~30–45°); abdômen firme.",
+          "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.",
+          "Desça sem arredondar a lombar."
+        ]
+      },
+      "Remada baixa": {
+        machine: "Máquina de remada sentada / triângulo",
+        videoFile: "remada-baixa.mp4",
+        steps: [
+          "Peito alto e joelhos levemente destravados para não compensar no tronco.",
+          "Puxe o cabo até o abdômen segurando 1s no pico de contração.",
+          "Alongue a dorsal à frente sem perder o encaixe."
+        ]
+      },
+      "Rosca direta": {
+        machine: "Barra W ou reta / cabo baixo",
+        videoFile: "rosca-direta.mp4",
+        steps: [
+          "Cotovelos fixos ao lado do corpo; evite balançar o quadril.",
+          "Suba supinando o punho até o pico sem perder tensão.",
+          "Desça em 2–3 segundos até extensão quase total."
+        ]
+      },
+      "Agachamento livre": {
+        machine: "Rack de agachamento + barra olímpica",
+        videoFile: "agachamento-livre.mp4",
+        steps: [
+          "Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.",
+          "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.",
+          "Suba empurrando o chão sem tirar calcanhares ou perder o core."
+        ]
+      },
+      "Leg press 45°": {
+        machine: "Leg press inclinado 45°",
+        videoFile: "leg-press-45.mp4",
+        steps: [
+          "Lombar e glúteos colados no encosto durante todo o curso.",
+          "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).",
+          "Empurre sem travar violentamente os joelhos."
+        ]
+      },
+      "Cadeira extensora": {
+        machine: "Máquina extensora de quadríceps",
+        videoFile: "cadeira-extensora.mp4",
+        steps: [
+          "Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.",
+          "Estenda até contrair forte o quadríceps; segure 1s.",
+          "Desça lento sem bater os pesos."
+        ]
+      },
+      "Mesa flexora": {
+        machine: "Mesa flexora deitada ou sentada",
+        videoFile: "mesa-flexora.mp4",
+        steps: [
+          "Quadril pressionado no banco; rolete logo acima do calcanhar.",
+          "Flexione os joelhos ao máximo sem levantar a pelve.",
+          "Retorne controlando o alongamento posterior."
+        ]
+      },
+      "Desenvolvimento militar": {
+        machine: "Barra livre, Smith ou máquina de ombros",
+        videoFile: "desenvolvimento-militar.mp4",
+        steps: [
+          "Glúteos e abdômen contraídos; evite hiperextender a lombar.",
+          "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.",
+          "Desça até o queixo/clavícula com controle."
+        ]
+      },
+      "Elevação lateral": {
+        machine: "Halteres ou polia baixa",
+        videoFile: "elevacao-lateral.mp4",
+        steps: [
+          "Leve inclinação do tronco e cotovelo levemente dobrado.",
+          "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).",
+          "Desça segurando o peso na descida."
+        ]
+      },
+      "Crucifixo inverso": {
+        machine: "Peck deck invertido / voador dorsal",
+        videoFile: "crucifixo-inverso.mp4",
+        steps: [
+          "Peito apoiado no encosto; pegada neutra ou pronada.",
+          "Abra o movimento focando em posterior de deltoide e romboides.",
+          "Retorne sem perder a tensão."
+        ]
+      }
+    };
+
     const defaultState = {
-      schemaVersion: 5,
+      schemaVersion: 6,
       profile: { name: "Hécate", weight: 70, age: null, ageLocked: false },
       workoutPlan: null,
       activeSplit: 0,
@@ -469,7 +633,7 @@
       diet: null,
       sessions: [],
       exerciseHistory: {},
-      weightHistory: [{ date: new Date().toLocaleDateString("pt-PT"), weight: 70 }]
+      weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
     };
 
     let state = loadLocalState();
@@ -493,6 +657,67 @@
       setTimeout(() => { el.classList.remove("is-visible"); setTimeout(() => el.remove(), 220); }, 2800);
     }
 
+    /* Dropdown customizado sincronizado com #exerciseChartSelect */
+    function setExerciseSelectOpen(open) {
+      const menu = document.getElementById("exerciseSelectMenu");
+      const trigger = document.getElementById("exerciseSelectTrigger");
+      if (!menu || !trigger) return;
+      menu.classList.toggle("hidden", !open);
+      trigger.setAttribute("aria-expanded", String(open));
+    }
+
+    function syncCustomExerciseSelect(keys) {
+      const sel = document.getElementById("exerciseChartSelect");
+      const label = document.getElementById("exerciseSelectLabel");
+      const menu = document.getElementById("exerciseSelectMenu");
+      if (!sel || !label || !menu) return;
+
+      const currentVal = sel.value || keys[0] || "";
+      if (!keys.length) {
+        label.textContent = "Sem histórico";
+        menu.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-[#7D8994]">Sem histórico</div>`;
+        return;
+      }
+
+      const activeKey = keys.includes(currentVal) ? currentVal : keys[0];
+      sel.value = activeKey;
+      label.textContent = activeKey;
+
+      menu.innerHTML = keys.map(k => {
+        const active = k === activeKey;
+        return `
+          <button type="button" role="option" aria-selected="${active}" data-select-value="${escapeHtml(k)}" class="apex-select-option ${active ? "is-selected" : ""}">
+            <span class="truncate">${escapeHtml(k)}</span>
+            <span class="apex-select-dot" aria-hidden="true"></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("exerciseSelectTrigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !document.getElementById("exerciseSelectMenu").classList.contains("hidden");
+      setExerciseSelectOpen(!isOpen);
+    });
+
+    document.getElementById("exerciseSelectMenu").addEventListener("click", (e) => {
+      const opt = e.target.closest("[data-select-value]");
+      if (!opt) return;
+      const val = opt.dataset.selectValue;
+      const sel = document.getElementById("exerciseChartSelect");
+      sel.value = val;
+      setExerciseSelectOpen(false);
+      renderCharts();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#exerciseCustomSelect")) setExerciseSelectOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setExerciseSelectOpen(false);
+    });
+
     /* Cursor halter */
     (function initCursor() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -505,12 +730,6 @@
         angle = Math.max(-18, Math.min(18, (e.clientX - lx) * 0.65));
         lx = e.clientX; tx = e.clientX; ty = e.clientY;
         cursor.classList.add("is-visible");
-        const card = e.target.closest(".card");
-        if (card) {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-          card.style.setProperty("--my", `${e.clientY - r.top}px`);
-        }
       }, { passive: true });
       document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
       (function tick() {
@@ -526,15 +745,14 @@
       const canvas = document.getElementById("emberCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
       const embers = Array.from({ length: window.innerWidth < 768 ? 12 : 24 }, () => ({
         x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
         r: 0.9 + Math.random() * 1.6, vy: -(0.2 + Math.random() * 0.45), phase: Math.random() * Math.PI * 2, alpha: 0.12 + Math.random() * 0.2
       }));
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.width = Math.floor(window.innerWidth * dpr);
-        h = canvas.height = Math.floor(window.innerHeight * dpr);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       resize();
@@ -587,12 +805,29 @@
       if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
       const el = document.getElementById(id);
       if (!el) return;
+      if (id === "videoModal") {
+        const vid = document.getElementById("exerciseVideoPlayer");
+        if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
+      }
       el.classList.remove("modal-open");
       setTimeout(() => el.classList.add("hidden"), 180);
       if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
     }
 
+    function openVideoModal(exerciseName) {
+      const meta = EXERCISE_CATALOG[exerciseName] || {};
+      const file = meta.videoFile || `${exerciseName.toLowerCase().replace(/\s+/g, "-")}.mp4`;
+      const src = `${VIDEO_BASE_PATH}${file}`;
+      document.getElementById("videoModalTitle").textContent = exerciseName;
+      document.getElementById("videoModalMeta").textContent = meta.machine || "Equipamento livre";
+      document.getElementById("videoModalFallback").textContent = `Arquivo esperado no repo: ${src}`;
+      const vid = document.getElementById("exerciseVideoPlayer");
+      vid.src = src;
+      openModal("videoModal");
+    }
+
     function switchTab(tab) {
+      setExerciseSelectOpen(false);
       const target = document.getElementById(`tab-${tab}`);
       const current = document.querySelector(".tab-section:not(.hidden)");
       if (!target || target === current || isSwitchingTab) return;
@@ -601,7 +836,7 @@
         document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
         target.classList.remove("hidden");
         requestAnimationFrame(() => target.classList.add("tab-visible"));
-        const titles = { dashboard: "Painel", workout: "Treinos e registo", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e cópia" };
+        const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e backup" };
         document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
         document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
         document.querySelectorAll(".nav-mob").forEach(btn => {
@@ -635,6 +870,7 @@
         state.exerciseHistory = { "Supino reto": [78, 84, 90], "Agachamento livre": [105, 112, 120] };
         persistState(); renderAll(); notify("Exemplo carregado para testar os gráficos.");
       }
+      else if (act === "open-video") openVideoModal(actBtn.dataset.exercise || "");
       else if (act === "open-workout-quiz") { switchTab("workout"); document.getElementById("workoutQuizBox").classList.remove("hidden"); }
       else if (act === "close-workout-quiz") document.getElementById("workoutQuizBox").classList.add("hidden");
       else if (act === "open-diet-quiz") { switchTab("diet"); document.getElementById("dietQuizBox").classList.remove("hidden"); }
@@ -642,7 +878,7 @@
       else if (act === "select-split") { state.activeSplit = Number(actBtn.dataset.index) || 0; renderWorkout(); }
       else if (act === "toggle-focus") { state.focusMode = !state.focusMode; document.body.classList.toggle("focus-mode", state.focusMode); persistState(); notify(state.focusMode ? "Modo foco ligado." : "Modo foco desligado."); }
       else if (act === "toggle-day-type") { state.dayType = state.dayType === "training" ? "rest" : "training"; persistState(); renderDiet(); renderDashboard(); }
-      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); notify(`+${actBtn.dataset.ml} ml registados.`); }
+      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); notify(`+${actBtn.dataset.ml} ml registrados.`); }
       else if (act === "reset-water") { state.waterMl = 0; persistState(); renderDiet(); }
       else if (act === "finish-workout") finishWorkoutSession();
       else if (act === "swap-meal") {
@@ -655,13 +891,13 @@
         const last = state.sessions[state.sessions.length - 1];
         if (!last) return notify("Conclua uma sessão primeiro.", "warn");
         const ta = document.getElementById("postText");
-        ta.value = `${ta.value ? ta.value + " — " : ""}${last.name}: ${last.volume.toLocaleString("pt-PT")} kg em ${last.sets} séries (${last.density} kg/min).`;
+        ta.value = `${ta.value ? ta.value + " — " : ""}${last.name}: ${last.volume.toLocaleString("pt-BR")} kg em ${last.sets} séries (${last.density} kg/min).`;
         notify("Resumo do último treino anexado.");
       }
       else if (act === "export-backup") {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-copia-${new Date().toISOString().slice(0,10)}.json`; a.click();
-        notify("Cópia JSON exportada.");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        notify("Backup JSON exportado.");
       }
       else if (act === "toggle-like") await togglePostLike(actBtn.dataset.id);
       else if (act === "delete-post") await deletePost(actBtn.dataset.id);
@@ -691,10 +927,10 @@
       r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido para restauro.", "warn");
+          if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido para restauração.", "warn");
           state = { ...defaultState, ...parsed, profile: { ...defaultState.profile, ...parsed.profile } };
-          persistState(); renderAll(); notify("Cópia restaurada com sucesso.");
-        } catch { notify("Falha ao ler o ficheiro JSON.", "warn"); }
+          persistState(); renderAll(); notify("Backup restaurado com sucesso.");
+        } catch { notify("Falha ao ler o arquivo JSON.", "warn"); }
       };
       r.readAsText(f);
     });
@@ -717,8 +953,7 @@
       document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`;
       document.getElementById("readinessScoreNum").textContent = `${score}/100`;
       document.getElementById("readinessVerdict").textContent = tag;
-      const ring = document.getElementById("readinessRing");
-      ring.style.strokeDashoffset = String(201 - (201 * score) / 100);
+      document.getElementById("readinessRing").style.strokeDashoffset = String(201 - (201 * score) / 100);
     }
 
     document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => {
@@ -786,22 +1021,38 @@
       contEl.innerHTML = `
         <div class="hero-banner h-32 flex items-end p-5">
           <img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" />
-          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8]">${current.name}</h3></div>
+          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8] text-left">${current.name}</h3></div>
         </div>
         ${current.exercises.map((ex, ei) => {
           const validSets = ex.sets.filter(s => s.kind !== "warmup");
           const bestE1RM = Math.max(0, ...validSets.map(s => calcE1RM(s.weight, s.reps)));
           const avgRpe = validSets.length ? validSets.reduce((a, s) => a + (s.rpe || 8), 0) / validSets.length : 8;
           const tip = avgRpe <= 7 ? "Sugestão: +2,5 kg" : avgRpe >= 9.5 ? "Sugestão: manter" : "Sugestão: +1–2 reps";
+          const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", videoFile: `${ex.name.toLowerCase().replace(/\s+/g, "-")}.mp4`, steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
           return `
-            <div class="card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="font-bold text-[#F1F5F8]">${ex.name}</h4>
-                <div class="flex items-center gap-2 text-[11px] font-mono">
+            <div class="card p-5 space-y-3.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-[#F1F5F8] text-base">${escapeHtml(ex.name)}</h4>
+                  <p class="text-xs text-[#9AA6B2] font-mono">Máquina: ${escapeHtml(info.machine)}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                   <span class="text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span>
                   <span class="badge-silver">${tip}</span>
+                  <button type="button" data-action="open-video" data-exercise="${escapeHtml(ex.name)}" class="btn-secondary text-[11px] py-1 px-2.5">
+                    <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Vídeo
+                  </button>
                 </div>
               </div>
+
+              <details class="exec-box rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
+                <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
+                <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">
+                  ${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}
+                </ol>
+                <p class="mt-2 text-[11px] font-mono text-[#7D8994]">Arquivo: ${VIDEO_BASE_PATH}${escapeHtml(info.videoFile)}</p>
+              </details>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" />
                 <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste de banco/pegada" class="py-1.5 px-2.5" />
@@ -826,6 +1077,7 @@
           `;
         }).join("")}
       `;
+      lucide.createIcons();
     }
 
     function finishWorkoutSession() {
@@ -847,9 +1099,9 @@
       });
       if (!completedSets) return notify("Marque pelo menos uma série concluída.", "warn");
       const density = Math.round(volume / duration);
-      state.sessions.push({ date: new Date().toLocaleDateString("pt-PT"), name: split.name, volume, sets: completedSets, duration, density });
+      state.sessions.push({ date: new Date().toLocaleDateString("pt-BR"), name: split.name, volume, sets: completedSets, duration, density });
       persistState(); renderAll();
-      notify(`Sessão guardada: ${volume.toLocaleString("pt-PT")} kg (${density} kg/min).`);
+      notify(`Sessão salva: ${volume.toLocaleString("pt-BR")} kg (${density} kg/min).`);
     }
 
     function startRestTimer(sec, label = "Descanso") {
@@ -863,10 +1115,10 @@
     const stopTimer = () => { clearInterval(timerInterval); document.getElementById("restTimer").classList.add("hidden"); };
 
     const mealSwaps = {
-      "Pequeno-almoço": ["3 ovos mexidos + pão integral + café", "Crepioca + queijo fresco", "Iogurte natural + aveia + banana"],
-      "Almoço": ["150 g de frango + 180 g de arroz + feijão", "150 g de patinho + 180 g de arroz + brócolos", "160 g de peixe + 200 g de batata-doce"],
-      "Lanche": ["Proteína em pó + banana + 30 g de aveia", "2 ovos cozidos + maçã + frutos secos", "Sanduíche integral de frango"],
-      "Jantar": ["150 g de carne magra + legumes", "150 g de frango + massa integral", "Omelete de 3 ovos + batata-doce"]
+      "Café da manhã": ["3 ovos mexidos + pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"],
+      "Almoço": ["150g frango + 180g arroz + feijão", "150g patinho + 180g arroz + brócolis", "160g peixe + 200g batata-doce"],
+      "Lanche": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche integral de frango"],
+      "Jantar": ["150g carne magra + legumes", "150g frango + massa integral", "Omelete de 3 ovos + batata-doce"]
     };
     const goalLabels = { cut: "SECAGEM", recomp: "RECOMPOSIÇÃO", bulk: "GANHO" };
 
@@ -894,7 +1146,7 @@
       sumEl.innerHTML = `
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div>
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono">${m.protein} g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Hidratos</p><p class="text-2xl font-extrabold font-mono">${m.carbs} g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidratos</p><p class="text-2xl font-extrabold font-mono">${m.carbs} g</p></div>
         <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura</p><p class="text-2xl font-extrabold font-mono">${m.fat} g</p></div>
       `;
       mealsEl.innerHTML = m.meals.map((meal, i) => `<div class="card p-5 space-y-3"><div class="flex items-center justify-between"><h4 class="font-bold">${meal.title}</h4><button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">Trocar</button></div><p class="text-sm text-[#9AA6B2]">${mealSwaps[meal.title][meal.optionIdx]}</p></div>`).join("");
@@ -902,8 +1154,8 @@
 
     document.getElementById("weightForm").addEventListener("submit", (e) => {
       e.preventDefault(); const w = Number(document.getElementById("newWeightInput").value); if (!w) return;
-      state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-PT"), weight: w });
-      e.target.reset(); persistState(); renderAll(); notify("Peso guardado.");
+      state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w });
+      e.target.reset(); persistState(); renderAll(); notify("Peso salvo.");
     });
 
     ["plateTotal", "plateBar", "plateCollars"].forEach(id => document.getElementById(id).addEventListener("input", calcPlates));
@@ -924,13 +1176,13 @@
       const m = getCycledMacros();
       document.getElementById("kpiWorkouts").textContent = state.sessions.length;
       document.getElementById("kpiDelta").textContent = deltaText;
-      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-PT")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
+      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
       document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
       document.getElementById("kpiKcal").innerHTML = m ? `${m.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
       document.getElementById("kpiGoalLabel").textContent = m ? `${goalLabels[m.goal] || m.goal.toUpperCase()} (${state.dayType === "rest" ? "DESCANSO" : "TREINO"})` : "Configure a dieta";
       document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
       document.getElementById("volumeChartTag").textContent = state.sessions.length ? `${state.sessions.length} sessões` : "Sem sessões";
-      document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]"><div><p class="font-semibold">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries • ${s.density || 0} kg/min</p></div><span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-PT")} kg</span></div>`).join("") : `<p class="text-[#7D8994]">Nenhuma sessão concluída.</p>`;
+      document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]"><div><p class="font-semibold">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries • ${s.density || 0} kg/min</p></div><span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span></div>`).join("") : `<p class="text-[#7D8994]">Nenhuma sessão concluída.</p>`;
     }
 
     function renderCharts() {
@@ -944,12 +1196,17 @@
       const r = state.sessions.slice(-7);
       mk("volumeChart", "line", r.length ? r.map(s => s.date) : ["Sem dados"], r.length ? r.map(s => s.volume) : [0], "Volume");
       mk("weightChart", "line", state.weightHistory.map(h => h.date), state.weightHistory.map(h => h.weight), "Peso");
-      const sel = document.getElementById("exerciseChartSelect"), keys = Object.keys(state.exerciseHistory || {});
+
+      const sel = document.getElementById("exerciseChartSelect");
+      const keys = Object.keys(state.exerciseHistory || {});
       sel.innerHTML = keys.length ? keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("") : `<option value="">Sem histórico</option>`;
-      const series = (sel.value || keys[0]) ? state.exerciseHistory[sel.value || keys[0]] : [0];
+      syncCustomExerciseSelect(keys);
+
+      const chosen = keys.includes(sel.value) ? sel.value : (keys[0] || "");
+      if (chosen) sel.value = chosen;
+      const series = chosen ? state.exerciseHistory[chosen] : [0];
       mk("exerciseChart", "line", series.map((_, i) => `#${i + 1}`), series, "1RM est.");
     }
-    document.getElementById("exerciseChartSelect").addEventListener("change", renderCharts);
 
     function initFirebase() {
       try {
@@ -993,7 +1250,7 @@
     });
 
     document.getElementById("feedForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!fbDb || !currentUser) return notify("Inicie sessão para publicar.", "warn");
+      e.preventDefault(); if (!fbDb || !currentUser) return notify("Faça login para publicar.", "warn");
       if (!hasLockedAge()) return openModal("ageGateModal");
       const text = document.getElementById("postText").value.trim(); if (!text) return;
       await addDoc(collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: serverTimestamp() });
