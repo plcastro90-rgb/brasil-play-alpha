@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body class="min-h-screen overflow-x-hidden md:flex">
 
@@ -333,7 +333,6 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-[#F1F5F8]">Progressão por exercício (1RM est.)</h3>
 
-            <!-- Gatilho customizado (abre o Apex Picker Sheet) -->
             <button type="button" id="exerciseSelectTrigger" class="apex-picker-btn min-w-[190px] flex items-center justify-between gap-2 text-xs py-2 px-3.5">
               <span id="exerciseSelectLabel" class="truncate">Sem histórico</span>
               <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-[#CBD5E1]"></i>
@@ -373,7 +372,7 @@
     </div>
   </div>
 
-  <!-- APEX PICKER SHEET (substitui o bottom-sheet nativo do Chrome em 100% dos selects) -->
+  <!-- APEX PICKER SHEET -->
   <div id="apexPickerModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="apex-picker-panel w-full max-w-md p-4 space-y-3 modal-panel">
       <div class="flex items-center justify-between px-1">
@@ -420,8 +419,8 @@
       <div id="authFormsView" class="space-y-4">
         <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm">Entrar com Google</button>
         <form id="emailAuthForm" class="space-y-3">
-          <input type="email" id="authEmail" placeholder="E-mail" class="w-full" required />
-          <input type="password" id="authPassword" placeholder="Senha" class="w-full" minlength="6" required />
+          <input type="email" id="authEmail" placeholder="E-mail" class="w-full" autocomplete="email" required />
+          <input type="password" id="authPassword" placeholder="Senha" class="w-full" autocomplete="current-password" minlength="6" required />
           <input type="number" id="authAge" placeholder="Idade (12–100)" min="12" max="100" class="w-full" />
           <div class="flex gap-2">
             <button type="submit" class="btn-primary flex-1 text-sm">Entrar</button>
@@ -479,10 +478,6 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
     const STORAGE_KEY = "apex_academy_state_v7";
     const VIDEO_BASE_PATH = "videos/";
     const DEFAULT_FB_CONFIG = {
@@ -503,141 +498,21 @@
     ];
 
     const EXERCISE_CATALOG = {
-      "Supino reto": {
-        machine: "Barra olímpica + banco reto",
-        videoFile: "supino-reto.mp4",
-        steps: [
-          "Retraia e deprima as escápulas firmes no banco; pés plantados no chão.",
-          "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.",
-          "Empurre em leve diagonal para trás até quase travar os cotovelos."
-        ]
-      },
-      "Supino inclinado": {
-        machine: "Banco inclinado 30° + barra ou halteres",
-        videoFile: "supino-inclinado.mp4",
-        steps: [
-          "Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.",
-          "Desça controlando na região clavicular com cotovelos a ~45° do tronco.",
-          "Suba mantendo peito alto e lombar com curvatura natural."
-        ]
-      },
-      "Crucifixo na polia": {
-        machine: "Cross-over / polia dupla (altura média)",
-        videoFile: "crucifixo-polia.mp4",
-        steps: [
-          "Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.",
-          "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.",
-          "Feche contraindo o centro do peito por 1 segundo."
-        ]
-      },
-      "Tríceps corda": {
-        machine: "Polia alta + acessório corda",
-        videoFile: "triceps-corda.mp4",
-        steps: [
-          "Cotovelos colados nas costelas; tronco levemente inclinado à frente.",
-          "Estenda o cotovelo e abra as pontas da corda no final.",
-          "Retorne controlando até 90° sem subir os ombros."
-        ]
-      },
-      "Puxada frontal": {
-        machine: "Pulley alto / máquina de puxada",
-        videoFile: "puxada-frontal.mp4",
-        steps: [
-          "Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.",
-          "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.",
-          "Suba controlando até estender quase por completo a dorsal."
-        ]
-      },
-      "Remada curvada": {
-        machine: "Barra olímpica ou máquina articulada",
-        videoFile: "remada-curvada.mp4",
-        steps: [
-          "Quadril encaixado, coluna neutra (~30–45°); abdômen firme.",
-          "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.",
-          "Desça sem arredondar a lombar."
-        ]
-      },
-      "Remada baixa": {
-        machine: "Máquina de remada sentada / triângulo",
-        videoFile: "remada-baixa.mp4",
-        steps: [
-          "Peito alto e joelhos levemente destravados para não compensar no tronco.",
-          "Puxe o cabo até o abdômen segurando 1s no pico de contração.",
-          "Alongue a dorsal à frente sem perder o encaixe."
-        ]
-      },
-      "Rosca direta": {
-        machine: "Barra W ou reta / cabo baixo",
-        videoFile: "rosca-direta.mp4",
-        steps: [
-          "Cotovelos fixos ao lado do corpo; evite balançar o quadril.",
-          "Suba supinando o punho até o pico sem perder tensão.",
-          "Desça em 2–3 segundos até extensão quase total."
-        ]
-      },
-      "Agachamento livre": {
-        machine: "Rack de agachamento + barra olímpica",
-        videoFile: "agachamento-livre.mp4",
-        steps: [
-          "Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.",
-          "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.",
-          "Suba empurrando o chão sem tirar calcanhares ou perder o core."
-        ]
-      },
-      "Leg press 45°": {
-        machine: "Leg press inclinado 45°",
-        videoFile: "leg-press-45.mp4",
-        steps: [
-          "Lombar e glúteos colados no encosto durante todo o curso.",
-          "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).",
-          "Empurre sem travar violentamente os joelhos."
-        ]
-      },
-      "Cadeira extensora": {
-        machine: "Máquina extensora de quadríceps",
-        videoFile: "cadeira-extensora.mp4",
-        steps: [
-          "Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.",
-          "Estenda até contrair forte o quadríceps; segure 1s.",
-          "Desça lento sem bater os pesos."
-        ]
-      },
-      "Mesa flexora": {
-        machine: "Mesa flexora deitada ou sentada",
-        videoFile: "mesa-flexora.mp4",
-        steps: [
-          "Quadril pressionado no banco; rolete logo acima do calcanhar.",
-          "Flexione os joelhos ao máximo sem levantar a pelve.",
-          "Retorne controlando o alongamento posterior."
-        ]
-      },
-      "Desenvolvimento militar": {
-        machine: "Barra livre, Smith ou máquina de ombros",
-        videoFile: "desenvolvimento-militar.mp4",
-        steps: [
-          "Glúteos e abdômen contraídos; evite hiperextender a lombar.",
-          "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.",
-          "Desça até o queixo/clavícula com controle."
-        ]
-      },
-      "Elevação lateral": {
-        machine: "Halteres ou polia baixa",
-        videoFile: "elevacao-lateral.mp4",
-        steps: [
-          "Leve inclinação do tronco e cotovelo levemente dobrado.",
-          "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).",
-          "Desça segurando o peso na descida."
-        ]
-      },
-      "Crucifixo inverso": {
-        machine: "Peck deck invertido / voador dorsal",
-        videoFile: "crucifixo-inverso.mp4",
-        steps: [
-          "Peito apoiado no encosto; pegada neutra ou pronada.",
-          "Abra o movimento focando em posterior de deltoide e romboides.",
-          "Retorne sem perder a tensão."
-        ]
-      }
+      "Supino reto": { machine: "Barra olímpica + banco reto", videoFile: "supino-reto.mp4", steps: ["Retraia e deprima as escápulas firmes no banco; pés plantados no chão.", "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.", "Empurre em leve diagonal para trás até quase travar os cotovelos."] },
+      "Supino inclinado": { machine: "Banco inclinado 30° + barra ou halteres", videoFile: "supino-inclinado.mp4", steps: ["Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.", "Desça controlando na região clavicular com cotovelos a ~45° do tronco.", "Suba mantendo peito alto e lombar com curvatura natural."] },
+      "Crucifixo na polia": { machine: "Cross-over / polia dupla (altura média)", videoFile: "crucifixo-polia.mp4", steps: ["Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.", "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.", "Feche contraindo o centro do peito por 1 segundo."] },
+      "Tríceps corda": { machine: "Polia alta + acessório corda", videoFile: "triceps-corda.mp4", steps: ["Cotovelos colados nas costelas; tronco levemente inclinado à frente.", "Estenda o cotovelo e abra as pontas da corda no final.", "Retorne controlando até 90° sem subir os ombros."] },
+      "Puxada frontal": { machine: "Pulley alto / máquina de puxada", videoFile: "puxada-frontal.mp4", steps: ["Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.", "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.", "Suba controlando até estender quase por completo a dorsal."] },
+      "Remada curvada": { machine: "Barra olímpica ou máquina articulada", videoFile: "remada-curvada.mp4", steps: ["Quadril encaixado, coluna neutra (~30–45°); abdômen firme.", "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.", "Desça sem arredondar a lombar."] },
+      "Remada baixa": { machine: "Máquina de remada sentada / triângulo", videoFile: "remada-baixa.mp4", steps: ["Peito alto e joelhos levemente destravados para não compensar no tronco.", "Puxe o cabo até o abdômen segurando 1s no pico de contração.", "Alongue a dorsal à frente sem perder o encaixe."] },
+      "Rosca direta": { machine: "Barra W ou reta / cabo baixo", videoFile: "rosca-direta.mp4", steps: ["Cotovelos fixos ao lado do corpo; evite balançar o quadril.", "Suba supinando o punho até o pico sem perder tensão.", "Desça em 2–3 segundos até extensão quase total."] },
+      "Agachamento livre": { machine: "Rack de agachamento + barra olímpica", videoFile: "agachamento-livre.mp4", steps: ["Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.", "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.", "Suba empurrando o chão sem tirar calcanhares ou perder o core."] },
+      "Leg press 45°": { machine: "Leg press inclinado 45°", videoFile: "leg-press-45.mp4", steps: ["Lombar e glúteos colados no encosto durante todo o curso.", "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).", "Empurre sem travar violentamente os joelhos."] },
+      "Cadeira extensora": { machine: "Máquina extensora de quadríceps", videoFile: "cadeira-extensora.mp4", steps: ["Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.", "Estenda até contrair forte o quadríceps; segure 1s.", "Desça lento sem bater os pesos."] },
+      "Mesa flexora": { machine: "Mesa flexora deitada ou sentada", videoFile: "mesa-flexora.mp4", steps: ["Quadril pressionado no banco; rolete logo acima do calcanhar.", "Flexione os joelhos ao máximo sem levantar a pelve.", "Retorne controlando o alongamento posterior."] },
+      "Desenvolvimento militar": { machine: "Barra livre, Smith ou máquina de ombros", videoFile: "desenvolvimento-militar.mp4", steps: ["Glúteos e abdômen contraídos; evite hiperextender a lombar.", "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.", "Desça até o queixo/clavícula com controle."] },
+      "Elevação lateral": { machine: "Halteres ou polia baixa", videoFile: "elevacao-lateral.mp4", steps: ["Leve inclinação do tronco e cotovelo levemente dobrado.", "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).", "Desça segurando o peso na descida."] },
+      "Crucifixo inverso": { machine: "Peck deck invertido / voador dorsal", videoFile: "crucifixo-inverso.mp4", steps: ["Peito apoiado no encosto; pegada neutra ou pronada.", "Abra o movimento focando em posterior de deltoide e romboides.", "Retorne sem perder a tensão."] }
     };
 
     const defaultState = {
@@ -656,7 +531,7 @@
     };
 
     let state = loadLocalState();
-    let fbApp = null, fbAuth = null, fbDb = null, fbInitError = "", currentUser = null;
+    let fb = null, fbApp = null, fbAuth = null, fbDb = null, fbInitError = "", currentUser = null;
     let volumeChartInst = null, weightChartInst = null, exerciseChartInst = null;
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
@@ -667,6 +542,21 @@
     const escapeHtml = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
     const calcE1RM = (w, r) => (!w || !r || r < 1) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
     const hasLockedAge = () => Boolean(state.profile?.ageLocked) && Number(state.profile?.age) >= 12 && Number(state.profile?.age) <= 100;
+
+    function formatAuthError(err, fallback) {
+      const code = err?.code || "";
+      const map = {
+        "auth/unauthorized-domain": "Domínio não autorizado no Firebase Auth. Adicione este domínio em Authentication > Settings.",
+        "auth/operation-not-allowed": "Método de login desativado no Firebase Console.",
+        "auth/invalid-credential": "E-mail ou senha inválidos.",
+        "auth/user-not-found": "Conta não encontrada.",
+        "auth/wrong-password": "Senha incorreta.",
+        "auth/email-already-in-use": "Esse e-mail já tem conta.",
+        "auth/network-request-failed": "Falha de rede ao falar com o Firebase (verifique bloqueador/DNS).",
+        "auth/popup-blocked": "O Chrome bloqueou o pop-up do Google."
+      };
+      return map[code] || err?.message || fallback;
+    }
 
     function notify(msg, type = "info") {
       const stack = document.getElementById("toastStack");
@@ -679,12 +569,40 @@
     }
 
     function ensureAuthReady() {
-      if (fbAuth && fbDb) return true;
+      if (fbAuth && fbDb && fb) return true;
       setAuthMsg(fbInitError ? `Firebase indisponível: ${fbInitError}` : "Firebase ainda não inicializou. Recarregue a página.");
       return false;
     }
 
-    /* Apex Picker Sheet */
+    async function loadFirebaseModules() {
+      const bases = [
+        {
+          app: "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+          auth: "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+          fs: "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        },
+        {
+          app: "https://esm.sh/firebase@10.12.2/app",
+          auth: "https://esm.sh/firebase@10.12.2/auth",
+          fs: "https://esm.sh/firebase@10.12.2/firestore"
+        }
+      ];
+      let lastErr = null;
+      for (const b of bases) {
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import(b.app),
+            import(b.auth),
+            import(b.fs)
+          ]);
+          return { appMod, authMod, fsMod };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Falha ao carregar módulos do Firebase.");
+    }
+
     function openApexPicker({ title, options, currentValue, onSelect }) {
       pickerCallback = onSelect;
       document.getElementById("apexPickerTitle").textContent = title || "Escolher";
@@ -721,14 +639,10 @@
         title: "Exercício (1RM est.)",
         options: keys.map(k => ({ value: k, label: k })),
         currentValue: selectedExerciseChartKey,
-        onSelect: (val) => {
-          selectedExerciseChartKey = val;
-          renderCharts();
-        }
+        onSelect: (val) => { selectedExerciseChartKey = val; renderCharts(); }
       });
     });
 
-    /* Cursor halter */
     (function initCursor() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -749,7 +663,6 @@
       })();
     })();
 
-    /* Brasa discreta */
     (function initEmbers() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const canvas = document.getElementById("emberCanvas");
@@ -789,9 +702,9 @@
 
     async function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (fbDb && currentUser) {
+      if (fbDb && currentUser && fb) {
         try {
-          await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
+          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
           setSyncBadge("Nuvem sincronizada");
         } catch { setSyncBadge("Offline (local)"); }
       }
@@ -881,19 +794,14 @@
         persistState(); renderAll(); notify("Exemplo carregado para testar os gráficos.");
       }
       else if (act === "pick-set-kind") {
-        const ei = Number(actBtn.dataset.ei);
-        const si = Number(actBtn.dataset.si);
+        const ei = Number(actBtn.dataset.ei), si = Number(actBtn.dataset.si);
         const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
         if (!ex) return;
         openApexPicker({
           title: `Tipo de série — ${ex.name}`,
           options: SET_KIND_OPTIONS,
           currentValue: ex.sets[si].kind,
-          onSelect: (val) => {
-            ex.sets[si].kind = val;
-            persistState();
-            renderWorkout();
-          }
+          onSelect: (val) => { ex.sets[si].kind = val; persistState(); renderWorkout(); }
         });
       }
       else if (act === "open-video") openVideoModal(actBtn.dataset.exercise || "");
@@ -935,39 +843,39 @@
       else if (act === "google-login") {
         if (!ensureAuthReady()) return;
         try {
-          await signInWithPopup(fbAuth, new GoogleAuthProvider());
+          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+          await fb.authMod.signInWithPopup(fbAuth, new fb.authMod.GoogleAuthProvider());
           closeModal("authModal");
         } catch (err) {
-          setAuthMsg(err?.message || "Falha no login Google.");
+          setAuthMsg(formatAuthError(err, "Falha no login Google."));
         }
       }
       else if (act === "email-register") {
         if (!ensureAuthReady()) return;
-        const email = document.getElementById("authEmail").value;
+        const email = document.getElementById("authEmail").value.trim();
         const pass = document.getElementById("authPassword").value;
         const age = Number(document.getElementById("authAge").value);
         if (!age || age < 12 || age > 100) return setAuthMsg("Indique uma idade entre 12 e 100.");
         try {
-          const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
-          state.profile.age = age;
-          state.profile.ageLocked = true;
-          await setDoc(doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
+          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+          const cred = await fb.authMod.createUserWithEmailAndPassword(fbAuth, email, pass);
+          state.profile.age = age; state.profile.ageLocked = true;
+          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           closeModal("authModal");
         } catch (err) {
-          setAuthMsg(err?.message || "Falha ao criar conta.");
+          setAuthMsg(formatAuthError(err, "Falha ao criar conta."));
         }
       }
       else if (act === "logout") {
-        if (fbAuth) await signOut(fbAuth);
+        if (fbAuth && fb) await fb.authMod.signOut(fbAuth);
         document.getElementById("ageGateModal").classList.add("hidden");
         closeModal("authModal");
       }
     });
 
     document.getElementById("importBackupInput").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
+      const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
         try {
@@ -1021,18 +929,10 @@
       const setsCount = level === "iniciante" ? 3 : 4;
       const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
       const templates = [
-        { name: "Treino A — Peito e tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Supino reto", compound: true }, { name: "Supino inclinado", compound: true }, { name: "Crucifixo na polia", compound: false }, { name: "Tríceps corda", compound: false }
-        ]},
-        { name: "Treino B — Costas e bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Puxada frontal", compound: true }, { name: "Remada curvada", compound: true }, { name: "Remada baixa", compound: false }, { name: "Rosca direta", compound: false }
-        ]},
-        { name: "Treino C — Pernas", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Agachamento livre", compound: true }, { name: "Leg press 45°", compound: true }, { name: "Cadeira extensora", compound: false }, { name: "Mesa flexora", compound: false }
-        ]},
-        { name: "Treino D — Ombros", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [
-          { name: "Desenvolvimento militar", compound: true }, { name: "Elevação lateral", compound: false }, { name: "Crucifixo inverso", compound: false }
-        ]}
+        { name: "Treino A — Peito e tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Supino reto", compound: true }, { name: "Supino inclinado", compound: true }, { name: "Crucifixo na polia", compound: false }, { name: "Tríceps corda", compound: false }] },
+        { name: "Treino B — Costas e bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Puxada frontal", compound: true }, { name: "Remada curvada", compound: true }, { name: "Remada baixa", compound: false }, { name: "Rosca direta", compound: false }] },
+        { name: "Treino C — Pernas", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Agachamento livre", compound: true }, { name: "Leg press 45°", compound: true }, { name: "Cadeira extensora", compound: false }, { name: "Mesa flexora", compound: false }] },
+        { name: "Treino D — Ombros", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Desenvolvimento militar", compound: true }, { name: "Elevação lateral", compound: false }, { name: "Crucifixo inverso", compound: false }] }
       ];
       return templates.slice(0, Number(days)).map(t => ({
         name: t.name, img: t.img,
@@ -1050,9 +950,7 @@
       persistState(); renderWorkout(); notify("Planilha gerada.");
     });
 
-    function getSetKindLabel(kind) {
-      return SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal";
-    }
+    function getSetKindLabel(kind) { return SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal"; }
 
     function renderWorkout() {
       const tabsEl = document.getElementById("workoutSplitTabs"), contEl = document.getElementById("workoutExercisesContainer"), alertsEl = document.getElementById("plateauAlertsBox");
@@ -1092,15 +990,11 @@
                   </button>
                 </div>
               </div>
-
               <details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
                 <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
-                <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">
-                  ${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}
-                </ol>
+                <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol>
                 <p class="mt-2 text-[11px] font-mono text-[#7D8994]">Arquivo: ${VIDEO_BASE_PATH}${escapeHtml(info.videoFile)}</p>
               </details>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" />
                 <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste de banco/pegada" class="py-1.5 px-2.5" />
@@ -1250,36 +1144,41 @@
       mk("exerciseChart", "line", series.map((_, i) => `#${i + 1}`), series, "1RM est.");
     }
 
-    function initFirebase() {
+    async function initFirebase() {
+      setAuthMsg("A inicializar o Firebase...");
       try {
         if (!DEFAULT_FB_CONFIG?.apiKey || !DEFAULT_FB_CONFIG?.projectId) {
           throw new Error("Configuração do Firebase incompleta.");
         }
-        fbApp = initializeApp(DEFAULT_FB_CONFIG);
-        fbAuth = getAuth(fbApp);
-        fbDb = getFirestore(fbApp);
+        fb = await loadFirebaseModules();
+        const { appMod, authMod, fsMod } = fb;
+        fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(DEFAULT_FB_CONFIG);
+        fbAuth = authMod.getAuth(fbApp);
+        fbDb = fsMod.getFirestore(fbApp);
         fbInitError = "";
+        setAuthMsg("");
 
-        onAuthStateChanged(fbAuth, async (user) => {
+        authMod.onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
           updateAuthUI();
           if (user) {
             setSyncBadge("Nuvem ligada");
-            const snap = await getDoc(doc(fbDb, "apex_academy_users", user.uid));
-            if (snap.exists()) {
-              state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-            }
+            try {
+              const snap = await fsMod.getDoc(fsMod.doc(fbDb, "apex_academy_users", user.uid));
+              if (snap.exists()) {
+                state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+              }
+            } catch { setSyncBadge("Nuvem (leitura pendente)"); }
             if (!hasLockedAge()) openModal("ageGateModal");
             else document.getElementById("ageGateModal").classList.add("hidden");
           }
           subscribeFeedRealtime();
         });
       } catch (err) {
-        fbAuth = null;
-        fbDb = null;
-        fbInitError = err?.message || "Falha ao iniciar Firebase";
+        fb = null; fbAuth = null; fbDb = null;
+        fbInitError = formatAuthError(err, "Falha ao iniciar Firebase");
         setSyncBadge("Modo local");
         setAuthMsg(`Erro ao iniciar: ${fbInitError}`);
       }
@@ -1296,22 +1195,25 @@
       updateAgeBadge();
     }
     const setAuthMsg = (m) => { document.getElementById("authFeedback").textContent = m; };
+
     document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!ensureAuthReady()) return;
       try {
-        await signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value, document.getElementById("authPassword").value);
+        await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+        await fb.authMod.signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value);
         closeModal("authModal");
       } catch (err) {
-        setAuthMsg(err?.message || "Falha ao entrar.");
+        setAuthMsg(formatAuthError(err, "Falha ao entrar."));
       }
     });
+
     document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!ensureAuthReady() || !currentUser) return;
       const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return;
       state.profile.age = age; state.profile.ageLocked = true;
-      await setDoc(doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
+      await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden");
     });
 
@@ -1321,21 +1223,28 @@
     });
 
     document.getElementById("feedForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!fbDb || !currentUser) return notify("Faça login para publicar.", "warn");
+      e.preventDefault(); if (!fbDb || !currentUser || !fb) return notify("Faça login para publicar.", "warn");
       if (!hasLockedAge()) return openModal("ageGateModal");
       const text = document.getElementById("postText").value.trim(); if (!text) return;
-      await addDoc(collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: serverTimestamp() });
+      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: fb.fsMod.serverTimestamp() });
       pendingPostImage = null; e.target.reset(); document.getElementById("postImgPreview").classList.add("hidden"); notify("Publicação enviada.");
     });
 
-    async function togglePostLike(id) { if (!currentUser || !fbDb) return; const ref = doc(fbDb, "apex_academy_posts", id); const snap = await getDoc(ref); if (!snap.exists()) return; const liked = (snap.data().likedBy||[]).includes(currentUser.uid); await updateDoc(ref, { likedBy: liked?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 }); }
-    const deletePost = (id) => currentUser && fbDb && deleteDoc(doc(fbDb, "apex_academy_posts", id));
-    const deleteComment = (pid, cid) => currentUser && fbDb && deleteDoc(doc(fbDb, "apex_academy_posts", pid, "comments", cid));
+    async function togglePostLike(id) {
+      if (!currentUser || !fbDb || !fb) return;
+      const ref = fb.fsMod.doc(fbDb, "apex_academy_posts", id);
+      const snap = await fb.fsMod.getDoc(ref); if (!snap.exists()) return;
+      const liked = (snap.data().likedBy||[]).includes(currentUser.uid);
+      await fb.fsMod.updateDoc(ref, { likedBy: liked?fb.fsMod.arrayRemove(currentUser.uid):fb.fsMod.arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 });
+    }
+    const deletePost = (id) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", id));
+    const deleteComment = (pid, cid) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", pid, "comments", cid));
 
     function openCommentsModal(postId) {
-      if (!fbDb) return; activeCommentPostId = postId; openModal("commentsModal");
+      if (!fbDb || !fb) return; activeCommentPostId = postId; openModal("commentsModal");
       if (unsubscribeModalComments) unsubscribeModalComments();
-      unsubscribeModalComments = onSnapshot(query(collection(fbDb, "apex_academy_posts", postId, "comments"), orderBy("createdAt", "asc")), (snap) => {
+      const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts", postId, "comments"), fb.fsMod.orderBy("createdAt", "asc"));
+      unsubscribeModalComments = fb.fsMod.onSnapshot(q, (snap) => {
         document.getElementById("commentsModalCount").textContent = `${snap.size} comentários`;
         document.getElementById("commentsModalList").innerHTML = snap.docs.map(d => { const cd = d.data(); return `<div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex justify-between text-xs"><div><p class="font-semibold silver-text">${escapeHtml(cd.authorName||"Atleta")}</p><p>${escapeHtml(cd.text||"")}</p></div>${currentUser && cd.authorUid === currentUser.uid ? `<button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div>`; }).join("");
         lucide.createIcons();
@@ -1343,15 +1252,16 @@
     }
 
     document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb) return;
+      e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb || !fb) return;
       const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return;
-      await addDoc(collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: serverTimestamp() });
+      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: fb.fsMod.serverTimestamp() });
       inp.value = "";
     });
 
     function subscribeFeedRealtime() {
-      if (!fbDb) return; if (unsubscribeFeed) unsubscribeFeed();
-      unsubscribeFeed = onSnapshot(query(collection(fbDb, "apex_academy_posts"), orderBy("createdAt", "desc")), (snap) => {
+      if (!fbDb || !fb) return; if (unsubscribeFeed) unsubscribeFeed();
+      const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts"), fb.fsMod.orderBy("createdAt", "desc"));
+      unsubscribeFeed = fb.fsMod.onSnapshot(q, (snap) => {
         latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         document.getElementById("feedPostsContainer").innerHTML = latestPosts.length ? latestPosts.map(p => `<article class="card p-5 space-y-3"><div class="flex justify-between"><div><p class="font-bold text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p></div>${currentUser && p.authorUid === currentUser.uid ? `<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div><p class="text-sm">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Publicação" />` : ""}<div class="flex gap-2"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Comentários</button></div></article>`).join("") : `<p class="text-center text-[#7D8994] py-6">Sem publicações.</p>`;
         lucide.createIcons();
