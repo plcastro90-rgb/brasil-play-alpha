@@ -9,6 +9,29 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="style.css?v=13" />
+
+  <style>
+    @keyframes apexPressRep {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(30px); }
+    }
+    @keyframes apexPullRep {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(28px); }
+    }
+    @keyframes apexSquatRep {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(24px); }
+    }
+    @keyframes apexRaiseRep {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(-28deg); }
+    }
+    .apex-anim-press { animation: apexPressRep 2.4s ease-in-out infinite; }
+    .apex-anim-pull  { animation: apexPullRep  2.3s ease-in-out infinite; }
+    .apex-anim-squat { animation: apexSquatRep 2.6s ease-in-out infinite; }
+    .apex-anim-raise { animation: apexRaiseRep 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  </style>
 </head>
 <body class="min-h-screen overflow-x-hidden md:flex">
 
@@ -185,7 +208,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registro</h2>
-            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, vídeos locais e RPE.</p>
+            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, animação em código e RPE.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm"><i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo foco</button>
@@ -393,14 +416,12 @@
     <div class="card w-full max-w-xl p-5 space-y-4 relative modal-panel">
       <button type="button" data-close-modal="videoModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div>
-        <p class="text-[11px] font-mono silver-text uppercase">Referência de execução</p>
+        <p class="text-[11px] font-mono silver-text uppercase">Execução em código (SVG)</p>
         <h3 id="videoModalTitle" class="text-lg font-extrabold text-[#F1F5F8] text-left">Exercício</h3>
         <p id="videoModalMeta" class="text-xs text-[#9AA6B2]"></p>
       </div>
-      <div class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video flex items-center justify-center">
-        <video id="exerciseVideoPlayer" controls playsinline preload="metadata" class="w-full h-full object-contain"></video>
-      </div>
-      <p id="videoModalFallback" class="text-xs text-[#9AA6B2] font-mono"></p>
+      <div id="exerciseSvgStage" class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video flex items-center justify-center p-3"></div>
+      <ol id="videoModalSteps" class="space-y-1.5 text-xs text-[#9AA6B2] list-decimal list-inside bg-[#0B0D0F] border border-[#2A3035] rounded-xl p-3.5"></ol>
     </div>
   </div>
 
@@ -479,7 +500,6 @@
 
   <script type="module">
     const STORAGE_KEY = "apex_academy_state_v7";
-    const VIDEO_BASE_PATH = "videos/";
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
       authDomain: "login-academia-d60cb.firebaseapp.com",
@@ -497,22 +517,75 @@
       { value: "failure", label: "Falha" }
     ];
 
+    const GROUP_SVG = {
+      peito: `
+        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação peito">
+          <rect x="35" y="138" width="250" height="8" rx="4" fill="#2A3035" />
+          <rect x="65" y="118" width="150" height="20" rx="5" fill="#181C20" stroke="#94A3B8" />
+          <circle cx="155" cy="107" r="11" fill="#CBD5E1" />
+          <path d="M122 121 L198 121" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+          <g class="apex-anim-press">
+            <line x1="60" y1="66" x2="260" y2="66" stroke="#F1F5F8" stroke-width="5" stroke-linecap="round" />
+            <rect x="74" y="48" width="12" height="36" rx="2" fill="#94A3B8" />
+            <rect x="234" y="48" width="12" height="36" rx="2" fill="#94A3B8" />
+          </g>
+        </svg>`,
+      costas: `
+        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação costas">
+          <line x1="160" y1="16" x2="160" y2="42" stroke="#64748B" stroke-width="4" />
+          <rect x="130" y="118" width="60" height="28" rx="6" fill="#181C20" stroke="#94A3B8" />
+          <circle cx="160" cy="96" r="11" fill="#CBD5E1" />
+          <path d="M142 120 L178 120" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+          <g class="apex-anim-pull">
+            <line x1="85" y1="44" x2="235" y2="44" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
+            <line x1="115" y1="44" x2="132" y2="95" stroke="#94A3B8" stroke-width="4" />
+            <line x1="205" y1="44" x2="188" y2="95" stroke="#94A3B8" stroke-width="4" />
+          </g>
+        </svg>`,
+      pernas: `
+        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação pernas">
+          <line x1="24" y1="156" x2="296" y2="156" stroke="#2A3035" stroke-width="6" />
+          <g class="apex-anim-squat">
+            <circle cx="160" cy="56" r="11" fill="#CBD5E1" />
+            <line x1="160" y1="68" x2="160" y2="112" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+            <line x1="85" y1="74" x2="235" y2="74" stroke="#F1F5F8" stroke-width="5" stroke-linecap="round" />
+            <rect x="96" y="56" width="12" height="36" rx="2" fill="#94A3B8" />
+            <rect x="212" y="56" width="12" height="36" rx="2" fill="#94A3B8" />
+          </g>
+          <path d="M160 112 L130 154 M160 112 L190 154" stroke="#94A3B8" stroke-width="8" stroke-linecap="round" />
+        </svg>`,
+      ombros: `
+        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação ombros">
+          <line x1="24" y1="156" x2="296" y2="156" stroke="#2A3035" stroke-width="6" />
+          <circle cx="160" cy="64" r="11" fill="#CBD5E1" />
+          <line x1="160" y1="76" x2="160" y2="132" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+          <line x1="160" y1="132" x2="142" y2="155" stroke="#94A3B8" stroke-width="7" stroke-linecap="round" />
+          <line x1="160" y1="132" x2="178" y2="155" stroke="#94A3B8" stroke-width="7" stroke-linecap="round" />
+          <g class="apex-anim-raise">
+            <line x1="145" y1="88" x2="88" y2="112" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
+            <circle cx="84" cy="114" r="7" fill="#CBD5E1" />
+            <line x1="175" y1="88" x2="232" y2="112" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
+            <circle cx="236" cy="114" r="7" fill="#CBD5E1" />
+          </g>
+        </svg>`
+    };
+
     const EXERCISE_CATALOG = {
-      "Supino reto": { machine: "Barra olímpica + banco reto", videoFile: "supino-reto.mp4", steps: ["Retraia e deprima as escápulas firmes no banco; pés plantados no chão.", "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.", "Empurre em leve diagonal para trás até quase travar os cotovelos."] },
-      "Supino inclinado": { machine: "Banco inclinado 30° + barra ou halteres", videoFile: "supino-inclinado.mp4", steps: ["Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.", "Desça controlando na região clavicular com cotovelos a ~45° do tronco.", "Suba mantendo peito alto e lombar com curvatura natural."] },
-      "Crucifixo na polia": { machine: "Cross-over / polia dupla (altura média)", videoFile: "crucifixo-polia.mp4", steps: ["Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.", "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.", "Feche contraindo o centro do peito por 1 segundo."] },
-      "Tríceps corda": { machine: "Polia alta + acessório corda", videoFile: "triceps-corda.mp4", steps: ["Cotovelos colados nas costelas; tronco levemente inclinado à frente.", "Estenda o cotovelo e abra as pontas da corda no final.", "Retorne controlando até 90° sem subir os ombros."] },
-      "Puxada frontal": { machine: "Pulley alto / máquina de puxada", videoFile: "puxada-frontal.mp4", steps: ["Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.", "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.", "Suba controlando até estender quase por completo a dorsal."] },
-      "Remada curvada": { machine: "Barra olímpica ou máquina articulada", videoFile: "remada-curvada.mp4", steps: ["Quadril encaixado, coluna neutra (~30–45°); abdômen firme.", "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.", "Desça sem arredondar a lombar."] },
-      "Remada baixa": { machine: "Máquina de remada sentada / triângulo", videoFile: "remada-baixa.mp4", steps: ["Peito alto e joelhos levemente destravados para não compensar no tronco.", "Puxe o cabo até o abdômen segurando 1s no pico de contração.", "Alongue a dorsal à frente sem perder o encaixe."] },
-      "Rosca direta": { machine: "Barra W ou reta / cabo baixo", videoFile: "rosca-direta.mp4", steps: ["Cotovelos fixos ao lado do corpo; evite balançar o quadril.", "Suba supinando o punho até o pico sem perder tensão.", "Desça em 2–3 segundos até extensão quase total."] },
-      "Agachamento livre": { machine: "Rack de agachamento + barra olímpica", videoFile: "agachamento-livre.mp4", steps: ["Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.", "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.", "Suba empurrando o chão sem tirar calcanhares ou perder o core."] },
-      "Leg press 45°": { machine: "Leg press inclinado 45°", videoFile: "leg-press-45.mp4", steps: ["Lombar e glúteos colados no encosto durante todo o curso.", "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).", "Empurre sem travar violentamente os joelhos."] },
-      "Cadeira extensora": { machine: "Máquina extensora de quadríceps", videoFile: "cadeira-extensora.mp4", steps: ["Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.", "Estenda até contrair forte o quadríceps; segure 1s.", "Desça lento sem bater os pesos."] },
-      "Mesa flexora": { machine: "Mesa flexora deitada ou sentada", videoFile: "mesa-flexora.mp4", steps: ["Quadril pressionado no banco; rolete logo acima do calcanhar.", "Flexione os joelhos ao máximo sem levantar a pelve.", "Retorne controlando o alongamento posterior."] },
-      "Desenvolvimento militar": { machine: "Barra livre, Smith ou máquina de ombros", videoFile: "desenvolvimento-militar.mp4", steps: ["Glúteos e abdômen contraídos; evite hiperextender a lombar.", "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.", "Desça até o queixo/clavícula com controle."] },
-      "Elevação lateral": { machine: "Halteres ou polia baixa", videoFile: "elevacao-lateral.mp4", steps: ["Leve inclinação do tronco e cotovelo levemente dobrado.", "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).", "Desça segurando o peso na descida."] },
-      "Crucifixo inverso": { machine: "Peck deck invertido / voador dorsal", videoFile: "crucifixo-inverso.mp4", steps: ["Peito apoiado no encosto; pegada neutra ou pronada.", "Abra o movimento focando em posterior de deltoide e romboides.", "Retorne sem perder a tensão."] }
+      "Supino reto": { group: "peito", machine: "Barra olímpica + banco reto", steps: ["Retraia e deprima as escápulas firmes no banco; pés plantados no chão.", "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.", "Empurre em leve diagonal para trás até quase travar os cotovelos."] },
+      "Supino inclinado": { group: "peito", machine: "Banco inclinado 30° + barra ou halteres", steps: ["Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.", "Desça controlando na região clavicular com cotovelos a ~45° do tronco.", "Suba mantendo peito alto e lombar com curvatura natural."] },
+      "Crucifixo na polia": { group: "peito", machine: "Cross-over / polia dupla (altura média)", steps: ["Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.", "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.", "Feche contraindo o centro do peito por 1 segundo."] },
+      "Tríceps corda": { group: "peito", machine: "Polia alta + acessório corda", steps: ["Cotovelos colados nas costelas; tronco levemente inclinado à frente.", "Estenda o cotovelo e abra as pontas da corda no final.", "Retorne controlando até 90° sem subir os ombros."] },
+      "Puxada frontal": { group: "costas", machine: "Pulley alto / máquina de puxada", steps: ["Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.", "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.", "Suba controlando até estender quase por completo a dorsal."] },
+      "Remada curvada": { group: "costas", machine: "Barra olímpica ou máquina articulada", steps: ["Quadril encaixado, coluna neutra (~30–45°); abdômen firme.", "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.", "Desça sem arredondar a lombar."] },
+      "Remada baixa": { group: "costas", machine: "Máquina de remada sentada / triângulo", steps: ["Peito alto e joelhos levemente destravados para não compensar no tronco.", "Puxe o cabo até o abdômen segurando 1s no pico de contração.", "Alongue a dorsal à frente sem perder o encaixe."] },
+      "Rosca direta": { group: "costas", machine: "Barra W ou reta / cabo baixo", steps: ["Cotovelos fixos ao lado do corpo; evite balançar o quadril.", "Suba supinando o punho até o pico sem perder tensão.", "Desça em 2–3 segundos até extensão quase total."] },
+      "Agachamento livre": { group: "pernas", machine: "Rack de agachamento + barra olímpica", steps: ["Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.", "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.", "Suba empurrando o chão sem tirar calcanhares ou perder o core."] },
+      "Leg press 45°": { group: "pernas", machine: "Leg press inclinado 45°", steps: ["Lombar e glúteos colados no encosto durante todo o curso.", "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).", "Empurre sem travar violentamente os joelhos."] },
+      "Cadeira extensora": { group: "pernas", machine: "Máquina extensora de quadríceps", steps: ["Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.", "Estenda até contrair forte o quadríceps; segure 1s.", "Desça lento sem bater os pesos."] },
+      "Mesa flexora": { group: "pernas", machine: "Mesa flexora deitada ou sentada", steps: ["Quadril pressionado no banco; rolete logo acima do calcanhar.", "Flexione os joelhos ao máximo sem levantar a pelve.", "Retorne controlando o alongamento posterior."] },
+      "Desenvolvimento militar": { group: "ombros", machine: "Barra livre, Smith ou máquina de ombros", steps: ["Glúteos e abdômen contraídos; evite hiperextender a lombar.", "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.", "Desça até o queixo/clavícula com controle."] },
+      "Elevação lateral": { group: "ombros", machine: "Halteres ou polia baixa", steps: ["Leve inclinação do tronco e cotovelo levemente dobrado.", "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).", "Desça segurando o peso na descida."] },
+      "Crucifixo inverso": { group: "ombros", machine: "Peck deck invertido / voador dorsal", steps: ["Peito apoiado no encosto; pegada neutra ou pronada.", "Abra o movimento focando em posterior de deltoide e romboides.", "Retorne sem perder a tensão."] }
     };
 
     const defaultState = {
@@ -729,24 +802,17 @@
       const el = document.getElementById(id);
       if (!el) return;
       if (id === "apexPickerModal") pickerCallback = null;
-      if (id === "videoModal") {
-        const vid = document.getElementById("exerciseVideoPlayer");
-        if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
-      }
       el.classList.remove("modal-open");
       setTimeout(() => el.classList.add("hidden"), 180);
       if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
     }
 
     function openVideoModal(exerciseName) {
-      const meta = EXERCISE_CATALOG[exerciseName] || {};
-      const file = meta.videoFile || `${exerciseName.toLowerCase().replace(/\s+/g, "-")}.mp4`;
-      const src = `${VIDEO_BASE_PATH}${file}`;
+      const meta = EXERCISE_CATALOG[exerciseName] || { group: "peito", machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
       document.getElementById("videoModalTitle").textContent = exerciseName;
-      document.getElementById("videoModalMeta").textContent = meta.machine || "Equipamento livre";
-      document.getElementById("videoModalFallback").textContent = `Arquivo esperado no repo: ${src}`;
-      const vid = document.getElementById("exerciseVideoPlayer");
-      vid.src = src;
+      document.getElementById("videoModalMeta").textContent = `${meta.machine} • Padrão: ${meta.group.toUpperCase()}`;
+      document.getElementById("exerciseSvgStage").innerHTML = GROUP_SVG[meta.group] || GROUP_SVG.peito;
+      document.getElementById("videoModalSteps").innerHTML = meta.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("");
       openModal("videoModal");
     }
 
@@ -974,7 +1040,7 @@
           const bestE1RM = Math.max(0, ...validSets.map(s => calcE1RM(s.weight, s.reps)));
           const avgRpe = validSets.length ? validSets.reduce((a, s) => a + (s.rpe || 8), 0) / validSets.length : 8;
           const tip = avgRpe <= 7 ? "Sugestão: +2,5 kg" : avgRpe >= 9.5 ? "Sugestão: manter" : "Sugestão: +1–2 reps";
-          const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", videoFile: `${ex.name.toLowerCase().replace(/\s+/g, "-")}.mp4`, steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
+          const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
           return `
             <div class="card p-5 space-y-3.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
@@ -986,14 +1052,13 @@
                   <span class="text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span>
                   <span class="badge-silver">${tip}</span>
                   <button type="button" data-action="open-video" data-exercise="${escapeHtml(ex.name)}" class="btn-secondary text-[11px] py-1 px-2.5">
-                    <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Vídeo
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i> Animação
                   </button>
                 </div>
               </div>
               <details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
                 <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
                 <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol>
-                <p class="mt-2 text-[11px] font-mono text-[#7D8994]">Arquivo: ${VIDEO_BASE_PATH}${escapeHtml(info.videoFile)}</p>
               </details>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" />
