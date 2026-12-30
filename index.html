@@ -9,29 +9,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="style.css?v=13" />
-
-  <style>
-    @keyframes apexPressRep {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(30px); }
-    }
-    @keyframes apexPullRep {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(28px); }
-    }
-    @keyframes apexSquatRep {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(24px); }
-    }
-    @keyframes apexRaiseRep {
-      0%, 100% { transform: rotate(0deg); }
-      50%      { transform: rotate(-28deg); }
-    }
-    .apex-anim-press { animation: apexPressRep 2.4s ease-in-out infinite; }
-    .apex-anim-pull  { animation: apexPullRep  2.3s ease-in-out infinite; }
-    .apex-anim-squat { animation: apexSquatRep 2.6s ease-in-out infinite; }
-    .apex-anim-raise { animation: apexRaiseRep 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
-  </style>
 </head>
 <body class="min-h-screen overflow-x-hidden md:flex">
 
@@ -208,7 +185,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registro</h2>
-            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, animação em código e RPE.</p>
+            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, motor Canvas IK e RPE.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm"><i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo foco</button>
@@ -411,16 +388,31 @@
     </div>
   </div>
 
-  <!-- MODAIS -->
+  <!-- MODAL DE EXECUÇÃO (MOTOR CANVAS IK) -->
   <div id="videoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="card w-full max-w-xl p-5 space-y-4 relative modal-panel">
-      <button type="button" data-close-modal="videoModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
-      <div>
-        <p class="text-[11px] font-mono silver-text uppercase">Execução em código (SVG)</p>
-        <h3 id="videoModalTitle" class="text-lg font-extrabold text-[#F1F5F8] text-left">Exercício</h3>
-        <p id="videoModalMeta" class="text-xs text-[#9AA6B2]"></p>
+    <div class="card w-full max-w-2xl p-5 space-y-4 relative modal-panel">
+      <button type="button" data-close-modal="videoModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex flex-wrap items-end justify-between gap-2 pr-8">
+        <div>
+          <p class="text-[11px] font-mono silver-text uppercase">Motor Canvas IK • Sem mídia externa</p>
+          <h3 id="videoModalTitle" class="text-lg font-extrabold text-[#F1F5F8] text-left">Exercício</h3>
+          <p id="videoModalMeta" class="text-xs text-[#9AA6B2]"></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="animToggleBtn" class="btn-secondary text-xs py-1.5 px-3">Pausar</button>
+          <button type="button" data-anim-speed="0.5" class="btn-secondary text-xs py-1.5 px-2.5 font-mono">0.5x</button>
+          <button type="button" data-anim-speed="1" class="btn-primary text-xs py-1.5 px-2.5 font-mono">1x</button>
+          <button type="button" data-anim-speed="1.5" class="btn-secondary text-xs py-1.5 px-2.5 font-mono">1.5x</button>
+        </div>
       </div>
-      <div id="exerciseSvgStage" class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video flex items-center justify-center p-3"></div>
+
+      <div class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video relative">
+        <canvas id="exerciseAnimCanvas" class="w-full h-full block"></canvas>
+      </div>
+
       <ol id="videoModalSteps" class="space-y-1.5 text-xs text-[#9AA6B2] list-decimal list-inside bg-[#0B0D0F] border border-[#2A3035] rounded-xl p-3.5"></ol>
     </div>
   </div>
@@ -498,6 +490,286 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const EXERCISE_MOTION = {
+        "Supino reto": { mode: "bench", accent: "#E2E8F0", cycle: 3.4 },
+        "Supino inclinado": { mode: "incline", accent: "#CBD5E1", cycle: 3.4 },
+        "Crucifixo na polia": { mode: "fly", accent: "#94A3B8", cycle: 3.2 },
+        "Tríceps corda": { mode: "pushdown", accent: "#F1F5F8", cycle: 2.8 },
+        "Puxada frontal": { mode: "pulldown", accent: "#E2E8F0", cycle: 3.2 },
+        "Remada curvada": { mode: "row", accent: "#CBD5E1", cycle: 3.3 },
+        "Remada baixa": { mode: "cableRow", accent: "#94A3B8", cycle: 3.1 },
+        "Rosca direta": { mode: "curl", accent: "#F1F5F8", cycle: 2.9 },
+        "Agachamento livre": { mode: "squat", accent: "#E2E8F0", cycle: 3.8 },
+        "Leg press 45°": { mode: "legpress", accent: "#CBD5E1", cycle: 3.4 },
+        "Cadeira extensora": { mode: "extension", accent: "#94A3B8", cycle: 2.8 },
+        "Mesa flexora": { mode: "curlLeg", accent: "#F1F5F8", cycle: 3.0 },
+        "Desenvolvimento militar": { mode: "ohp", accent: "#E2E8F0", cycle: 3.4 },
+        "Elevação lateral": { mode: "raise", accent: "#CBD5E1", cycle: 3.0 },
+        "Crucifixo inverso": { mode: "reverseFly", accent: "#94A3B8", cycle: 3.1 }
+      };
+
+      let rafId = null;
+      let paused = false;
+      let speed = 1;
+      let simTime = 0;
+      let lastTs = 0;
+      let activeExercise = "Desenvolvimento militar";
+
+      function solveTwoBoneIK(ax, ay, bx, by, len1, len2, bendDir = 1) {
+        const dx = bx - ax;
+        const dy = by - ay;
+        const dist = Math.max(0.001, Math.min(len1 + len2 - 0.5, Math.hypot(dx, dy)));
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist);
+        const angleA = Math.acos(Math.max(-1, Math.min(1, cosA)));
+        const jAngle = baseAngle + bendDir * angleA;
+        return { x: ax + Math.cos(jAngle) * len1, y: ay + Math.sin(jAngle) * len1 };
+      }
+
+      function easeRep(t) {
+        if (t < 0.45) return 0.5 - 0.5 * Math.cos((t / 0.45) * Math.PI);
+        if (t < 0.58) return 1;
+        const u = (t - 0.58) / 0.42;
+        return 0.5 + 0.5 * Math.cos(u * Math.PI);
+      }
+
+      function drawLimb(ctx, p1, p2, width, color) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPlate(ctx, x, y, h) {
+        ctx.fillStyle = "#94A3B8";
+        ctx.fillRect(x - 6, y - h / 2, 12, h);
+        ctx.strokeStyle = "#F1F5F8";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 6, y - h / 2, 12, h);
+      }
+
+      function drawHud(ctx, w, h, t, cfg, repCount) {
+        const phase = t < 0.45 ? "EXCÊNTRICA (DESCIDA)" : t < 0.58 ? "PICO / CONTROLE" : "CONCÊNTRICA (SUBIDA)";
+        ctx.fillStyle = "rgba(11, 13, 15, 0.78)";
+        ctx.fillRect(14, 14, 215, 44);
+        ctx.strokeStyle = "#2A3035";
+        ctx.strokeRect(14, 14, 215, 44);
+
+        ctx.fillStyle = cfg.accent;
+        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.fillText(phase, 24, 33);
+        ctx.fillStyle = "#9AA6B2";
+        ctx.fillText(`REP #${repCount + 1} • VEL ${speed}x`, 24, 49);
+
+        ctx.fillStyle = "#1E242B";
+        ctx.fillRect(14, h - 10, w - 28, 4);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(14, h - 10, (w - 28) * t, 4);
+      }
+
+      function renderFrame(ts) {
+        const canvas = document.getElementById("exerciseAnimCanvas");
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!paused) simTime += dt * speed;
+
+        const cfg = EXERCISE_MOTION[activeExercise] || { mode: "ohp", accent: "#E2E8F0", cycle: 3.4 };
+        const cyclePos = (simTime % cfg.cycle) / cfg.cycle;
+        const repCount = Math.floor(simTime / cfg.cycle);
+        const k = easeRep(cyclePos);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.lineWidth = 1;
+        for (let x = 24; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 24; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const cx = w * 0.5;
+        const floorY = h * 0.86;
+        ctx.strokeStyle = "#343C44";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(24, floorY); ctx.lineTo(w - 24, floorY); ctx.stroke();
+
+        if (cfg.mode === "bench" || cfg.mode === "incline") {
+          const tilt = cfg.mode === "incline" ? -0.45 : 0;
+          const benchY = h * 0.68;
+          ctx.save();
+          ctx.translate(cx, benchY);
+          ctx.rotate(tilt);
+          ctx.fillStyle = "#181C20";
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 2;
+          ctx.fillRect(-110, 0, 220, 18);
+          ctx.strokeRect(-110, 0, 220, 18);
+          ctx.restore();
+
+          const shoulder = { x: cx - 35, y: benchY - 12 };
+          const head = { x: cx - 88, y: benchY - 22 };
+          const hip = { x: cx + 65, y: benchY - 4 };
+          const hand = { x: cx - 35 + k * 14, y: benchY - 96 + k * 58 };
+          const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 54, 52, -1);
+
+          drawLimb(ctx, hip, shoulder, 18, "#475569");
+          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
+          drawLimb(ctx, elbow, hand, 12, "#CBD5E1");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(hand.x - 85, hand.y); ctx.lineTo(hand.x + 85, hand.y); ctx.stroke();
+          drawPlate(ctx, hand.x - 70, hand.y, 54);
+          drawPlate(ctx, hand.x + 70, hand.y, 54);
+        } else if (cfg.mode === "squat") {
+          const hip = { x: cx, y: floorY - 96 + k * 56 };
+          const shoulder = { x: cx - k * 16, y: hip.y - 68 };
+          const head = { x: shoulder.x - k * 6, y: shoulder.y - 22 };
+          const knee = solveTwoBoneIK(hip.x, hip.y, cx + 18, floorY - 6, 54, 54, 1);
+          const hand = { x: shoulder.x - 16, y: shoulder.y + 16 };
+          const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 34, 34, -1);
+
+          ctx.setLineDash([5, 6]);
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+          ctx.beginPath(); ctx.moveTo(cx - 16, floorY - 164); ctx.lineTo(cx - 16, floorY - 108); ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawLimb(ctx, hip, knee, 18, "#64748B");
+          drawLimb(ctx, knee, { x: cx + 18, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+          drawLimb(ctx, shoulder, elbow, 13, cfg.accent);
+          drawLimb(ctx, elbow, hand, 11, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(shoulder.x - 95, shoulder.y - 6); ctx.lineTo(shoulder.x + 95, shoulder.y - 6); ctx.stroke();
+          drawPlate(ctx, shoulder.x - 80, shoulder.y - 6, 62);
+          drawPlate(ctx, shoulder.x + 80, shoulder.y - 6, 62);
+        } else if (cfg.mode === "pulldown") {
+          const seatY = floorY - 42;
+          const hip = { x: cx, y: seatY };
+          const shoulder = { x: cx, y: seatY - 76 };
+          const head = { x: cx, y: shoulder.y - 24 };
+          const barY = shoulder.y - 98 + k * 96;
+          const hand = { x: cx + 56, y: barY };
+          const elbow = solveTwoBoneIK(shoulder.x + 12, shoulder.y, hand.x, hand.y, 54, 52, 1);
+
+          drawLimb(ctx, hip, { x: cx + 44, y: seatY + 4 }, 16, "#475569");
+          drawLimb(ctx, { x: cx + 44, y: seatY + 4 }, { x: cx + 44, y: floorY - 4 }, 14, "#334155");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
+          drawLimb(ctx, elbow, hand, 12, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx + 56, 0); ctx.lineTo(cx + 56, barY); ctx.stroke();
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(cx - 24, barY); ctx.lineTo(cx + 136, barY); ctx.stroke();
+        } else {
+          const hip = { x: cx, y: floorY - 98 };
+          const shoulder = { x: cx, y: floorY - 172 };
+          const head = { x: cx, y: floorY - 198 };
+
+          const isRaise = cfg.mode === "raise" || cfg.mode === "fly" || cfg.mode === "reverseFly";
+          const spread = isRaise ? (35 + k * 95) : (48 + k * 12);
+          const targetY = isRaise
+            ? (shoulder.y + 52 - k * 56)
+            : (shoulder.y - 12 - k * 78);
+
+          const rHand = { x: cx + spread, y: targetY };
+          const lHand = { x: cx - spread, y: targetY };
+          const rElbow = solveTwoBoneIK(shoulder.x + 14, shoulder.y, rHand.x, rHand.y, 52, 50, isRaise ? -1 : 1);
+          const lElbow = solveTwoBoneIK(shoulder.x - 14, shoulder.y, lHand.x, lHand.y, 52, 50, isRaise ? 1 : -1);
+
+          drawLimb(ctx, hip, { x: cx - 22, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, { x: cx + 22, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+
+          drawLimb(ctx, { x: shoulder.x + 14, y: shoulder.y }, rElbow, 13, cfg.accent);
+          drawLimb(ctx, rElbow, rHand, 11, "#94A3B8");
+          drawLimb(ctx, { x: shoulder.x - 14, y: shoulder.y }, lElbow, 13, cfg.accent);
+          drawLimb(ctx, lElbow, lHand, 11, "#94A3B8");
+
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          if (!isRaise) {
+            ctx.strokeStyle = "#F8FAFC";
+            ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(lHand.x - 42, targetY); ctx.lineTo(rHand.x + 42, targetY); ctx.stroke();
+            drawPlate(ctx, lHand.x - 32, targetY, 52);
+            drawPlate(ctx, rHand.x + 32, targetY, 52);
+          } else {
+            drawPlate(ctx, lHand.x, targetY, 22);
+            drawPlate(ctx, rHand.x, targetY, 22);
+          }
+        }
+
+        drawHud(ctx, w, h, cyclePos, cfg, repCount);
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      window.startExerciseCanvas = function (exerciseName) {
+        activeExercise = exerciseName || "Desenvolvimento militar";
+        paused = false;
+        simTime = 0;
+        lastTs = 0;
+        const btn = document.getElementById("animToggleBtn");
+        if (btn) btn.textContent = "Pausar";
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      window.stopExerciseCanvas = function () {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      };
+
+      document.addEventListener("click", (e) => {
+        if (e.target?.id === "animToggleBtn") {
+          paused = !paused;
+          lastTs = 0;
+          e.target.textContent = paused ? "Retomar" : "Pausar";
+        }
+        const speedBtn = e.target?.closest?.("[data-anim-speed]");
+        if (speedBtn) {
+          speed = Number(speedBtn.dataset.animSpeed) || 1;
+          document.querySelectorAll("[data-anim-speed]").forEach(b => {
+            const active = Number(b.dataset.animSpeed) === speed;
+            b.className = `${active ? "btn-primary" : "btn-secondary"} text-xs py-1.5 px-2.5 font-mono`;
+          });
+        }
+        if (e.target?.closest?.('[data-close-modal="videoModal"]')) {
+          window.stopExerciseCanvas();
+        }
+      });
+    })();
+  </script>
+
   <script type="module">
     const STORAGE_KEY = "apex_academy_state_v7";
     const DEFAULT_FB_CONFIG = {
@@ -516,59 +788,6 @@
       { value: "drop", label: "Drop" },
       { value: "failure", label: "Falha" }
     ];
-
-    const GROUP_SVG = {
-      peito: `
-        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação peito">
-          <rect x="35" y="138" width="250" height="8" rx="4" fill="#2A3035" />
-          <rect x="65" y="118" width="150" height="20" rx="5" fill="#181C20" stroke="#94A3B8" />
-          <circle cx="155" cy="107" r="11" fill="#CBD5E1" />
-          <path d="M122 121 L198 121" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
-          <g class="apex-anim-press">
-            <line x1="60" y1="66" x2="260" y2="66" stroke="#F1F5F8" stroke-width="5" stroke-linecap="round" />
-            <rect x="74" y="48" width="12" height="36" rx="2" fill="#94A3B8" />
-            <rect x="234" y="48" width="12" height="36" rx="2" fill="#94A3B8" />
-          </g>
-        </svg>`,
-      costas: `
-        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação costas">
-          <line x1="160" y1="16" x2="160" y2="42" stroke="#64748B" stroke-width="4" />
-          <rect x="130" y="118" width="60" height="28" rx="6" fill="#181C20" stroke="#94A3B8" />
-          <circle cx="160" cy="96" r="11" fill="#CBD5E1" />
-          <path d="M142 120 L178 120" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
-          <g class="apex-anim-pull">
-            <line x1="85" y1="44" x2="235" y2="44" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
-            <line x1="115" y1="44" x2="132" y2="95" stroke="#94A3B8" stroke-width="4" />
-            <line x1="205" y1="44" x2="188" y2="95" stroke="#94A3B8" stroke-width="4" />
-          </g>
-        </svg>`,
-      pernas: `
-        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação pernas">
-          <line x1="24" y1="156" x2="296" y2="156" stroke="#2A3035" stroke-width="6" />
-          <g class="apex-anim-squat">
-            <circle cx="160" cy="56" r="11" fill="#CBD5E1" />
-            <line x1="160" y1="68" x2="160" y2="112" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
-            <line x1="85" y1="74" x2="235" y2="74" stroke="#F1F5F8" stroke-width="5" stroke-linecap="round" />
-            <rect x="96" y="56" width="12" height="36" rx="2" fill="#94A3B8" />
-            <rect x="212" y="56" width="12" height="36" rx="2" fill="#94A3B8" />
-          </g>
-          <path d="M160 112 L130 154 M160 112 L190 154" stroke="#94A3B8" stroke-width="8" stroke-linecap="round" />
-        </svg>`,
-      ombros: `
-        <svg viewBox="0 0 320 180" class="w-full h-full max-w-md" aria-label="Animação ombros">
-          <line x1="24" y1="156" x2="296" y2="156" stroke="#2A3035" stroke-width="6" />
-          <circle cx="160" cy="64" r="11" fill="#CBD5E1" />
-          <line x1="160" y1="76" x2="160" y2="132" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
-          <line x1="160" y1="132" x2="142" y2="155" stroke="#94A3B8" stroke-width="7" stroke-linecap="round" />
-          <line x1="160" y1="132" x2="178" y2="155" stroke="#94A3B8" stroke-width="7" stroke-linecap="round" />
-          <g class="apex-anim-raise">
-            <line x1="145" y1="88" x2="88" y2="112" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
-            <circle cx="84" cy="114" r="7" fill="#CBD5E1" />
-            <line x1="175" y1="88" x2="232" y2="112" stroke="#F1F5F8" stroke-width="6" stroke-linecap="round" />
-            <circle cx="236" cy="114" r="7" fill="#CBD5E1" />
-          </g>
-        </svg>`
-    };
 
     const EXERCISE_CATALOG = {
       "Supino reto": { group: "peito", machine: "Barra olímpica + banco reto", steps: ["Retraia e deprima as escápulas firmes no banco; pés plantados no chão.", "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.", "Empurre em leve diagonal para trás até quase travar os cotovelos."] },
@@ -802,18 +1021,1557 @@
       const el = document.getElementById(id);
       if (!el) return;
       if (id === "apexPickerModal") pickerCallback = null;
+      if (id === "videoModal" && window.stopExerciseCanvas) window.stopExerciseCanvas();
       el.classList.remove("modal-open");
       setTimeout(() => el.classList.add("hidden"), 180);
       if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
     }
 
     function openVideoModal(exerciseName) {
-      const meta = EXERCISE_CATALOG[exerciseName] || { group: "peito", machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
+      const meta = EXERCISE_CATALOG[exerciseName] || { group: "ombros", machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
       document.getElementById("videoModalTitle").textContent = exerciseName;
       document.getElementById("videoModalMeta").textContent = `${meta.machine} • Padrão: ${meta.group.toUpperCase()}`;
-      document.getElementById("exerciseSvgStage").innerHTML = GROUP_SVG[meta.group] || GROUP_SVG.peito;
       document.getElementById("videoModalSteps").innerHTML = meta.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("");
       openModal("videoModal");
+      if (window.startExerciseCanvas) window.startExerciseCanvas(exerciseName);
+    }
+
+    function switchTab(tab) {
+      const target = document.getElementById(`tab-${tab}`);
+      const current = document.querySelector(".tab-section:not(.hidden)");
+      if (!target || target === current || isSwitchingTab) return;
+      isSwitchingTab = true;
+      const finish = () => {
+        document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
+        target.classList.remove("hidden");
+        requestAnimationFrame(() => target.classList.add("tab-visible"));
+        const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e cópia" };
+        document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
+        document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+        document.querySelectorAll(".nav-mob").forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle("silver-text", active); btn.classList.toggle("font-semibold", active); btn.classList.toggle("text-[#9AA6B2]", !active);
+        });
+        if (tab === "dashboard" || tab === "history") renderCharts();
+        isSwitchingTab = false;
+      };
+      if (current) { current.classList.add("tab-leaving"); setTimeout(finish, 150); } else finish();
+    }
+
+    document.addEventListener("click", async (e) => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) { e.preventDefault(); switchTab(tabBtn.dataset.tab); return; }
+      const openBtn = e.target.closest("[data-open-modal]");
+      if (openBtn) { e.preventDefault(); openModal(openBtn.dataset.openModal); return; }
+      const closeBtn = e.target.closest("[data-close-modal]");
+      if (closeBtn) { e.preventDefault(); closeModal(closeBtn.dataset.closeModal); return; }
+      const actBtn = e.target.closest("[data-action]");
+      if (!actBtn) return;
+      e.preventDefault();
+      const act = actBtn.dataset.action;
+
+      if (act === "seed-demo") {
+        state.sessions = [
+          { date: "22/12", name: "Treino A — Peito", volume: 4820, sets: 16, duration: 60, density: 80 },
+          { date: "24/12", name: "Treino B — Costas", volume: 5310, sets: 17, duration: 65, density: 82 },
+          { date: "27/12", name: "Treino C — Pernas", volume: 6940, sets: 18, duration: 70, density: 99 }
+        ];
+        state.exerciseHistory = { "Supino reto": [78, 84, 90], "Agachamento livre": [105, 112, 120] };
+        persistState(); renderAll(); notify("Exemplo carregado para testar os gráficos.");
+      }
+      else if (act === "pick-set-kind") {
+        const ei = Number(actBtn.dataset.ei), si = Number(actBtn.dataset.si);
+        const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
+        if (!ex) return;
+        openApexPicker({
+          title: `Tipo de série — ${ex.name}`,
+          options: SET_KIND_OPTIONS,
+          currentValue: ex.sets[si].kind,
+          onSelect: (val) => { ex.sets[si].kind = val; persistState(); renderWorkout(); }
+        });
+      }
+      else if (act === "open-video") openVideoModal(actBtn.dataset.exercise || "");
+      else if (act === "open-workout-quiz") { switchTab("workout"); document.getElementById("workoutQuizBox").classList.remove("hidden"); }
+      else if (act === "close-workout-quiz") document.getElementById("workoutQuizBox").classList.add("hidden");
+      else if (act === "open-diet-quiz") { switchTab("diet"); document.getElementById("dietQuizBox").classList.remove("hidden"); }
+      else if (act === "close-diet-quiz") document.getElementById("dietQuizBox").classList.add("hidden");
+      else if (act === "select-split") { state.activeSplit = Number(actBtn.dataset.index) || 0; renderWorkout(); }
+      else if (act === "toggle-focus") { state.focusMode = !state.focusMode; document.body.classList.toggle("focus-mode", state.focusMode); persistState(); notify(state.focusMode ? "Modo foco ligado." : "Modo foco desligado."); }
+      else if (act === "toggle-day-type") { state.dayType = state.dayType === "training" ? "rest" : "training"; persistState(); renderDiet(); renderDashboard(); }
+      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); notify(`+${actBtn.dataset.ml} ml registrados.`); }
+      else if (act === "reset-water") { state.waterMl = 0; persistState(); renderDiet(); }
+      else if (act === "finish-workout") finishWorkoutSession();
+      else if (act === "swap-meal") {
+        const m = state.diet?.meals?.[Number(actBtn.dataset.index)];
+        if (!m) return;
+        m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length;
+        persistState(); renderDiet();
+      }
+      else if (act === "attach-session") {
+        const last = state.sessions[state.sessions.length - 1];
+        if (!last) return notify("Conclua uma sessão primeiro.", "warn");
+        const ta = document.getElementById("postText");
+        ta.value = `${ta.value ? ta.value + " — " : ""}${last.name}: ${last.volume.toLocaleString("pt-BR")} kg em ${last.sets} séries (${last.density} kg/min).`;
+        notify("Resumo do último treino anexado.");
+      }
+      else if (act === "export-backup") {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-copia-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        notify("Cópia JSON exportada.");
+      }
+      else if (act === "toggle-like") await togglePostLike(actBtn.dataset.id);
+      else if (act === "delete-post") await deletePost(actBtn.dataset.id);
+      else if (act === "open-comments") openCommentsModal(actBtn.dataset.id);
+      else if (act === "delete-comment") await deleteComment(actBtn.dataset.postId, actBtn.dataset.commentId);
+      else if (act === "toggle-timer") { timerPaused = !timerPaused; document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause"); lucide.createIcons(); }
+      else if (act === "add-timer") { timerSeconds += 30; updateTimerDisplay(); }
+      else if (act === "stop-timer") stopTimer();
+      else if (act === "google-login") {
+        if (!ensureAuthReady()) return;
+        try {
+          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+          await fb.authMod.signInWithPopup(fbAuth, new fb.authMod.GoogleAuthProvider());
+          closeModal("authModal");
+        } catch (err) {
+          setAuthMsg(formatAuthError(err, "Falha no login Google."));
+        }
+      }
+      else if (act === "email-register") {
+        if (!ensureAuthReady()) return;
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPassword").value;
+        const age = Number(document.getElementById("authAge").value);
+        if (!age || age < 12 || age > 100) return setAuthMsg("Indique uma idade entre 12 e 100.");
+        try {
+          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+          const cred = await fb.authMod.createUserWithEmailAndPassword(fbAuth, email, pass);
+          state.profile.age = age; state.profile.ageLocked = true;
+          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          closeModal("authModal");
+        } catch (err) {
+          setAuthMsg(formatAuthError(err, "Falha ao criar conta."));
+        }
+      }
+      else if (act === "logout") {
+        if (fbAuth && fb) await fb.authMod.signOut(fbAuth);
+        document.getElementById("ageGateModal").classList.add("hidden");
+        closeModal("authModal");
+      }
+    });
+
+    document.getElementById("importBackupInput").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido para restauração.", "warn");
+          state = { ...defaultState, ...parsed, profile: { ...defaultState.profile, ...parsed.profile } };
+          persistState(); renderAll(); notify("Cópia restaurada com sucesso.");
+        } catch { notify("Falha ao ler o arquivo JSON.", "warn"); }
+      };
+      r.readAsText(f);
+    });
+
+    ["rSleep", "rRecovery", "rStress"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.readiness.sleep = Number(document.getElementById("rSleep").value);
+        state.readiness.recovery = Number(document.getElementById("rRecovery").value);
+        state.readiness.stress = Number(document.getElementById("rStress").value);
+        persistState(); renderReadiness();
+      });
+    });
+
+    function renderReadiness() {
+      const { sleep, recovery, stress } = state.readiness;
+      document.getElementById("rSleep").value = sleep; document.getElementById("rRecovery").value = recovery; document.getElementById("rStress").value = stress;
+      document.getElementById("valSleep").textContent = sleep; document.getElementById("valRecovery").textContent = recovery; document.getElementById("valStress").textContent = stress;
+      const score = Math.round(((sleep + recovery + stress) / 30) * 100);
+      const tag = score >= 80 ? "Recorde liberado" : score >= 60 ? "Carga moderada" : "Controle ou descanso";
+      document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`;
+      document.getElementById("readinessScoreNum").textContent = `${score}/100`;
+      document.getElementById("readinessVerdict").textContent = tag;
+      document.getElementById("readinessRing").style.strokeDashoffset = String(201 - (201 * score) / 100);
+    }
+
+    document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => {
+      const t = e.target, ei = Number(t.dataset.ei);
+      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
+      if (!ex) return;
+      if (t.dataset.field === "tut") { ex.tut = t.value; persistState(); }
+      if (t.dataset.field === "setup") { ex.setup = t.value; persistState(); }
+    });
+
+    document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
+      const t = e.target; if (!t.dataset.ei) return;
+      const ei = Number(t.dataset.ei), si = Number(t.dataset.si);
+      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei]; if (!ex) return;
+      if (["weight", "reps", "rpe"].includes(t.dataset.field)) { ex.sets[si][t.dataset.field] = Number(t.value) || 0; persistState(); renderWorkout(); }
+      else if (t.type === "checkbox") { ex.sets[si].done = t.checked; persistState(); if (t.checked) startRestTimer(ex.compound ? 180 : 75, ex.compound ? "Composto (180s)" : "Isolado (75s)"); }
+    });
+
+    function buildWorkoutPlan(goal, level, days) {
+      const setsCount = level === "iniciante" ? 3 : 4;
+      const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
+      const templates = [
+        { name: "Treino A — Peito e tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Supino reto", compound: true }, { name: "Supino inclinado", compound: true }, { name: "Crucifixo na polia", compound: false }, { name: "Tríceps corda", compound: false }] },
+        { name: "Treino B — Costas e bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Puxada frontal", compound: true }, { name: "Remada curvada", compound: true }, { name: "Remada baixa", compound: false }, { name: "Rosca direta", compound: false }] },
+        { name: "Treino C — Pernas", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Agachamento livre", compound: true }, { name: "Leg press 45°", compound: true }, { name: "Cadeira extensora", compound: false }, { name: "Mesa flexora", compound: false }] },
+        { name: "Treino D — Ombros", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Desenvolvimento militar", compound: true }, { name: "Elevação lateral", compound: false }, { name: "Crucifixo inverso", compound: false }] }
+      ];
+      return templates.slice(0, Number(days)).map(t => ({
+        name: t.name, img: t.img,
+        exercises: t.exercises.map(ex => ({
+          name: ex.name, compound: ex.compound, targetReps: reps, tut: "3-1-1-0", setup: "",
+          sets: Array.from({ length: setsCount }, (_, idx) => ({ weight: 20, reps: 10, rpe: 8, kind: idx === 0 ? "warmup" : "normal", done: false }))
+        }))
+      }));
+    }
+
+    document.getElementById("workoutQuizForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.workoutPlan = buildWorkoutPlan(document.getElementById("wqGoal").value, document.getElementById("wqLevel").value, document.getElementById("wqDays").value);
+      state.activeSplit = 0; document.getElementById("workoutQuizBox").classList.add("hidden");
+      persistState(); renderWorkout(); notify("Planilha gerada.");
+    });
+
+    function getSetKindLabel(kind) { return SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal"; }
+
+    function renderWorkout() {
+      const tabsEl = document.getElementById("workoutSplitTabs"), contEl = document.getElementById("workoutExercisesContainer"), alertsEl = document.getElementById("plateauAlertsBox");
+      if (!state.workoutPlan) {
+        tabsEl.innerHTML = ""; alertsEl.innerHTML = "";
+        contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Nenhuma planilha ativa.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Criar planilha</button></div>`;
+        return;
+      }
+      tabsEl.innerHTML = state.workoutPlan.map((sp, i) => `<button type="button" data-action="select-split" data-index="${i}" class="${i===state.activeSplit?'btn-primary':'btn-secondary'} text-xs whitespace-nowrap">${sp.name.split("—")[0].trim()}</button>`).join("");
+      const current = state.workoutPlan[state.activeSplit];
+      const plateaus = current.exercises.filter(ex => { const h = state.exerciseHistory?.[ex.name] || []; return h.length >= 3 && h.slice(-3).every(v => v <= h[0]); });
+      alertsEl.innerHTML = plateaus.map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)}</span>`).join("");
+
+      contEl.innerHTML = `
+        <div class="hero-banner h-32 flex items-end p-5">
+          <img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" />
+          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8] text-left">${current.name}</h3></div>
+        </div>
+        ${current.exercises.map((ex, ei) => {
+          const validSets = ex.sets.filter(s => s.kind !== "warmup");
+          const bestE1RM = Math.max(0, ...validSets.map(s => calcE1RM(s.weight, s.reps)));
+          const avgRpe = validSets.length ? validSets.reduce((a, s) => a + (s.rpe || 8), 0) / validSets.length : 8;
+          const tip = avgRpe <= 7 ? "Sugestão: +2,5 kg" : avgRpe >= 9.5 ? "Sugestão: manter" : "Sugestão: +1–2 reps";
+          const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
+          return `
+            <div class="card p-5 space-y-3.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-[#F1F5F8] text-base">${escapeHtml(ex.name)}</h4>
+                  <p class="text-xs text-[#9AA6B2] font-mono">Máquina: ${escapeHtml(info.machine)}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                  <span class="text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span>
+                  <span class="badge-silver">${tip}</span>
+                  <button type="button" data-action="open-video" data-exercise="${escapeHtml(ex.name)}" class="btn-secondary text-[11px] py-1 px-2.5">
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i> Animação
+                  </button>
+                </div>
+              </div>
+              <details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
+                <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
+                <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol>
+              </details>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" />
+                <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste de banco/pegada" class="py-1.5 px-2.5" />
+              </div>
+              <div class="space-y-2">
+                ${ex.sets.map((s, si) => `
+                  <div class="grid grid-cols-12 items-center gap-1.5 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2 text-xs">
+                    <button type="button" data-action="pick-set-kind" data-ei="${ei}" data-si="${si}" class="col-span-3 apex-picker-btn py-1.5 px-2 text-[11px] justify-between">
+                      <span class="truncate">${escapeHtml(getSetKindLabel(s.kind))}</span>
+                      <i data-lucide="chevron-down" class="w-3 h-3 shrink-0 text-[#94A3B8]"></i>
+                    </button>
+                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-3 py-1 px-1.5" value="${s.weight}" />
+                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-2 py-1 px-1.5" value="${s.reps}" />
+                    <input type="number" min="5" max="10" step="0.5" data-ei="${ei}" data-si="${si}" data-field="rpe" class="col-span-2 py-1 px-1" value="${s.rpe ?? 8}" />
+                    <div class="col-span-2 flex justify-center"><input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done?"checked":""} /></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+      lucide.createIcons();
+    }
+
+    function finishWorkoutSession() {
+      if (!state.workoutPlan) return;
+      const split = state.workoutPlan[state.activeSplit];
+      const duration = Math.max(10, Number(document.getElementById("sessionDurationInput").value) || 60);
+      let volume = 0, completedSets = 0;
+      split.exercises.forEach(ex => {
+        let bestEx = 0;
+        ex.sets.forEach(s => {
+          if (s.done) {
+            if (s.kind !== "warmup") volume += s.weight * s.reps;
+            completedSets++;
+            bestEx = Math.max(bestEx, calcE1RM(s.weight, s.reps));
+            s.done = false;
+          }
+        });
+        if (bestEx > 0) { state.exerciseHistory[ex.name] = state.exerciseHistory[ex.name] || []; state.exerciseHistory[ex.name].push(bestEx); }
+      });
+      if (!completedSets) return notify("Marque pelo menos uma série concluída.", "warn");
+      const density = Math.round(volume / duration);
+      state.sessions.push({ date: new Date().toLocaleDateString("pt-BR"), name: split.name, volume, sets: completedSets, duration, density });
+      persistState(); renderAll();
+      notify(`Sessão salva: ${volume.toLocaleString("pt-BR")} kg (${density} kg/min).`);
+    }
+
+    function startRestTimer(sec, label = "Descanso") {
+      timerSeconds = sec; timerPaused = false;
+      document.getElementById("restTimerLabel").textContent = label;
+      document.getElementById("restTimer").classList.remove("hidden");
+      updateTimerDisplay(); clearInterval(timerInterval);
+      timerInterval = setInterval(() => { if (!timerPaused && --timerSeconds <= 0) { stopTimer(); notify("Descanso concluído."); } else updateTimerDisplay(); }, 1000);
+    }
+    const updateTimerDisplay = () => { document.getElementById("restTimerDisplay").textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,"0")}:${String(timerSeconds%60).padStart(2,"0")}`; };
+    const stopTimer = () => { clearInterval(timerInterval); document.getElementById("restTimer").classList.add("hidden"); };
+
+    const mealSwaps = {
+      "Café da manhã": ["3 ovos mexidos + pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"],
+      "Almoço": ["150g frango + 180g arroz + feijão", "150g patinho + 180g arroz + brócolis", "160g peixe + 200g batata-doce"],
+      "Lanche": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche integral de frango"],
+      "Jantar": ["150g carne magra + legumes", "150g frango + massa integral", "Omelete de 3 ovos + batata-doce"]
+    };
+    const goalLabels = { cut: "SECAGEM", recomp: "RECOMPOSIÇÃO", bulk: "GANHO" };
+
+    document.getElementById("dietQuizForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sex = document.getElementById("dqSex").value, age = Number(document.getElementById("dqAge").value), weight = Number(document.getElementById("dqWeight").value), height = Number(document.getElementById("dqHeight").value), act = Number(document.getElementById("dqActivity").value), goal = document.getElementById("dqGoal").value;
+      const tmb = sex === "m" ? 10*weight + 6.25*height - 5*age + 5 : 10*weight + 6.25*height - 5*age - 161;
+      const kcal = Math.round(tmb * act) + (goal === "cut" ? -400 : goal === "bulk" ? 350 : 0);
+      const protein = Math.round(weight * 2), fat = Math.round(weight * 0.85), carbs = Math.max(80, Math.round((kcal - protein*4 - fat*9)/4));
+      state.diet = { goal, kcal, protein, carbs, fat, waterMl: Math.round(weight * 40), meals: Object.keys(mealSwaps).map(title => ({ title, optionIdx: 0 })) };
+      state.profile.weight = weight; document.getElementById("dietQuizBox").classList.add("hidden");
+      persistState(); renderAll(); notify("Dieta calculada.");
+    });
+
+    const getCycledMacros = () => !state.diet ? null : ({ ...state.diet, kcal: state.dayType === "rest" ? Math.round(state.diet.kcal * 0.88) : state.diet.kcal, carbs: state.dayType === "rest" ? Math.max(60, Math.round(state.diet.carbs * 0.68)) : state.diet.carbs });
+
+    function renderDiet() {
+      const sumEl = document.getElementById("dietSummary"), mealsEl = document.getElementById("dietMealsContainer");
+      document.getElementById("dayTypeBtn").textContent = state.dayType === "rest" ? "Dia: Descanso" : "Dia: Treino";
+      const goalWater = state.diet?.waterMl || Math.round((state.profile.weight || 70) * 40), curWater = state.waterMl || 0;
+      document.getElementById("hydrationLabel").textContent = `${curWater} / ${goalWater} ml`;
+      document.getElementById("hydrationBar").style.width = `${Math.min(100, Math.round((curWater / goalWater) * 100))}%`;
+      const m = getCycledMacros();
+      if (!m) { sumEl.innerHTML = ""; mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2"><button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular dieta</button></div>`; return; }
+      sumEl.innerHTML = `
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono">${m.protein} g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidratos</p><p class="text-2xl font-extrabold font-mono">${m.carbs} g</p></div>
+        <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura</p><p class="text-2xl font-extrabold font-mono">${m.fat} g</p></div>
+      `;
+      mealsEl.innerHTML = m.meals.map((meal, i) => `<div class="card p-5 space-y-3"><div class="flex items-center justify-between"><h4 class="font-bold">${meal.title}</h4><button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">Trocar</button></div><p class="text-sm text-[#9AA6B2]">${mealSwaps[meal.title][meal.optionIdx]}</p></div>`).join("");
+    }
+
+    document.getElementById("weightForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const w = Number(document.getElementById("newWeightInput").value); if (!w) return;
+      state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w });
+      e.target.reset(); persistState(); renderAll(); notify("Peso salvo.");
+    });
+
+    ["plateTotal", "plateBar", "plateCollars"].forEach(id => document.getElementById(id).addEventListener("input", calcPlates));
+    function calcPlates() {
+      const total = Number(document.getElementById("plateTotal").value) || 0, bar = Number(document.getElementById("plateBar").value) || 0, collars = document.getElementById("plateCollars").checked ? 2.5 : 0;
+      let side = Math.max(0, (total - bar - collars) / 2); const avail = [25, 20, 15, 10, 5, 2.5, 1.25], used = [];
+      for (const p of avail) while (side >= p - 0.001) { used.push(p); side -= p; }
+      const h = { 25:66, 20:60, 15:52, 10:44, 5:36, 2.5:28, 1.25:22 };
+      document.getElementById("plateVisual").innerHTML = used.length ? used.map(p => `<div style="height:${h[p]}px" class="w-4 rounded silver-badge font-mono text-[9px] font-bold flex items-center justify-center">${p}</div>`).join("") : `<span class="text-xs text-[#7D8994]">Apenas barra</span>`;
+      document.getElementById("plateSummary").textContent = used.length ? `Por lado: ${used.join(" + ")} kg` : "Sem anilhas.";
+    }
+
+    function renderDashboard() {
+      const totalVol = state.sessions.reduce((a, s) => a + (s.volume || 0), 0);
+      const last = state.sessions[state.sessions.length - 1], prev = state.sessions[state.sessions.length - 2];
+      const deltaText = last && prev && prev.volume ? `${last.volume >= prev.volume ? "+" : ""}${Math.round(((last.volume - prev.volume) / prev.volume) * 100)}% vs. anterior` : "Comparação: —";
+      const avgDensity = state.sessions.length ? Math.round(state.sessions.reduce((a, s) => a + (s.density || 0), 0) / state.sessions.length) : 0;
+      const m = getCycledMacros();
+      document.getElementById("kpiWorkouts").textContent = state.sessions.length;
+      document.getElementById("kpiDelta").textContent = deltaText;
+      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
+      document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
+      document.getElementById("kpiKcal").innerHTML = m ? `${m.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
+      document.getElementById("kpiGoalLabel").textContent = m ? `${goalLabels[m.goal] || m.goal.toUpperCase()} (${state.dayType === "rest" ? "DESCANSO" : "TREINO"})` : "Configure a dieta";
+      document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
+      document.getElementById("volumeChartTag").textContent = state.sessions.length ? `${state.sessions.length} sessões` : "Sem sessões";
+      document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]"><div><p class="font-semibold">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries • ${s.density || 0} kg/min</p></div><span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span></div>`).join("") : `<p class="text-[#7D8994]">Nenhuma sessão concluída.</p>`;
+    }
+
+    function renderCharts() {
+      const mk = (id, type, labels, data, label) => {
+        const ctx = document.getElementById(id); if (!ctx) return;
+        const map = { volumeChart: volumeChartInst, weightChart: weightChartInst, exerciseChart: exerciseChartInst };
+        if (map[id]) map[id].destroy();
+        const inst = new Chart(ctx, { plugins: [{ id: "glow", beforeDatasetsDraw: c => { c.ctx.save(); c.ctx.shadowColor = "rgba(226,232,240,.8)"; c.ctx.shadowBlur = 16; }, afterDatasetsDraw: c => c.ctx.restore() }], type, data: { labels, datasets: [{ label, data, borderColor: "#E2E8F0", borderWidth: 3, pointRadius: 5, pointBackgroundColor: "#fff", backgroundColor: "rgba(203,213,225,0.14)", fill: type === "line", tension: 0.35 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#7D8994" }, grid: { display: false } }, y: { ticks: { color: "#7D8994" }, grid: { color: "rgba(42,48,53,0.65)" } } } } });
+        if (id === "volumeChart") volumeChartInst = inst; else if (id === "weightChart") weightChartInst = inst; else exerciseChartInst = inst;
+      };
+      const r = state.sessions.slice(-7);
+      mk("volumeChart", "line", r.length ? r.map(s => s.date) : ["Sem dados"], r.length ? r.map(s => s.volume) : [0], "Volume");
+      mk("weightChart", "line", state.weightHistory.map(h => h.date), state.weightHistory.map(h => h.weight), "Peso");
+
+      const keys = Object.keys(state.exerciseHistory || {});
+      if (!keys.includes(selectedExerciseChartKey)) selectedExerciseChartKey = keys[0] || "";
+      document.getElementById("exerciseSelectLabel").textContent = selectedExerciseChartKey || "Sem histórico";
+      const series = selectedExerciseChartKey ? state.exerciseHistory[selectedExerciseChartKey] : [0];
+      mk("exerciseChart", "line", series.map((_, i) => `#${i + 1}`), series, "1RM est.");
+    }
+
+    async function initFirebase() {
+      setAuthMsg("A inicializar o Firebase...");
+      try {
+        if (!DEFAULT_FB_CONFIG?.apiKey || !DEFAULT_FB_CONFIG?.projectId) {
+          throw new Error("Configuração do Firebase incompleta.");
+        }
+        fb = await loadFirebaseModules();
+        const { appMod, authMod, fsMod } = fb;
+        fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(DEFAULT_FB_CONFIG);
+        fbAuth = authMod.getAuth(fbApp);
+        fbDb = fsMod.getFirestore(fbApp);
+        fbInitError = "";
+        setAuthMsg("");
+
+        authMod.onAuthStateChanged(fbAuth, async (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (user) {
+            setSyncBadge("Nuvem ligada");
+            try {
+              const snap = await fsMod.getDoc(fsMod.doc(fbDb, "apex_academy_users", user.uid));
+              if (snap.exists()) {
+                state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+              }
+            } catch { setSyncBadge("Nuvem (leitura pendente)"); }
+            if (!hasLockedAge()) openModal("ageGateModal");
+            else document.getElementById("ageGateModal").classList.add("hidden");
+          }
+          subscribeFeedRealtime();
+        });
+      } catch (err) {
+        fb = null; fbAuth = null; fbDb = null;
+        fbInitError = formatAuthError(err, "Falha ao iniciar Firebase");
+        setSyncBadge("Modo local");
+        setAuthMsg(`Erro ao iniciar: ${fbInitError}`);
+      }
+    }
+
+    const updateAgeBadge = () => { const b = document.getElementById("feedProfileAgeBadge"); if (b) b.textContent = hasLockedAge() ? `Idade: ${state.profile.age} anos` : "Idade não definida"; };
+    function updateAuthUI() {
+      const signedIn = !!currentUser;
+      document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn);
+      document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
+      const name = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Hécate");
+      document.getElementById("sidebarUserName").textContent = name; document.getElementById("heroUserName").textContent = name; document.getElementById("sidebarAvatar").textContent = name.charAt(0).toUpperCase();
+      if (signedIn) { document.getElementById("modalUserName").textContent = name; document.getElementById("modalUserEmail").textContent = currentUser.email; document.getElementById("modalLockedAge").textContent = hasLockedAge() ? `${state.profile.age} anos` : "Pendente"; }
+      updateAgeBadge();
+    }
+    const setAuthMsg = (m) => { document.getElementById("authFeedback").textContent = m; };
+
+    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!ensureAuthReady()) return;
+      try {
+        await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
+        await fb.authMod.signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value);
+        closeModal("authModal");
+      } catch (err) {
+        setAuthMsg(formatAuthError(err, "Falha ao entrar."));
+      }
+    });
+
+    document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!ensureAuthReady() || !currentUser) return;
+      const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return;
+      state.profile.age = age; state.profile.ageLocked = true;
+      await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden");
+    });
+
+    document.getElementById("postImageInput").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, 900 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); pendingPostImage = c.toDataURL("image/jpeg", 0.72); const pv = document.getElementById("postImgPreview"); pv.src = pendingPostImage; pv.classList.remove("hidden"); }; img.src = r.result; }; r.readAsDataURL(f);
+    });
+
+    document.getElementById("feedForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!fbDb || !currentUser || !fb) return notify("Faça login para publicar.", "warn");
+      if (!hasLockedAge()) return openModal("ageGateModal");
+      const text = document.getElementById("postText").value.trim(); if (!text) return;
+      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: fb.fsMod.serverTimestamp() });
+      pendingPostImage = null; e.target.reset(); document.getElementById("postImgPreview").classList.add("hidden"); notify("Publicação enviada.");
+    });
+
+    async function togglePostLike(id) {
+      if (!currentUser || !fbDb || !fb) return;
+      const ref = fb.fsMod.doc(fbDb, "apex_academy_posts", id);
+      const snap = await fb.fsMod.getDoc(ref); if (!snap.exists()) return;
+      const liked = (snap.data().likedBy||[]).includes(currentUser.uid);
+      await fb.fsMod.updateDoc(ref, { likedBy: liked?fb.fsMod.arrayRemove(currentUser.uid):fb.fsMod.arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 });
+    }
+    const deletePost = (id) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", id));
+    const deleteComment = (pid, cid) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", pid, "comments", cid));
+
+    function openCommentsModal(postId) {
+      if (!fbDb || !fb) return; activeCommentPostId = postId; openModal("commentsModal");
+      if (unsubscribeModalComments) unsubscribeModalComments();
+      const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts", postId, "comments"), fb.fsMod.orderBy("createdAt", "asc"));
+      unsubscribeModalComments = fb.fsMod.onSnapshot(q, (snap) => {
+        document.getElementById("commentsModalCount").textContent = `${snap.size} comentários`;
+        document.getElementById("commentsModalList").innerHTML = snap.docs.map(d => { const cd = d.data(); return `<div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex justify-between text-xs"><div><p class="font-semibold silver-text">${escapeHtml(cd.authorName||"Atleta")}</p><p>${escapeHtml(cd.text||"")}</p></div>${currentUser && cd.authorUid === currentUser.uid ? `<button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div>`; }).join("");
+        lucide.createIcons();
+      });
+    }
+
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX ACADEMY — Desempenho, Treino e Nutrição</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css?v=13" />
+</head>
+<body class="min-h-screen overflow-x-hidden md:flex">
+
+  <canvas id="emberCanvas" aria-hidden="true"></canvas>
+  <div id="toastStack" class="fixed top-20 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <div id="dumbbellCursor" aria-hidden="true">
+    <svg viewBox="0 0 64 24" fill="none">
+      <rect x="24" y="10" width="16" height="4" rx="2" fill="#E2E8F0" />
+      <rect x="16" y="4" width="5" height="16" rx="1.5" fill="#CBD5E1" />
+      <rect x="43" y="4" width="5" height="16" rx="1.5" fill="#CBD5E1" />
+      <rect x="8" y="6" width="6" height="12" rx="1.5" fill="#94A3B8" />
+      <rect x="50" y="6" width="6" height="12" rx="1.5" fill="#94A3B8" />
+      <rect x="2" y="8" width="4" height="8" rx="1" fill="#64748B" />
+      <rect x="58" y="8" width="4" height="8" rx="1" fill="#64748B" />
+    </svg>
+  </div>
+
+  <aside class="desktop-only hidden md:flex w-64 shrink-0 bg-[#121517]/95 border-r border-[#2A3035] flex-col justify-between p-5 fixed top-0 left-0 h-screen z-30">
+    <div>
+      <div class="flex items-center gap-3 mb-8 px-1">
+        <div class="w-10 h-10 rounded-xl silver-badge flex items-center justify-center font-extrabold text-lg">A</div>
+        <div>
+          <h1 class="font-extrabold tracking-tight text-[#F1F5F8] leading-none text-lg">APEX ACADEMY</h1>
+          <span class="text-[11px] font-mono silver-text tracking-widest">DESEMPENHO</span>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5" id="desktopNav">
+        <button type="button" class="nav-item active w-full text-left" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Painel</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="workout"><i data-lucide="dumbbell" class="w-4 h-4"></i> Treinos e registro</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="diet"><i data-lucide="utensils" class="w-4 h-4"></i> Dieta e macros</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="feed"><i data-lucide="flame" class="w-4 h-4"></i> Comunidade</button>
+        <button type="button" class="nav-item w-full text-left" data-tab="history"><i data-lucide="trending-up" class="w-4 h-4"></i> Evolução e cópia</button>
+      </nav>
+    </div>
+
+    <div class="space-y-3 pt-4 border-t border-[#2A3035]">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
+        <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-[#181C20] border border-[#CBD5E1]/40 flex items-center justify-center text-sm font-bold text-[#E2E8F0]">H</div>
+        <div class="min-w-0 flex-1">
+          <p id="sidebarUserName" class="text-sm font-semibold truncate text-[#F1F5F8]">Hécate</p>
+          <p id="sidebarSyncStatus" class="text-[11px] text-[#7D8994] truncate">Local ativo</p>
+        </div>
+      </div>
+      <button type="button" id="sidebarAuthBtn" data-open-modal="authModal" class="btn-primary w-full text-xs py-2.5 px-3">Entrar</button>
+    </div>
+  </aside>
+
+  <div id="appShell" class="flex-1 md:ml-64 flex flex-col min-h-screen w-full max-w-full min-w-0 pb-28 md:pb-0 relative z-10">
+
+    <header class="sticky top-0 z-20 bg-[#0B0D0F]/85 backdrop-blur-md border-b border-[#2A3035] px-4 md:px-8 h-16 flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="mobile-only flex md:hidden w-8 h-8 rounded-lg silver-badge items-center justify-center font-extrabold shrink-0">A</div>
+        <h2 id="pageTitle" class="text-base md:text-lg font-bold text-[#F1F5F8] truncate">Painel</h2>
+        <span id="connBadge" class="badge-silver hidden sm:inline-flex shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> Local ativo
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="readinessBadge" class="badge-silver hidden lg:inline-flex font-mono">Prontidão: —</span>
+        <button type="button" data-open-modal="plateModal" class="btn-secondary text-xs py-2 px-3" title="Calculadora de anilhas">
+          <i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i>
+          <span class="hidden sm:inline">Anilhas</span>
+        </button>
+        <button type="button" data-open-modal="authModal" class="btn-primary text-xs py-2 px-3" id="topAuthBtn">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Conta</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6 min-w-0">
+
+      <!-- PAINEL -->
+      <section id="tab-dashboard" class="tab-section tab-visible space-y-6 min-w-0">
+        <div class="space-y-4">
+          <div class="hero-banner relative overflow-hidden rounded-2xl border border-[#343C44] bg-[#0B0D0F] aspect-[16/10] md:aspect-[21/9] flex items-end">
+            <img src="banner-apex.jpg" alt="Academia Apex Academy" class="hero-img absolute inset-0 w-full h-full object-cover object-center md:object-contain" />
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0D0F]/90 via-[#0B0D0F]/45 to-transparent pointer-events-none"></div>
+            <div class="hero-content relative z-10 p-4 md:p-6 flex flex-wrap gap-3">
+              <h2 class="text-2xl md:text-4xl font-extrabold text-[#F1F5F8] leading-tight break-words">
+                Olá, <span id="heroUserName" class="silver-text underline decoration-[#E2E8F0]/75 decoration-2 underline-offset-4">Hécate</span>. Hora de bater recorde.
+              </h2>
+              <button type="button" data-tab="workout" class="btn-primary text-sm shadow-lg"><i data-lucide="play" class="w-4 h-4"></i> Iniciar treino</button>
+              <button type="button" data-tab="diet" class="btn-secondary text-sm shadow-lg"><i data-lucide="utensils" class="w-4 h-4"></i> Ver dieta</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Treinos concluídos</p>
+            <p id="kpiWorkouts" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0</p>
+            <p id="kpiDelta" class="text-xs silver-text mt-1 truncate">Comparação: —</p>
+          </div>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Volume útil</p>
+            <p id="kpiVolume" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">0 <span class="text-sm text-[#9AA6B2]">kg</span></p>
+            <p id="kpiDensity" class="text-xs text-[#9AA6B2] mt-1 truncate">Densidade: — kg/min</p>
+          </div>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Meta diária</p>
+            <p id="kpiKcal" class="text-2xl md:text-3xl font-extrabold font-mono silver-text mt-1">— <span class="text-sm text-[#9AA6B2]">kcal</span></p>
+            <p id="kpiGoalLabel" class="text-xs text-[#9AA6B2] mt-1 truncate">Configure a dieta</p>
+          </div>
+          <div class="card p-4 sm:p-5 min-w-0">
+            <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Peso atual</p>
+            <p id="kpiWeight" class="text-2xl md:text-3xl font-extrabold font-mono text-[#F1F5F8] mt-1">— <span class="text-sm text-[#9AA6B2]">kg</span></p>
+            <p class="text-xs text-[#9AA6B2] mt-1 truncate">Último registro</p>
+          </div>
+        </div>
+
+        <div class="card p-5 grid grid-cols-1 lg:grid-cols-3 gap-5 items-center min-w-0">
+          <div class="flex items-center gap-4">
+            <svg class="w-20 h-20 shrink-0 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" stroke="#232930" stroke-width="8" fill="none" />
+              <circle id="readinessRing" cx="40" cy="40" r="32" stroke="#E2E8F0" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" />
+            </svg>
+            <div>
+              <p class="text-xs text-[#7D8994] uppercase font-semibold">Prontidão</p>
+              <p id="readinessScoreNum" class="text-2xl font-extrabold font-mono text-[#F1F5F8]">—</p>
+              <p id="readinessVerdict" class="text-xs silver-text">Aguardando</p>
+            </div>
+          </div>
+          <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Sono (1–10) <strong id="valSleep" class="text-[#F1F5F8]">8</strong></span>
+              <input type="range" id="rSleep" min="1" max="10" value="8" class="w-full accent-[#E2E8F0]" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Recuperação (1–10) <strong id="valRecovery" class="text-[#F1F5F8]">7</strong></span>
+              <input type="range" id="rRecovery" min="1" max="10" value="7" class="w-full accent-[#E2E8F0]" />
+            </label>
+            <label class="space-y-1.5">
+              <span class="flex justify-between text-[#9AA6B2]">Foco sem stress (1–10) <strong id="valStress" class="text-[#F1F5F8]">8</strong></span>
+              <input type="range" id="rStress" min="1" max="10" value="8" class="w-full accent-[#E2E8F0]" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card p-5 lg:col-span-2 min-w-0">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-[#F1F5F8]">Volume por sessão (kg)</h3>
+              <span id="volumeChartTag" class="text-xs text-[#7D8994] font-mono">Sem sessões</span>
+            </div>
+            <div class="h-60"><canvas id="volumeChart"></canvas></div>
+          </div>
+
+          <div class="card p-5 flex flex-col justify-between gap-4 min-w-0">
+            <div>
+              <h3 class="font-bold text-[#F1F5F8] mb-3">Acesso rápido</h3>
+              <div class="space-y-2.5">
+                <button type="button" data-action="open-workout-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="clipboard-list" class="w-4 h-4 text-[#E2E8F0]"></i> Gerar ou refazer planilha</button>
+                <button type="button" data-action="open-diet-quiz" class="btn-secondary w-full justify-start text-sm"><i data-lucide="calculator" class="w-4 h-4 text-[#E2E8F0]"></i> Calcular nova dieta</button>
+                <button type="button" data-open-modal="plateModal" class="btn-secondary w-full justify-start text-sm"><i data-lucide="disc" class="w-4 h-4 text-[#E2E8F0]"></i> Calculadora de anilhas</button>
+                <button type="button" data-tab="feed" class="btn-secondary w-full justify-start text-sm"><i data-lucide="camera" class="w-4 h-4 text-[#E2E8F0]"></i> Publicar evolução</button>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035] text-xs text-[#9AA6B2]">
+              Séries de <strong class="silver-text">aquecimento</strong> não entram no volume útil.
+            </div>
+          </div>
+        </div>
+        <button type="button" data-action="seed-demo" class="btn-secondary text-xs shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E2E8F0]"></i> Carregar exemplo
+        </button>
+      </section>
+
+      <!-- TREINOS E REGISTRO -->
+      <section id="tab-workout" class="tab-section hidden space-y-6 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Treinos e registro</h2>
+            <p class="text-sm text-[#9AA6B2]">Exercícios, máquinas, execução passo a passo, motor Canvas IK e RPE.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="toggle-focus" id="focusModeBtn" class="btn-secondary text-sm"><i data-lucide="eye" class="w-4 h-4 text-[#E2E8F0]"></i> Modo foco</button>
+            <button type="button" data-action="open-workout-quiz" class="btn-secondary text-sm"><i data-lucide="sliders" class="w-4 h-4 text-[#E2E8F0]"></i> Questionário</button>
+            <button type="button" data-action="finish-workout" class="btn-primary text-sm"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar treino</button>
+          </div>
+        </div>
+
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3">
+            <span class="text-[#9AA6B2]">Duração (min):</span>
+            <input type="number" id="sessionDurationInput" min="15" max="240" value="65" class="w-20 py-1 px-2 font-mono" />
+          </div>
+          <div id="plateauAlertsBox" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="workoutQuizBox" class="card p-6 hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Questionário de treino</h3>
+            <button type="button" data-action="close-workout-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="workoutQuizForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo principal</label><select id="wqGoal" class="w-full"><option value="hipertrofia">Hipertrofia</option><option value="forca">Força</option><option value="emagrecimento">Definição</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Nível</label><select id="wqLevel" class="w-full"><option value="iniciante">Iniciante</option><option value="intermediario" selected>Intermediário</option><option value="avancado">Avançado</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Dias por semana</label><select id="wqDays" class="w-full"><option value="3">3 dias</option><option value="4" selected>4 dias</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Equipamento</label><select id="wqEquip" class="w-full"><option value="academia">Academia completa</option><option value="halteres">Halteres e barra</option></select></div>
+            <div class="md:col-span-2 flex justify-end"><button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Gerar planilha</button></div>
+          </form>
+        </div>
+
+        <div id="workoutSplitTabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+        <div id="workoutExercisesContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- DIETA -->
+      <section id="tab-diet" class="tab-section hidden space-y-6 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Dieta e macros</h2>
+            <p class="text-sm text-[#9AA6B2]">Ciclo calórico por dia de treino ou descanso e hidratação.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-action="toggle-day-type" id="dayTypeBtn" class="btn-secondary text-sm">Dia: Treino</button>
+            <button type="button" data-action="open-diet-quiz" class="btn-primary text-sm"><i data-lucide="calculator" class="w-4 h-4"></i> Calcular dieta</button>
+          </div>
+        </div>
+
+        <div id="dietQuizBox" class="card p-6 hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg text-[#F1F5F8]">Questionário nutricional</h3>
+            <button type="button" data-action="close-diet-quiz" class="text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="dietQuizForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Sexo</label><select id="dqSex" class="w-full"><option value="m">Masculino</option><option value="f">Feminino</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Idade</label><input type="number" id="dqAge" value="20" min="14" max="90" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Peso (kg)</label><input type="number" id="dqWeight" value="70" step="0.1" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Altura (cm)</label><input type="number" id="dqHeight" value="175" class="w-full" required /></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Atividade</label><select id="dqActivity" class="w-full"><option value="1.2">Sedentário</option><option value="1.375">Leve</option><option value="1.55" selected>Moderado</option><option value="1.725">Intenso</option></select></div>
+            <div><label class="block text-xs text-[#9AA6B2] mb-1.5">Objetivo</label><select id="dqGoal" class="w-full"><option value="cut">Secagem (-400 kcal)</option><option value="recomp" selected>Recomposição</option><option value="bulk">Ganho (+350 kcal)</option></select></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end"><button type="submit" class="btn-primary text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Gerar cardápio</button></div>
+          </form>
+        </div>
+
+        <div id="dietSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-[#F1F5F8]">Hidratação diária</h3>
+              <p id="hydrationLabel" class="text-xs text-[#9AA6B2] font-mono">0 / 2800 ml</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="add-water" data-ml="250" class="btn-secondary text-xs py-1.5 px-3">+250 ml</button>
+              <button type="button" data-action="add-water" data-ml="500" class="btn-secondary text-xs py-1.5 px-3">+500 ml</button>
+              <button type="button" data-action="reset-water" class="btn-secondary text-xs py-1.5 px-3">Zerar</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="hydrationBar" class="progress-fill" style="width: 0%"></div></div>
+        </div>
+
+        <div id="dietMealsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- COMUNIDADE -->
+      <section id="tab-feed" class="tab-section hidden space-y-6 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Comunidade e resultados</h2>
+            <p class="text-sm text-[#9AA6B2]">Publique recordes, resumo do último treino e evolução.</p>
+          </div>
+          <span id="feedProfileAgeBadge" class="badge-silver">Idade não definida</span>
+        </div>
+
+        <form id="feedForm" class="card p-5 space-y-4">
+          <textarea id="postText" rows="2" placeholder="Como foi a sessão de hoje?" class="w-full resize-none" required></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <label class="btn-secondary text-xs cursor-pointer">
+                <i data-lucide="image" class="w-4 h-4 text-[#E2E8F0]"></i>
+                <span id="postImgLabel">Adicionar foto</span>
+                <input type="file" id="postImageInput" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" data-action="attach-session" class="btn-secondary text-xs">
+                <i data-lucide="dumbbell" class="w-4 h-4 text-[#E2E8F0]"></i> Anexar último treino
+              </button>
+            </div>
+            <button type="submit" class="btn-primary text-sm"><i data-lucide="send" class="w-4 h-4"></i> Publicar</button>
+          </div>
+          <img id="postImgPreview" class="hidden max-h-56 rounded-xl border border-[#2A3035] object-cover" alt="Prévia" />
+        </form>
+
+        <div id="feedPostsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- EVOLUÇÃO E CÓPIA -->
+      <section id="tab-history" class="tab-section hidden space-y-6 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#F1F5F8]">Evolução e cópia</h2>
+            <p class="text-sm text-[#9AA6B2]">Peso corporal, 1RM estimado e exportação/cópia em JSON.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="export-backup" class="btn-secondary text-xs"><i data-lucide="download" class="w-4 h-4 text-[#E2E8F0]"></i> Exportar JSON</button>
+            <label class="btn-secondary text-xs cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-[#E2E8F0]"></i> Restaurar JSON
+              <input type="file" id="importBackupInput" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form id="weightForm" class="card p-5 space-y-4">
+            <h3 class="font-bold text-[#F1F5F8]">Registrar peso</h3>
+            <input type="number" id="newWeightInput" step="0.1" placeholder="Ex.: 70,5" class="w-full" required />
+            <button type="submit" class="btn-primary w-full text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Guardar peso</button>
+          </form>
+
+          <div class="card p-5 lg:col-span-2">
+            <h3 class="font-bold text-[#F1F5F8] mb-4">Evolução de peso (kg)</h3>
+            <div class="h-56"><canvas id="weightChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-[#F1F5F8]">Progressão por exercício (1RM est.)</h3>
+
+            <button type="button" id="exerciseSelectTrigger" class="apex-picker-btn min-w-[190px] flex items-center justify-between gap-2 text-xs py-2 px-3.5">
+              <span id="exerciseSelectLabel" class="truncate">Sem histórico</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-[#CBD5E1]"></i>
+            </button>
+          </div>
+          <div class="h-56"><canvas id="exerciseChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="font-bold text-[#F1F5F8] mb-4">Sessões concluídas</h3>
+          <div id="sessionHistoryList" class="space-y-2.5 text-sm"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Navegação inferior flutuante (mobile) -->
+  <nav class="mobile-only flex md:hidden fixed bottom-3 left-3 right-3 z-30 justify-around py-2 px-1.5">
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] silver-text font-semibold" data-tab="dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5 text-[#E2E8F0]"></i><span>Início</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="workout"><i data-lucide="dumbbell" class="w-5 h-5"></i><span>Treino</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="diet"><i data-lucide="utensils" class="w-5 h-5"></i><span>Dieta</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="feed"><i data-lucide="flame" class="w-5 h-5"></i><span>Feed</span></button>
+    <button type="button" class="nav-mob flex flex-col items-center gap-0.5 text-[10px] text-[#9AA6B2]" data-tab="history"><i data-lucide="trending-up" class="w-5 h-5"></i><span>Evolução</span></button>
+  </nav>
+
+  <!-- Cronômetro de descanso -->
+  <div id="restTimer" class="hidden fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40 card timer-active px-4 py-3 flex items-center gap-3">
+    <div>
+      <p id="restTimerLabel" class="text-[10px] uppercase tracking-wider silver-text font-bold">Descanso</p>
+      <p id="restTimerDisplay" class="font-mono text-2xl font-extrabold text-[#F1F5F8] leading-none">01:30</p>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button type="button" data-action="toggle-timer" class="btn-secondary p-2"><i id="timerPauseIcon" data-lucide="pause" class="w-4 h-4"></i></button>
+      <button type="button" data-action="add-timer" class="btn-secondary px-2 py-2 text-xs font-mono">+30s</button>
+      <button type="button" data-action="stop-timer" class="btn-secondary p-2 text-red-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+
+  <!-- APEX PICKER SHEET -->
+  <div id="apexPickerModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="apex-picker-panel w-full max-w-md p-4 space-y-3 modal-panel">
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-[#94A3B8]">Seleção Apex</p>
+          <h3 id="apexPickerTitle" class="text-base font-extrabold text-[#F1F5F8] text-left">Escolher</h3>
+        </div>
+        <button type="button" data-close-modal="apexPickerModal" class="text-[#94A3B8] hover:text-[#F1F5F8] p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="apexPickerList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXECUÇÃO (MOTOR CANVAS IK) -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-2xl p-5 space-y-4 relative modal-panel">
+      <button type="button" data-close-modal="videoModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex flex-wrap items-end justify-between gap-2 pr-8">
+        <div>
+          <p class="text-[11px] font-mono silver-text uppercase">Motor Canvas IK • Sem mídia externa</p>
+          <h3 id="videoModalTitle" class="text-lg font-extrabold text-[#F1F5F8] text-left">Exercício</h3>
+          <p id="videoModalMeta" class="text-xs text-[#9AA6B2]"></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="animToggleBtn" class="btn-secondary text-xs py-1.5 px-3">Pausar</button>
+          <button type="button" data-anim-speed="0.5" class="btn-secondary text-xs py-1.5 px-2.5 font-mono">0.5x</button>
+          <button type="button" data-anim-speed="1" class="btn-primary text-xs py-1.5 px-2.5 font-mono">1x</button>
+          <button type="button" data-anim-speed="1.5" class="btn-secondary text-xs py-1.5 px-2.5 font-mono">1.5x</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden bg-[#07090B] border border-[#2A3035] aspect-video relative">
+        <canvas id="exerciseAnimCanvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <ol id="videoModalSteps" class="space-y-1.5 text-xs text-[#9AA6B2] list-decimal list-inside bg-[#0B0D0F] border border-[#2A3035] rounded-xl p-3.5"></ol>
+    </div>
+  </div>
+
+  <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-5 relative modal-panel">
+      <button type="button" data-close-modal="authModal" class="absolute top-4 right-4 text-[#7D8994] hover:text-[#F1F5F8]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Conta Apex Academy</h3>
+      <div id="authSignedInView" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035]">
+          <p id="modalUserName" class="font-bold text-[#F1F5F8]"></p>
+          <p id="modalUserEmail" class="text-xs text-[#9AA6B2]"></p>
+          <p id="modalLockedAge" class="text-xs silver-text font-mono mt-2"></p>
+        </div>
+        <button type="button" data-action="logout" class="btn-secondary w-full text-red-400">Sair</button>
+      </div>
+      <div id="authFormsView" class="space-y-4">
+        <button type="button" data-action="google-login" class="btn-secondary w-full py-2.5 text-sm">Entrar com Google</button>
+        <form id="emailAuthForm" class="space-y-3">
+          <input type="email" id="authEmail" placeholder="E-mail" class="w-full" autocomplete="email" required />
+          <input type="password" id="authPassword" placeholder="Senha" class="w-full" autocomplete="current-password" minlength="6" required />
+          <input type="number" id="authAge" placeholder="Idade (12–100)" min="12" max="100" class="w-full" />
+          <div class="flex gap-2">
+            <button type="submit" class="btn-primary flex-1 text-sm">Entrar</button>
+            <button type="button" data-action="email-register" class="btn-secondary flex-1 text-sm">Criar conta</button>
+          </div>
+        </form>
+        <p id="authFeedback" class="text-xs text-center silver-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="ageGateModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-5 modal-panel">
+      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Confirme a sua idade</h3>
+      <form id="ageGateForm" class="space-y-4">
+        <input type="number" id="ageGateInput" min="12" max="100" class="w-full" required />
+        <button type="submit" class="btn-primary w-full text-sm">Guardar e bloquear</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="commentsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full max-w-lg h-[80vh] sm:h-[70vh] flex flex-col overflow-hidden modal-panel">
+      <div class="px-4 py-3 border-b border-[#2A3035] flex items-center justify-between">
+        <div>
+          <h3 id="commentsModalTitle" class="font-bold text-sm text-[#F1F5F8]">Comentários</h3>
+          <p id="commentsModalCount" class="text-[11px] silver-text font-mono">0 comentários</p>
+        </div>
+        <button type="button" data-close-modal="commentsModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="commentsModalList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <form id="commentsModalForm" class="p-3 border-t border-[#2A3035] flex gap-2">
+        <input type="text" id="commentsModalInput" placeholder="Escreva um comentário..." class="flex-1 text-sm py-2" required />
+        <button type="submit" class="btn-primary text-xs px-4">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="plateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-4 relative modal-panel">
+      <button type="button" data-close-modal="plateModal" class="absolute top-4 right-4 text-[#7D8994]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 class="text-xl font-extrabold text-[#F1F5F8]">Calculadora de anilhas</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs text-[#9AA6B2] mb-1">Total (kg)</label><input type="number" id="plateTotal" value="80" min="20" step="2.5" class="w-full" /></div>
+        <div><label class="block text-xs text-[#9AA6B2] mb-1">Barra (kg)</label><input type="number" id="plateBar" value="20" min="0" step="5" class="w-full" /></div>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-[#9AA6B2]">
+        <input type="checkbox" id="plateCollars" checked /> Incluir presilhas (2,5 kg no total)
+      </label>
+      <div class="p-4 rounded-xl bg-[#0B0D0F] border border-[#2A3035] flex flex-col items-center gap-3">
+        <div id="plateVisual" class="flex items-center justify-center gap-1 min-h-[70px]"></div>
+        <p id="plateSummary" class="font-mono text-xs silver-text text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const EXERCISE_MOTION = {
+        "Supino reto": { mode: "bench", accent: "#E2E8F0", cycle: 3.4 },
+        "Supino inclinado": { mode: "incline", accent: "#CBD5E1", cycle: 3.4 },
+        "Crucifixo na polia": { mode: "fly", accent: "#94A3B8", cycle: 3.2 },
+        "Tríceps corda": { mode: "pushdown", accent: "#F1F5F8", cycle: 2.8 },
+        "Puxada frontal": { mode: "pulldown", accent: "#E2E8F0", cycle: 3.2 },
+        "Remada curvada": { mode: "row", accent: "#CBD5E1", cycle: 3.3 },
+        "Remada baixa": { mode: "cableRow", accent: "#94A3B8", cycle: 3.1 },
+        "Rosca direta": { mode: "curl", accent: "#F1F5F8", cycle: 2.9 },
+        "Agachamento livre": { mode: "squat", accent: "#E2E8F0", cycle: 3.8 },
+        "Leg press 45°": { mode: "legpress", accent: "#CBD5E1", cycle: 3.4 },
+        "Cadeira extensora": { mode: "extension", accent: "#94A3B8", cycle: 2.8 },
+        "Mesa flexora": { mode: "curlLeg", accent: "#F1F5F8", cycle: 3.0 },
+        "Desenvolvimento militar": { mode: "ohp", accent: "#E2E8F0", cycle: 3.4 },
+        "Elevação lateral": { mode: "raise", accent: "#CBD5E1", cycle: 3.0 },
+        "Crucifixo inverso": { mode: "reverseFly", accent: "#94A3B8", cycle: 3.1 }
+      };
+
+      let rafId = null;
+      let paused = false;
+      let speed = 1;
+      let simTime = 0;
+      let lastTs = 0;
+      let activeExercise = "Desenvolvimento militar";
+
+      function solveTwoBoneIK(ax, ay, bx, by, len1, len2, bendDir = 1) {
+        const dx = bx - ax;
+        const dy = by - ay;
+        const dist = Math.max(0.001, Math.min(len1 + len2 - 0.5, Math.hypot(dx, dy)));
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist);
+        const angleA = Math.acos(Math.max(-1, Math.min(1, cosA)));
+        const jAngle = baseAngle + bendDir * angleA;
+        return { x: ax + Math.cos(jAngle) * len1, y: ay + Math.sin(jAngle) * len1 };
+      }
+
+      function easeRep(t) {
+        if (t < 0.45) return 0.5 - 0.5 * Math.cos((t / 0.45) * Math.PI);
+        if (t < 0.58) return 1;
+        const u = (t - 0.58) / 0.42;
+        return 0.5 + 0.5 * Math.cos(u * Math.PI);
+      }
+
+      function drawLimb(ctx, p1, p2, width, color) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPlate(ctx, x, y, h) {
+        ctx.fillStyle = "#94A3B8";
+        ctx.fillRect(x - 6, y - h / 2, 12, h);
+        ctx.strokeStyle = "#F1F5F8";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 6, y - h / 2, 12, h);
+      }
+
+      function drawHud(ctx, w, h, t, cfg, repCount) {
+        const phase = t < 0.45 ? "EXCÊNTRICA (DESCIDA)" : t < 0.58 ? "PICO / CONTROLE" : "CONCÊNTRICA (SUBIDA)";
+        ctx.fillStyle = "rgba(11, 13, 15, 0.78)";
+        ctx.fillRect(14, 14, 215, 44);
+        ctx.strokeStyle = "#2A3035";
+        ctx.strokeRect(14, 14, 215, 44);
+
+        ctx.fillStyle = cfg.accent;
+        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.fillText(phase, 24, 33);
+        ctx.fillStyle = "#9AA6B2";
+        ctx.fillText(`REP #${repCount + 1} • VEL ${speed}x`, 24, 49);
+
+        ctx.fillStyle = "#1E242B";
+        ctx.fillRect(14, h - 10, w - 28, 4);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(14, h - 10, (w - 28) * t, 4);
+      }
+
+      function renderFrame(ts) {
+        const canvas = document.getElementById("exerciseAnimCanvas");
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!paused) simTime += dt * speed;
+
+        const cfg = EXERCISE_MOTION[activeExercise] || { mode: "ohp", accent: "#E2E8F0", cycle: 3.4 };
+        const cyclePos = (simTime % cfg.cycle) / cfg.cycle;
+        const repCount = Math.floor(simTime / cfg.cycle);
+        const k = easeRep(cyclePos);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.lineWidth = 1;
+        for (let x = 24; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 24; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const cx = w * 0.5;
+        const floorY = h * 0.86;
+        ctx.strokeStyle = "#343C44";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(24, floorY); ctx.lineTo(w - 24, floorY); ctx.stroke();
+
+        if (cfg.mode === "bench" || cfg.mode === "incline") {
+          const tilt = cfg.mode === "incline" ? -0.45 : 0;
+          const benchY = h * 0.68;
+          ctx.save();
+          ctx.translate(cx, benchY);
+          ctx.rotate(tilt);
+          ctx.fillStyle = "#181C20";
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 2;
+          ctx.fillRect(-110, 0, 220, 18);
+          ctx.strokeRect(-110, 0, 220, 18);
+          ctx.restore();
+
+          const shoulder = { x: cx - 35, y: benchY - 12 };
+          const head = { x: cx - 88, y: benchY - 22 };
+          const hip = { x: cx + 65, y: benchY - 4 };
+          const hand = { x: cx - 35 + k * 14, y: benchY - 96 + k * 58 };
+          const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 54, 52, -1);
+
+          drawLimb(ctx, hip, shoulder, 18, "#475569");
+          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
+          drawLimb(ctx, elbow, hand, 12, "#CBD5E1");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(hand.x - 85, hand.y); ctx.lineTo(hand.x + 85, hand.y); ctx.stroke();
+          drawPlate(ctx, hand.x - 70, hand.y, 54);
+          drawPlate(ctx, hand.x + 70, hand.y, 54);
+        } else if (cfg.mode === "squat") {
+          const hip = { x: cx, y: floorY - 96 + k * 56 };
+          const shoulder = { x: cx - k * 16, y: hip.y - 68 };
+          const head = { x: shoulder.x - k * 6, y: shoulder.y - 22 };
+          const knee = solveTwoBoneIK(hip.x, hip.y, cx + 18, floorY - 6, 54, 54, 1);
+          const hand = { x: shoulder.x - 16, y: shoulder.y + 16 };
+          const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 34, 34, -1);
+
+          ctx.setLineDash([5, 6]);
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+          ctx.beginPath(); ctx.moveTo(cx - 16, floorY - 164); ctx.lineTo(cx - 16, floorY - 108); ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawLimb(ctx, hip, knee, 18, "#64748B");
+          drawLimb(ctx, knee, { x: cx + 18, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+          drawLimb(ctx, shoulder, elbow, 13, cfg.accent);
+          drawLimb(ctx, elbow, hand, 11, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(shoulder.x - 95, shoulder.y - 6); ctx.lineTo(shoulder.x + 95, shoulder.y - 6); ctx.stroke();
+          drawPlate(ctx, shoulder.x - 80, shoulder.y - 6, 62);
+          drawPlate(ctx, shoulder.x + 80, shoulder.y - 6, 62);
+        } else if (cfg.mode === "pulldown") {
+          const seatY = floorY - 42;
+          const hip = { x: cx, y: seatY };
+          const shoulder = { x: cx, y: seatY - 76 };
+          const head = { x: cx, y: shoulder.y - 24 };
+          const barY = shoulder.y - 98 + k * 96;
+          const hand = { x: cx + 56, y: barY };
+          const elbow = solveTwoBoneIK(shoulder.x + 12, shoulder.y, hand.x, hand.y, 54, 52, 1);
+
+          drawLimb(ctx, hip, { x: cx + 44, y: seatY + 4 }, 16, "#475569");
+          drawLimb(ctx, { x: cx + 44, y: seatY + 4 }, { x: cx + 44, y: floorY - 4 }, 14, "#334155");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
+          drawLimb(ctx, elbow, hand, 12, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx + 56, 0); ctx.lineTo(cx + 56, barY); ctx.stroke();
+          ctx.strokeStyle = "#F8FAFC";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(cx - 24, barY); ctx.lineTo(cx + 136, barY); ctx.stroke();
+        } else {
+          const hip = { x: cx, y: floorY - 98 };
+          const shoulder = { x: cx, y: floorY - 172 };
+          const head = { x: cx, y: floorY - 198 };
+
+          const isRaise = cfg.mode === "raise" || cfg.mode === "fly" || cfg.mode === "reverseFly";
+          const spread = isRaise ? (35 + k * 95) : (48 + k * 12);
+          const targetY = isRaise
+            ? (shoulder.y + 52 - k * 56)
+            : (shoulder.y - 12 - k * 78);
+
+          const rHand = { x: cx + spread, y: targetY };
+          const lHand = { x: cx - spread, y: targetY };
+          const rElbow = solveTwoBoneIK(shoulder.x + 14, shoulder.y, rHand.x, rHand.y, 52, 50, isRaise ? -1 : 1);
+          const lElbow = solveTwoBoneIK(shoulder.x - 14, shoulder.y, lHand.x, lHand.y, 52, 50, isRaise ? 1 : -1);
+
+          drawLimb(ctx, hip, { x: cx - 22, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, { x: cx + 22, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
+
+          drawLimb(ctx, { x: shoulder.x + 14, y: shoulder.y }, rElbow, 13, cfg.accent);
+          drawLimb(ctx, rElbow, rHand, 11, "#94A3B8");
+          drawLimb(ctx, { x: shoulder.x - 14, y: shoulder.y }, lElbow, 13, cfg.accent);
+          drawLimb(ctx, lElbow, lHand, 11, "#94A3B8");
+
+          ctx.fillStyle = "#E2E8F0";
+          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+
+          if (!isRaise) {
+            ctx.strokeStyle = "#F8FAFC";
+            ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(lHand.x - 42, targetY); ctx.lineTo(rHand.x + 42, targetY); ctx.stroke();
+            drawPlate(ctx, lHand.x - 32, targetY, 52);
+            drawPlate(ctx, rHand.x + 32, targetY, 52);
+          } else {
+            drawPlate(ctx, lHand.x, targetY, 22);
+            drawPlate(ctx, rHand.x, targetY, 22);
+          }
+        }
+
+        drawHud(ctx, w, h, cyclePos, cfg, repCount);
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      window.startExerciseCanvas = function (exerciseName) {
+        activeExercise = exerciseName || "Desenvolvimento militar";
+        paused = false;
+        simTime = 0;
+        lastTs = 0;
+        const btn = document.getElementById("animToggleBtn");
+        if (btn) btn.textContent = "Pausar";
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      window.stopExerciseCanvas = function () {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      };
+
+      document.addEventListener("click", (e) => {
+        if (e.target?.id === "animToggleBtn") {
+          paused = !paused;
+          lastTs = 0;
+          e.target.textContent = paused ? "Retomar" : "Pausar";
+        }
+        const speedBtn = e.target?.closest?.("[data-anim-speed]");
+        if (speedBtn) {
+          speed = Number(speedBtn.dataset.animSpeed) || 1;
+          document.querySelectorAll("[data-anim-speed]").forEach(b => {
+            const active = Number(b.dataset.animSpeed) === speed;
+            b.className = `${active ? "btn-primary" : "btn-secondary"} text-xs py-1.5 px-2.5 font-mono`;
+          });
+        }
+        if (e.target?.closest?.('[data-close-modal="videoModal"]')) {
+          window.stopExerciseCanvas();
+        }
+      });
+    })();
+  </script>
+
+  <script type="module">
+    const STORAGE_KEY = "apex_academy_state_v7";
+    const DEFAULT_FB_CONFIG = {
+      apiKey: "AIzaSyBhCmaI0aTljk7gI1Jlu84hBUrA--ocBMQ",
+      authDomain: "login-academia-d60cb.firebaseapp.com",
+      projectId: "login-academia-d60cb",
+      storageBucket: "login-academia-d60cb.firebasestorage.app",
+      messagingSenderId: "69584465139",
+      appId: "1:69584465139:web:53a7f547c02288af561b86",
+      measurementId: "G-JS6T04V2GL"
+    };
+
+    const SET_KIND_OPTIONS = [
+      { value: "warmup", label: "Aquec." },
+      { value: "normal", label: "Normal" },
+      { value: "drop", label: "Drop" },
+      { value: "failure", label: "Falha" }
+    ];
+
+    const EXERCISE_CATALOG = {
+      "Supino reto": { group: "peito", machine: "Barra olímpica + banco reto", steps: ["Retraia e deprima as escápulas firmes no banco; pés plantados no chão.", "Pegada 1,5× largura dos ombros; desça a barra na linha do mamilo sem quicar.", "Empurre em leve diagonal para trás até quase travar os cotovelos."] },
+      "Supino inclinado": { group: "peito", machine: "Banco inclinado 30° + barra ou halteres", steps: ["Evite inclinação maior que 30° para não jogar o foco no deltoide anterior.", "Desça controlando na região clavicular com cotovelos a ~45° do tronco.", "Suba mantendo peito alto e lombar com curvatura natural."] },
+      "Crucifixo na polia": { group: "peito", machine: "Cross-over / polia dupla (altura média)", steps: ["Passo à frente para estabilidade; cotovelos semi-flexionados e fixos.", "Abra até sentir alongamento seguro do peitoral sem estalar o ombro.", "Feche contraindo o centro do peito por 1 segundo."] },
+      "Tríceps corda": { group: "peito", machine: "Polia alta + acessório corda", steps: ["Cotovelos colados nas costelas; tronco levemente inclinado à frente.", "Estenda o cotovelo e abra as pontas da corda no final.", "Retorne controlando até 90° sem subir os ombros."] },
+      "Puxada frontal": { group: "costas", machine: "Pulley alto / máquina de puxada", steps: ["Trave as coxas sob o rolete; pegada um pouco além da largura dos ombros.", "Inicie puxando o ombro para baixo, levando a barra até a parte alta do peito.", "Suba controlando até estender quase por completo a dorsal."] },
+      "Remada curvada": { group: "costas", machine: "Barra olímpica ou máquina articulada", steps: ["Quadril encaixado, coluna neutra (~30–45°); abdômen firme.", "Puxe a barra em direção ao umbigo/baixo abdômen fechando as escápulas.", "Desça sem arredondar a lombar."] },
+      "Remada baixa": { group: "costas", machine: "Máquina de remada sentada / triângulo", steps: ["Peito alto e joelhos levemente destravados para não compensar no tronco.", "Puxe o cabo até o abdômen segurando 1s no pico de contração.", "Alongue a dorsal à frente sem perder o encaixe."] },
+      "Rosca direta": { group: "costas", machine: "Barra W ou reta / cabo baixo", steps: ["Cotovelos fixos ao lado do corpo; evite balançar o quadril.", "Suba supinando o punho até o pico sem perder tensão.", "Desça em 2–3 segundos até extensão quase total."] },
+      "Agachamento livre": { group: "pernas", machine: "Rack de agachamento + barra olímpica", steps: ["Barra apoiada no trapézio superior/médio; inspire e crie pressão intra-abdominal.", "Quebre quadril e joelhos juntos; joelhos acompanham a ponta dos pés.", "Suba empurrando o chão sem tirar calcanhares ou perder o core."] },
+      "Leg press 45°": { group: "pernas", machine: "Leg press inclinado 45°", steps: ["Lombar e glúteos colados no encosto durante todo o curso.", "Desça até ~90° de flexão (ou até onde não tire o quadril do banco).", "Empurre sem travar violentamente os joelhos."] },
+      "Cadeira extensora": { group: "pernas", machine: "Máquina extensora de quadríceps", steps: ["Alinhe o eixo do joelho com o pivô da máquina; rolete na canela.", "Estenda até contrair forte o quadríceps; segure 1s.", "Desça lento sem bater os pesos."] },
+      "Mesa flexora": { group: "pernas", machine: "Mesa flexora deitada ou sentada", steps: ["Quadril pressionado no banco; rolete logo acima do calcanhar.", "Flexione os joelhos ao máximo sem levantar a pelve.", "Retorne controlando o alongamento posterior."] },
+      "Desenvolvimento militar": { group: "ombros", machine: "Barra livre, Smith ou máquina de ombros", steps: ["Glúteos e abdômen contraídos; evite hiperextender a lombar.", "Empurre a barra em linha reta acima da cabeça, passando a cabeça à frente.", "Desça até o queixo/clavícula com controle."] },
+      "Elevação lateral": { group: "ombros", machine: "Halteres ou polia baixa", steps: ["Leve inclinação do tronco e cotovelo levemente dobrado.", "Eleve abrindo na linha do ombro (evite passar muito disso com carga alta).", "Desça segurando o peso na descida."] },
+      "Crucifixo inverso": { group: "ombros", machine: "Peck deck invertido / voador dorsal", steps: ["Peito apoiado no encosto; pegada neutra ou pronada.", "Abra o movimento focando em posterior de deltoide e romboides.", "Retorne sem perder a tensão."] }
+    };
+
+    const defaultState = {
+      schemaVersion: 7,
+      profile: { name: "Hécate", weight: 70, age: null, ageLocked: false },
+      workoutPlan: null,
+      activeSplit: 0,
+      focusMode: false,
+      dayType: "training",
+      waterMl: 0,
+      readiness: { sleep: 8, recovery: 7, stress: 8 },
+      diet: null,
+      sessions: [],
+      exerciseHistory: {},
+      weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
+    };
+
+    let state = loadLocalState();
+    let fb = null, fbApp = null, fbAuth = null, fbDb = null, fbInitError = "", currentUser = null;
+    let volumeChartInst = null, weightChartInst = null, exerciseChartInst = null;
+    let timerInterval = null, timerSeconds = 90, timerPaused = false;
+    let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
+    let isSwitchingTab = false;
+    let selectedExerciseChartKey = "";
+    let pickerCallback = null;
+
+    const escapeHtml = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    const calcE1RM = (w, r) => (!w || !r || r < 1) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
+    const hasLockedAge = () => Boolean(state.profile?.ageLocked) && Number(state.profile?.age) >= 12 && Number(state.profile?.age) <= 100;
+
+    function formatAuthError(err, fallback) {
+      const code = err?.code || "";
+      const map = {
+        "auth/unauthorized-domain": "Domínio não autorizado no Firebase Auth. Adicione este domínio em Authentication > Settings.",
+        "auth/operation-not-allowed": "Método de login desativado no Firebase Console.",
+        "auth/invalid-credential": "E-mail ou senha inválidos.",
+        "auth/user-not-found": "Conta não encontrada.",
+        "auth/wrong-password": "Senha incorreta.",
+        "auth/email-already-in-use": "Esse e-mail já tem conta.",
+        "auth/network-request-failed": "Falha de rede ao falar com o Firebase (verifique bloqueador/DNS).",
+        "auth/popup-blocked": "O Chrome bloqueou o pop-up do Google."
+      };
+      return map[code] || err?.message || fallback;
+    }
+
+    function notify(msg, type = "info") {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = `toast-item px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${type === "warn" ? "border-amber-400/50 text-amber-200" : "border-[#CBD5E1]/40 text-[#F1F5F8]"}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("is-visible"));
+      setTimeout(() => { el.classList.remove("is-visible"); setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function ensureAuthReady() {
+      if (fbAuth && fbDb && fb) return true;
+      setAuthMsg(fbInitError ? `Firebase indisponível: ${fbInitError}` : "Firebase ainda não inicializou. Recarregue a página.");
+      return false;
+    }
+
+    async function loadFirebaseModules() {
+      const bases = [
+        {
+          app: "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+          auth: "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+          fs: "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        },
+        {
+          app: "https://esm.sh/firebase@10.12.2/app",
+          auth: "https://esm.sh/firebase@10.12.2/auth",
+          fs: "https://esm.sh/firebase@10.12.2/firestore"
+        }
+      ];
+      let lastErr = null;
+      for (const b of bases) {
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import(b.app),
+            import(b.auth),
+            import(b.fs)
+          ]);
+          return { appMod, authMod, fsMod };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Falha ao carregar módulos do Firebase.");
+    }
+
+    function openApexPicker({ title, options, currentValue, onSelect }) {
+      pickerCallback = onSelect;
+      document.getElementById("apexPickerTitle").textContent = title || "Escolher";
+      const list = document.getElementById("apexPickerList");
+      if (!options.length) {
+        list.innerHTML = `<p class="text-xs text-[#7D8994] text-center py-4">Sem opções disponíveis.</p>`;
+      } else {
+        list.innerHTML = options.map(opt => {
+          const active = opt.value === currentValue;
+          return `
+            <button type="button" data-picker-value="${escapeHtml(opt.value)}" class="apex-picker-option ${active ? "is-selected" : ""}">
+              <span class="truncate">${escapeHtml(opt.label)}</span>
+              <span class="apex-picker-radio" aria-hidden="true"></span>
+            </button>
+          `;
+        }).join("");
+      }
+      openModal("apexPickerModal");
+    }
+
+    document.getElementById("apexPickerList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-picker-value]");
+      if (!btn) return;
+      const val = btn.dataset.pickerValue;
+      const cb = pickerCallback;
+      pickerCallback = null;
+      closeModal("apexPickerModal");
+      if (cb) cb(val);
+    });
+
+    document.getElementById("exerciseSelectTrigger").addEventListener("click", () => {
+      const keys = Object.keys(state.exerciseHistory || {});
+      openApexPicker({
+        title: "Exercício (1RM est.)",
+        options: keys.map(k => ({ value: k, label: k })),
+        currentValue: selectedExerciseChartKey,
+        onSelect: (val) => { selectedExerciseChartKey = val; renderCharts(); }
+      });
+    });
+
+    (function initCursor() {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const cursor = document.getElementById("dumbbellCursor");
+      if (!cursor || reduced || coarse) return;
+      let tx = -200, ty = -200, cx = -200, cy = -200, lx = -200, angle = 0;
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        angle = Math.max(-18, Math.min(18, (e.clientX - lx) * 0.65));
+        lx = e.clientX; tx = e.clientX; ty = e.clientY;
+        cursor.classList.add("is-visible");
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+      (function tick() {
+        cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; angle *= 0.86;
+        cursor.style.transform = `translate3d(${cx - 32}px, ${cy - 12}px, 0) rotate(${angle}deg)`;
+        requestAnimationFrame(tick);
+      })();
+    })();
+
+    (function initEmbers() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("emberCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const embers = Array.from({ length: window.innerWidth < 768 ? 12 : 24 }, () => ({
+        x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+        r: 0.9 + Math.random() * 1.6, vy: -(0.2 + Math.random() * 0.45), phase: Math.random() * Math.PI * 2, alpha: 0.12 + Math.random() * 0.2
+      }));
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      (function draw() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const p of embers) {
+          p.y += p.vy; p.x += Math.sin(p.phase += 0.015) * 0.18;
+          if (p.y < -20) { p.y = window.innerHeight + 20; p.x = Math.random() * window.innerWidth; }
+          ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      })();
+    })();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        return { ...defaultState, ...p, profile: { ...defaultState.profile, ...(p.profile || {}) }, readiness: { ...defaultState.readiness, ...(p.readiness || {}) } };
+      } catch { return structuredClone(defaultState); }
+    }
+
+    async function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (fbDb && currentUser && fb) {
+        try {
+          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
+          setSyncBadge("Nuvem sincronizada");
+        } catch { setSyncBadge("Offline (local)"); }
+      }
+    }
+
+    function setSyncBadge(text) {
+      document.getElementById("sidebarSyncStatus").textContent = text;
+      const b = document.getElementById("connBadge");
+      if (b) b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> ${escapeHtml(text)}`;
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      requestAnimationFrame(() => el.classList.add("modal-open"));
+      if (id === "plateModal") calcPlates();
+    }
+
+    function closeModal(id) {
+      if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === "apexPickerModal") pickerCallback = null;
+      if (id === "videoModal" && window.stopExerciseCanvas) window.stopExerciseCanvas();
+      el.classList.remove("modal-open");
+      setTimeout(() => el.classList.add("hidden"), 180);
+      if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
+    }
+
+    function openVideoModal(exerciseName) {
+      const meta = EXERCISE_CATALOG[exerciseName] || { group: "ombros", machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
+      document.getElementById("videoModalTitle").textContent = exerciseName;
+      document.getElementById("videoModalMeta").textContent = `${meta.machine} • Padrão: ${meta.group.toUpperCase()}`;
+      document.getElementById("videoModalSteps").innerHTML = meta.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("");
+      openModal("videoModal");
+      if (window.startExerciseCanvas) window.startExerciseCanvas(exerciseName);
     }
 
     function switchTab(tab) {
@@ -1317,6 +3075,31 @@
     }
 
     document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb || !fb) return;
+      const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return;
+      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: fb.fsMod.serverTimestamp() });
+      inp.value = "";
+    });
+
+    function subscribeFeedRealtime() {
+      if (!fbDb || !fb) return; if (unsubscribeFeed) unsubscribeFeed();
+      const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts"), fb.fsMod.orderBy("createdAt", "desc"));
+      unsubscribeFeed = fb.fsMod.onSnapshot(q, (snap) => {
+        latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById("feedPostsContainer").innerHTML = latestPosts.length ? latestPosts.map(p => `<article class="card p-5 space-y-3"><div class="flex justify-between"><div><p class="font-bold text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p></div>${currentUser && p.authorUid === currentUser.uid ? `<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div><p class="text-sm">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Publicação" />` : ""}<div class="flex gap-2"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Comentários</button></div></article>`).join("") : `<p class="text-center text-[#7D8994] py-6">Sem publicações.</p>`;
+        lucide.createIcons();
+      });
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("focus-mode", Boolean(state.focusMode));
+      renderReadiness(); renderDashboard(); renderWorkout(); renderDiet(); renderCharts(); updateAuthUI(); lucide.createIcons();
+    }
+    renderAll(); initFirebase();
+  </script>
+</body>
+</html>
+", async (e) => {
       e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb || !fb) return;
       const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return;
       await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: fb.fsMod.serverTimestamp() });
