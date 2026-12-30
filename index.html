@@ -100,6 +100,19 @@
           </div>
         </div>
 
+        <!-- PONTE DE CONTA: SITE -> APK NATIVO -->
+        <section id="appHandoffBox" class="card p-5 flex flex-wrap items-center justify-between gap-4 border border-[#343C44]">
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-widest silver-text">Sincronia de conta</p>
+            <h3 class="text-lg font-extrabold text-[#F1F5F8]">Pronto para treinar? Acesse nosso app</h3>
+            <p class="text-xs text-[#9AA6B2]">Leva só o vínculo da sua conta para o APK nativo — sem rodar o site dentro do celular.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="openApexAppBtn" class="btn-primary text-sm">Abrir no app</button>
+            <a id="downloadApexApkBtn" href="https://plcastro90-rgb.github.io/brasil-play-alpha/ApexAcademy.apk" class="btn-secondary text-sm" download>Baixar APK</a>
+          </div>
+        </section>
+
         <div class="kpis grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div class="card p-4 sm:p-5 min-w-0">
             <p class="text-[11px] text-[#7D8994] uppercase tracking-wider font-semibold truncate">Treinos concluídos</p>
@@ -511,16 +524,10 @@
         "Crucifixo inverso": { mode: "reverseFly", accent: "#94A3B8", cycle: 3.1 }
       };
 
-      let rafId = null;
-      let paused = false;
-      let speed = 1;
-      let simTime = 0;
-      let lastTs = 0;
-      let activeExercise = "Desenvolvimento militar";
+      let rafId = null, paused = false, speed = 1, simTime = 0, lastTs = 0, activeExercise = "Desenvolvimento militar";
 
       function solveTwoBoneIK(ax, ay, bx, by, len1, len2, bendDir = 1) {
-        const dx = bx - ax;
-        const dy = by - ay;
+        const dx = bx - ax, dy = by - ay;
         const dist = Math.max(0.001, Math.min(len1 + len2 - 0.5, Math.hypot(dx, dy)));
         const baseAngle = Math.atan2(dy, dx);
         const cosA = (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist);
@@ -537,42 +544,23 @@
       }
 
       function drawLimb(ctx, p1, p2, width, color) {
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.restore();
       }
 
       function drawPlate(ctx, x, y, h) {
-        ctx.fillStyle = "#94A3B8";
-        ctx.fillRect(x - 6, y - h / 2, 12, h);
-        ctx.strokeStyle = "#F1F5F8";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x - 6, y - h / 2, 12, h);
+        ctx.fillStyle = "#94A3B8"; ctx.fillRect(x - 6, y - h / 2, 12, h);
+        ctx.strokeStyle = "#F1F5F8"; ctx.lineWidth = 1; ctx.strokeRect(x - 6, y - h / 2, 12, h);
       }
 
       function drawHud(ctx, w, h, t, cfg, repCount) {
         const phase = t < 0.45 ? "EXCÊNTRICA (DESCIDA)" : t < 0.58 ? "PICO / CONTROLE" : "CONCÊNTRICA (SUBIDA)";
-        ctx.fillStyle = "rgba(11, 13, 15, 0.78)";
-        ctx.fillRect(14, 14, 215, 44);
-        ctx.strokeStyle = "#2A3035";
-        ctx.strokeRect(14, 14, 215, 44);
-
-        ctx.fillStyle = cfg.accent;
-        ctx.font = "700 11px ui-monospace, monospace";
-        ctx.fillText(phase, 24, 33);
-        ctx.fillStyle = "#9AA6B2";
-        ctx.fillText(`REP #${repCount + 1} • VEL ${speed}x`, 24, 49);
-
-        ctx.fillStyle = "#1E242B";
-        ctx.fillRect(14, h - 10, w - 28, 4);
-        ctx.fillStyle = cfg.accent;
-        ctx.fillRect(14, h - 10, (w - 28) * t, 4);
+        ctx.fillStyle = "rgba(11, 13, 15, 0.78)"; ctx.fillRect(14, 14, 215, 44);
+        ctx.strokeStyle = "#2A3035"; ctx.strokeRect(14, 14, 215, 44);
+        ctx.fillStyle = cfg.accent; ctx.font = "700 11px ui-monospace, monospace"; ctx.fillText(phase, 24, 33);
+        ctx.fillStyle = "#9AA6B2"; ctx.fillText(`REP #${repCount + 1} • VEL ${speed}x`, 24, 49);
+        ctx.fillStyle = "#1E242B"; ctx.fillRect(14, h - 10, w - 28, 4);
+        ctx.fillStyle = cfg.accent; ctx.fillRect(14, h - 10, (w - 28) * t, 4);
       }
 
       function renderFrame(ts) {
@@ -580,13 +568,8 @@
         if (!canvas || canvas.classList.contains("hidden")) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = canvas.getBoundingClientRect();
-        const w = Math.max(320, Math.round(rect.width));
-        const h = Math.max(180, Math.round(rect.height));
-        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
-        }
-
+        const w = Math.max(320, Math.round(rect.width)), h = Math.max(180, Math.round(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
         if (!lastTs) lastTs = ts;
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
@@ -601,162 +584,80 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)"; ctx.lineWidth = 1;
         for (let x = 24; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
         for (let y = 24; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-        const cx = w * 0.5;
-        const floorY = h * 0.86;
-        ctx.strokeStyle = "#343C44";
-        ctx.lineWidth = 3;
+        const cx = w * 0.5, floorY = h * 0.86;
+        ctx.strokeStyle = "#343C44"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(24, floorY); ctx.lineTo(w - 24, floorY); ctx.stroke();
 
         if (cfg.mode === "bench" || cfg.mode === "incline") {
-          const tilt = cfg.mode === "incline" ? -0.45 : 0;
-          const benchY = h * 0.68;
-          ctx.save();
-          ctx.translate(cx, benchY);
-          ctx.rotate(tilt);
-          ctx.fillStyle = "#181C20";
-          ctx.strokeStyle = "#64748B";
-          ctx.lineWidth = 2;
-          ctx.fillRect(-110, 0, 220, 18);
-          ctx.strokeRect(-110, 0, 220, 18);
-          ctx.restore();
-
-          const shoulder = { x: cx - 35, y: benchY - 12 };
-          const head = { x: cx - 88, y: benchY - 22 };
-          const hip = { x: cx + 65, y: benchY - 4 };
+          const tilt = cfg.mode === "incline" ? -0.45 : 0, benchY = h * 0.68;
+          ctx.save(); ctx.translate(cx, benchY); ctx.rotate(tilt);
+          ctx.fillStyle = "#181C20"; ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2;
+          ctx.fillRect(-110, 0, 220, 18); ctx.strokeRect(-110, 0, 220, 18); ctx.restore();
+          const shoulder = { x: cx - 35, y: benchY - 12 }, head = { x: cx - 88, y: benchY - 22 }, hip = { x: cx + 65, y: benchY - 4 };
           const hand = { x: cx - 35 + k * 14, y: benchY - 96 + k * 58 };
           const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 54, 52, -1);
-
-          drawLimb(ctx, hip, shoulder, 18, "#475569");
-          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
-          drawLimb(ctx, elbow, hand, 12, "#CBD5E1");
-          ctx.fillStyle = "#E2E8F0";
-          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
-
-          ctx.strokeStyle = "#F8FAFC";
-          ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.moveTo(hand.x - 85, hand.y); ctx.lineTo(hand.x + 85, hand.y); ctx.stroke();
-          drawPlate(ctx, hand.x - 70, hand.y, 54);
-          drawPlate(ctx, hand.x + 70, hand.y, 54);
+          drawLimb(ctx, hip, shoulder, 18, "#475569"); drawLimb(ctx, shoulder, elbow, 14, cfg.accent); drawLimb(ctx, elbow, hand, 12, "#CBD5E1");
+          ctx.fillStyle = "#E2E8F0"; ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(hand.x - 85, hand.y); ctx.lineTo(hand.x + 85, hand.y); ctx.stroke();
+          drawPlate(ctx, hand.x - 70, hand.y, 54); drawPlate(ctx, hand.x + 70, hand.y, 54);
         } else if (cfg.mode === "squat") {
-          const hip = { x: cx, y: floorY - 96 + k * 56 };
-          const shoulder = { x: cx - k * 16, y: hip.y - 68 };
-          const head = { x: shoulder.x - k * 6, y: shoulder.y - 22 };
+          const hip = { x: cx, y: floorY - 96 + k * 56 }, shoulder = { x: cx - k * 16, y: hip.y - 68 }, head = { x: shoulder.x - k * 6, y: shoulder.y - 22 };
           const knee = solveTwoBoneIK(hip.x, hip.y, cx + 18, floorY - 6, 54, 54, 1);
-          const hand = { x: shoulder.x - 16, y: shoulder.y + 16 };
-          const elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 34, 34, -1);
-
-          drawLimb(ctx, hip, knee, 18, "#64748B");
-          drawLimb(ctx, knee, { x: cx + 18, y: floorY - 4 }, 16, "#475569");
-          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
-          drawLimb(ctx, shoulder, elbow, 13, cfg.accent);
-          drawLimb(ctx, elbow, hand, 11, "#94A3B8");
-          ctx.fillStyle = "#E2E8F0";
-          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
-
-          ctx.strokeStyle = "#F8FAFC";
-          ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.moveTo(shoulder.x - 95, shoulder.y - 6); ctx.lineTo(shoulder.x + 95, shoulder.y - 6); ctx.stroke();
-          drawPlate(ctx, shoulder.x - 80, shoulder.y - 6, 62);
-          drawPlate(ctx, shoulder.x + 80, shoulder.y - 6, 62);
+          const hand = { x: shoulder.x - 16, y: shoulder.y + 16 }, elbow = solveTwoBoneIK(shoulder.x, shoulder.y, hand.x, hand.y, 34, 34, -1);
+          drawLimb(ctx, hip, knee, 18, "#64748B"); drawLimb(ctx, knee, { x: cx + 18, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1"); drawLimb(ctx, shoulder, elbow, 13, cfg.accent); drawLimb(ctx, elbow, hand, 11, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0"; ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(shoulder.x - 95, shoulder.y - 6); ctx.lineTo(shoulder.x + 95, shoulder.y - 6); ctx.stroke();
+          drawPlate(ctx, shoulder.x - 80, shoulder.y - 6, 62); drawPlate(ctx, shoulder.x + 80, shoulder.y - 6, 62);
         } else if (cfg.mode === "pulldown") {
-          const seatY = floorY - 42;
-          const hip = { x: cx, y: seatY };
-          const shoulder = { x: cx, y: seatY - 76 };
-          const head = { x: cx, y: shoulder.y - 24 };
-          const barY = shoulder.y - 98 + k * 96;
-          const hand = { x: cx + 56, y: barY };
+          const seatY = floorY - 42, hip = { x: cx, y: seatY }, shoulder = { x: cx, y: seatY - 76 }, head = { x: cx, y: shoulder.y - 24 };
+          const barY = shoulder.y - 98 + k * 96, hand = { x: cx + 56, y: barY };
           const elbow = solveTwoBoneIK(shoulder.x + 12, shoulder.y, hand.x, hand.y, 54, 52, 1);
-
-          drawLimb(ctx, hip, { x: cx + 44, y: seatY + 4 }, 16, "#475569");
-          drawLimb(ctx, { x: cx + 44, y: seatY + 4 }, { x: cx + 44, y: floorY - 4 }, 14, "#334155");
-          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
-          drawLimb(ctx, shoulder, elbow, 14, cfg.accent);
-          drawLimb(ctx, elbow, hand, 12, "#94A3B8");
-          ctx.fillStyle = "#E2E8F0";
-          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
-
-          ctx.strokeStyle = "#64748B";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cx + 56, 0); ctx.lineTo(cx + 56, barY); ctx.stroke();
-          ctx.strokeStyle = "#F8FAFC";
-          ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.moveTo(cx - 24, barY); ctx.lineTo(cx + 136, barY); ctx.stroke();
+          drawLimb(ctx, hip, { x: cx + 44, y: seatY + 4 }, 16, "#475569"); drawLimb(ctx, { x: cx + 44, y: seatY + 4 }, { x: cx + 44, y: floorY - 4 }, 14, "#334155");
+          drawLimb(ctx, hip, shoulder, 20, "#CBD5E1"); drawLimb(ctx, shoulder, elbow, 14, cfg.accent); drawLimb(ctx, elbow, hand, 12, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0"; ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + 56, 0); ctx.lineTo(cx + 56, barY); ctx.stroke();
+          ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx - 24, barY); ctx.lineTo(cx + 136, barY); ctx.stroke();
         } else {
-          const hip = { x: cx, y: floorY - 98 };
-          const shoulder = { x: cx, y: floorY - 172 };
-          const head = { x: cx, y: floorY - 198 };
-
+          const hip = { x: cx, y: floorY - 98 }, shoulder = { x: cx, y: floorY - 172 }, head = { x: cx, y: floorY - 198 };
           const isRaise = cfg.mode === "raise" || cfg.mode === "fly" || cfg.mode === "reverseFly";
           const spread = isRaise ? (35 + k * 95) : (48 + k * 12);
-          const targetY = isRaise
-            ? (shoulder.y + 52 - k * 56)
-            : (shoulder.y - 12 - k * 78);
-
-          const rHand = { x: cx + spread, y: targetY };
-          const lHand = { x: cx - spread, y: targetY };
+          const targetY = isRaise ? (shoulder.y + 52 - k * 56) : (shoulder.y - 12 - k * 78);
+          const rHand = { x: cx + spread, y: targetY }, lHand = { x: cx - spread, y: targetY };
           const rElbow = solveTwoBoneIK(shoulder.x + 14, shoulder.y, rHand.x, rHand.y, 52, 50, isRaise ? -1 : 1);
           const lElbow = solveTwoBoneIK(shoulder.x - 14, shoulder.y, lHand.x, lHand.y, 52, 50, isRaise ? 1 : -1);
-
-          drawLimb(ctx, hip, { x: cx - 22, y: floorY - 4 }, 16, "#475569");
-          drawLimb(ctx, hip, { x: cx + 22, y: floorY - 4 }, 16, "#475569");
+          drawLimb(ctx, hip, { x: cx - 22, y: floorY - 4 }, 16, "#475569"); drawLimb(ctx, hip, { x: cx + 22, y: floorY - 4 }, 16, "#475569");
           drawLimb(ctx, hip, shoulder, 20, "#CBD5E1");
-
-          drawLimb(ctx, { x: shoulder.x + 14, y: shoulder.y }, rElbow, 13, cfg.accent);
-          drawLimb(ctx, rElbow, rHand, 11, "#94A3B8");
-          drawLimb(ctx, { x: shoulder.x - 14, y: shoulder.y }, lElbow, 13, cfg.accent);
-          drawLimb(ctx, lElbow, lHand, 11, "#94A3B8");
-
-          ctx.fillStyle = "#E2E8F0";
-          ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
-
+          drawLimb(ctx, { x: shoulder.x + 14, y: shoulder.y }, rElbow, 13, cfg.accent); drawLimb(ctx, rElbow, rHand, 11, "#94A3B8");
+          drawLimb(ctx, { x: shoulder.x - 14, y: shoulder.y }, lElbow, 13, cfg.accent); drawLimb(ctx, lElbow, lHand, 11, "#94A3B8");
+          ctx.fillStyle = "#E2E8F0"; ctx.beginPath(); ctx.arc(head.x, head.y, 16, 0, Math.PI * 2); ctx.fill();
           if (!isRaise) {
-            ctx.strokeStyle = "#F8FAFC";
-            ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.moveTo(lHand.x - 42, targetY); ctx.lineTo(rHand.x + 42, targetY); ctx.stroke();
-            drawPlate(ctx, lHand.x - 32, targetY, 52);
-            drawPlate(ctx, rHand.x + 32, targetY, 52);
+            ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(lHand.x - 42, targetY); ctx.lineTo(rHand.x + 42, targetY); ctx.stroke();
+            drawPlate(ctx, lHand.x - 32, targetY, 52); drawPlate(ctx, rHand.x + 32, targetY, 52);
           } else {
-            drawPlate(ctx, lHand.x, targetY, 22);
-            drawPlate(ctx, rHand.x, targetY, 22);
+            drawPlate(ctx, lHand.x, targetY, 22); drawPlate(ctx, rHand.x, targetY, 22);
           }
         }
-
         drawHud(ctx, w, h, cyclePos, cfg, repCount);
         rafId = requestAnimationFrame(renderFrame);
       }
 
-      window.startExerciseCanvas = function (exerciseName) {
-        activeExercise = exerciseName || "Desenvolvimento militar";
-        paused = false;
-        simTime = 0;
-        lastTs = 0;
-        const btn = document.getElementById("animToggleBtn");
-        if (btn) btn.textContent = "Pausar";
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(renderFrame);
+      window.startExerciseCanvas = (exerciseName) => {
+        activeExercise = exerciseName || "Desenvolvimento militar"; paused = false; simTime = 0; lastTs = 0;
+        const btn = document.getElementById("animToggleBtn"); if (btn) btn.textContent = "Pausar";
+        if (rafId) cancelAnimationFrame(rafId); rafId = requestAnimationFrame(renderFrame);
       };
-
-      window.stopExerciseMedia = function () {
+      window.stopExerciseMedia = () => {
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         const video = document.getElementById("exerciseVideoPlayer");
-        if (video) {
-          video.pause();
-          video.removeAttribute("src");
-          video.load();
-        }
+        if (video) { video.pause(); video.removeAttribute("src"); video.load(); }
       };
-
       document.addEventListener("click", (e) => {
-        if (e.target?.id === "animToggleBtn") {
-          paused = !paused;
-          lastTs = 0;
-          e.target.textContent = paused ? "Retomar" : "Pausar";
-        }
+        if (e.target?.id === "animToggleBtn") { paused = !paused; lastTs = 0; e.target.textContent = paused ? "Retomar" : "Pausar"; }
         const speedBtn = e.target?.closest?.("[data-anim-speed]");
         if (speedBtn) {
           speed = Number(speedBtn.dataset.animSpeed) || 1;
@@ -765,9 +666,7 @@
             b.className = `${active ? "btn-primary" : "btn-secondary"} text-xs py-1.5 px-2.5 font-mono`;
           });
         }
-        if (e.target?.closest?.('[data-close-modal="videoModal"]')) {
-          window.stopExerciseMedia();
-        }
+        if (e.target?.closest?.('[data-close-modal="videoModal"]')) window.stopExerciseMedia();
       });
     })();
   </script>
@@ -812,16 +711,9 @@
     const defaultState = {
       schemaVersion: 7,
       profile: { name: "Hécate", weight: 70, age: null, ageLocked: false },
-      workoutPlan: null,
-      activeSplit: 0,
-      focusMode: false,
-      dayType: "training",
-      waterMl: 0,
-      readiness: { sleep: 8, recovery: 7, stress: 8 },
-      diet: null,
-      sessions: [],
-      exerciseHistory: {},
-      weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
+      workoutPlan: null, activeSplit: 0, focusMode: false, dayType: "training", waterMl: 0,
+      readiness: { sleep: 8, recovery: 7, stress: 8 }, diet: null, sessions: [],
+      exerciseHistory: {}, weightHistory: [{ date: new Date().toLocaleDateString("pt-BR"), weight: 70 }]
     };
 
     let state = loadLocalState();
@@ -829,25 +721,44 @@
     let volumeChartInst = null, weightChartInst = null, exerciseChartInst = null;
     let timerInterval = null, timerSeconds = 90, timerPaused = false;
     let pendingPostImage = null, unsubscribeFeed = null, unsubscribeModalComments = null, activeCommentPostId = null, latestPosts = [];
-    let isSwitchingTab = false;
-    let selectedExerciseChartKey = "";
-    let pickerCallback = null;
+    let isSwitchingTab = false, selectedExerciseChartKey = "", pickerCallback = null;
 
     const escapeHtml = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
     const calcE1RM = (w, r) => (!w || !r || r < 1) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
     const hasLockedAge = () => Boolean(state.profile?.ageLocked) && Number(state.profile?.age) >= 12 && Number(state.profile?.age) <= 100;
 
+    function buildHandoffToken() {
+      const uid = currentUser?.uid || "";
+      if (!uid) return "guest";
+      return btoa(`${uid}:${Date.now()}`).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function launchApexAppWithAccount() {
+      const fallbackUrl = document.getElementById("downloadApexApkBtn")?.href || "https://plcastro90-rgb.github.io/brasil-play-alpha/ApexAcademy.apk";
+      const token = buildHandoffToken();
+      const deepLink = `apexacademy://auth?token=${encodeURIComponent(token)}`;
+      const startedAt = Date.now();
+      window.location.href = deepLink;
+      setTimeout(() => {
+        if (document.visibilityState === "visible" && Date.now() - startedAt >= 1350) {
+          window.location.href = fallbackUrl;
+        }
+      }, 1450);
+    }
+
+    document.getElementById("openApexAppBtn")?.addEventListener("click", launchApexAppWithAccount);
+
     function formatAuthError(err, fallback) {
       const code = err?.code || "";
       const map = {
-        "auth/unauthorized-domain": "Domínio não autorizado no Firebase Auth. Adicione este domínio em Authentication > Settings.",
+        "auth/unauthorized-domain": "Domínio não autorizado no Firebase Auth.",
         "auth/operation-not-allowed": "Método de login desativado no Firebase Console.",
         "auth/invalid-credential": "E-mail ou senha inválidos.",
         "auth/user-not-found": "Conta não encontrada.",
         "auth/wrong-password": "Senha incorreta.",
         "auth/email-already-in-use": "Esse e-mail já tem conta.",
-        "auth/network-request-failed": "Falha de rede ao falar com o Firebase (verifique bloqueador/DNS).",
-        "auth/popup-blocked": "O Chrome bloqueou o pop-up do Google."
+        "auth/network-request-failed": "Falha de rede ao falar com o Firebase.",
+        "auth/popup-blocked": "O navegador bloqueou o pop-up do Google."
       };
       return map[code] || err?.message || fallback;
     }
@@ -856,43 +767,28 @@
       const stack = document.getElementById("toastStack");
       const el = document.createElement("div");
       el.className = `toast-item px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${type === "warn" ? "border-amber-400/50 text-amber-200" : "border-[#CBD5E1]/40 text-[#F1F5F8]"}`;
-      el.textContent = msg;
-      stack.appendChild(el);
+      el.textContent = msg; stack.appendChild(el);
       requestAnimationFrame(() => el.classList.add("is-visible"));
       setTimeout(() => { el.classList.remove("is-visible"); setTimeout(() => el.remove(), 220); }, 2800);
     }
 
     function ensureAuthReady() {
       if (fbAuth && fbDb && fb) return true;
-      setAuthMsg(fbInitError ? `Firebase indisponível: ${fbInitError}` : "Firebase ainda não inicializou. Recarregue a página.");
+      setAuthMsg(fbInitError ? `Firebase indisponível: ${fbInitError}` : "Firebase ainda não inicializou.");
       return false;
     }
 
     async function loadFirebaseModules() {
       const bases = [
-        {
-          app: "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
-          auth: "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
-          fs: "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-        },
-        {
-          app: "https://esm.sh/firebase@10.12.2/app",
-          auth: "https://esm.sh/firebase@10.12.2/auth",
-          fs: "https://esm.sh/firebase@10.12.2/firestore"
-        }
+        { app: "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js", auth: "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js", fs: "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" },
+        { app: "https://esm.sh/firebase@10.12.2/app", auth: "https://esm.sh/firebase@10.12.2/auth", fs: "https://esm.sh/firebase@10.12.2/firestore" }
       ];
       let lastErr = null;
       for (const b of bases) {
         try {
-          const [appMod, authMod, fsMod] = await Promise.all([
-            import(b.app),
-            import(b.auth),
-            import(b.fs)
-          ]);
+          const [appMod, authMod, fsMod] = await Promise.all([import(b.app), import(b.auth), import(b.fs)]);
           return { appMod, authMod, fsMod };
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch (err) { lastErr = err; }
       }
       throw lastErr || new Error("Falha ao carregar módulos do Firebase.");
     }
@@ -901,131 +797,68 @@
       pickerCallback = onSelect;
       document.getElementById("apexPickerTitle").textContent = title || "Escolher";
       const list = document.getElementById("apexPickerList");
-      if (!options.length) {
-        list.innerHTML = `<p class="text-xs text-[#7D8994] text-center py-4">Sem opções disponíveis.</p>`;
-      } else {
-        list.innerHTML = options.map(opt => {
-          const active = opt.value === currentValue;
-          return `
-            <button type="button" data-picker-value="${escapeHtml(opt.value)}" class="apex-picker-option ${active ? "is-selected" : ""}">
-              <span class="truncate">${escapeHtml(opt.label)}</span>
-              <span class="apex-picker-radio" aria-hidden="true"></span>
-            </button>
-          `;
-        }).join("");
-      }
+      list.innerHTML = options.length ? options.map(opt => `<button type="button" data-picker-value="${escapeHtml(opt.value)}" class="apex-picker-option ${opt.value === currentValue ? "is-selected" : ""}"><span class="truncate">${escapeHtml(opt.label)}</span><span class="apex-picker-radio" aria-hidden="true"></span></button>`).join("") : `<p class="text-xs text-[#7D8994] text-center py-4">Sem opções disponíveis.</p>`;
       openModal("apexPickerModal");
     }
 
     document.getElementById("apexPickerList").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-picker-value]");
-      if (!btn) return;
-      const val = btn.dataset.pickerValue;
-      const cb = pickerCallback;
-      pickerCallback = null;
-      closeModal("apexPickerModal");
-      if (cb) cb(val);
+      const btn = e.target.closest("[data-picker-value]"); if (!btn) return;
+      const val = btn.dataset.pickerValue, cb = pickerCallback; pickerCallback = null;
+      closeModal("apexPickerModal"); if (cb) cb(val);
     });
 
     document.getElementById("exerciseSelectTrigger").addEventListener("click", () => {
       const keys = Object.keys(state.exerciseHistory || {});
-      openApexPicker({
-        title: "Exercício (1RM est.)",
-        options: keys.map(k => ({ value: k, label: k })),
-        currentValue: selectedExerciseChartKey,
-        onSelect: (val) => { selectedExerciseChartKey = val; renderCharts(); }
-      });
+      openApexPicker({ title: "Exercício (1RM est.)", options: keys.map(k => ({ value: k, label: k })), currentValue: selectedExerciseChartKey, onSelect: (val) => { selectedExerciseChartKey = val; renderCharts(); } });
     });
 
     (function initCursor() {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const coarse = window.matchMedia("(pointer: coarse)").matches;
-      const cursor = document.getElementById("dumbbellCursor");
-      if (!cursor || reduced || coarse) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(pointer: coarse)").matches) return;
+      const cursor = document.getElementById("dumbbellCursor"); if (!cursor) return;
       let tx = -200, ty = -200, cx = -200, cy = -200, lx = -200, angle = 0;
       window.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse") return;
-        angle = Math.max(-18, Math.min(18, (e.clientX - lx) * 0.65));
-        lx = e.clientX; tx = e.clientX; ty = e.clientY;
-        cursor.classList.add("is-visible");
+        angle = Math.max(-18, Math.min(18, (e.clientX - lx) * 0.65)); lx = e.clientX; tx = e.clientX; ty = e.clientY; cursor.classList.add("is-visible");
       }, { passive: true });
       document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
-      (function tick() {
-        cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; angle *= 0.86;
-        cursor.style.transform = `translate3d(${cx - 32}px, ${cy - 12}px, 0) rotate(${angle}deg)`;
-        requestAnimationFrame(tick);
-      })();
+      (function tick() { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; angle *= 0.86; cursor.style.transform = `translate3d(${cx - 32}px, ${cy - 12}px, 0) rotate(${angle}deg)`; requestAnimationFrame(tick); })();
     })();
 
     (function initEmbers() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const canvas = document.getElementById("emberCanvas");
-      if (!canvas) return;
+      const canvas = document.getElementById("emberCanvas"); if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const embers = Array.from({ length: window.innerWidth < 768 ? 12 : 24 }, () => ({
-        x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-        r: 0.9 + Math.random() * 1.6, vy: -(0.2 + Math.random() * 0.45), phase: Math.random() * Math.PI * 2, alpha: 0.12 + Math.random() * 0.2
-      }));
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener("resize", resize, { passive: true });
-      (function draw() {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        for (const p of embers) {
-          p.y += p.vy; p.x += Math.sin(p.phase += 0.015) * 0.18;
-          if (p.y < -20) { p.y = window.innerHeight + 20; p.x = Math.random() * window.innerWidth; }
-          ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      })();
+      const embers = Array.from({ length: window.innerWidth < 768 ? 12 : 24 }, () => ({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, r: 0.9 + Math.random() * 1.6, vy: -(0.2 + Math.random() * 0.45), phase: Math.random() * Math.PI * 2, alpha: 0.12 + Math.random() * 0.2 }));
+      function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.floor(window.innerWidth * dpr); canvas.height = Math.floor(window.innerHeight * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      resize(); window.addEventListener("resize", resize, { passive: true });
+      (function draw() { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); for (const p of embers) { p.y += p.vy; p.x += Math.sin(p.phase += 0.015) * 0.18; if (p.y < -20) { p.y = window.innerHeight + 20; p.x = Math.random() * window.innerWidth; } ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } requestAnimationFrame(draw); })();
     })();
 
     function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const p = raw ? JSON.parse(raw) : {};
-        return { ...defaultState, ...p, profile: { ...defaultState.profile, ...(p.profile || {}) }, readiness: { ...defaultState.readiness, ...(p.readiness || {}) } };
-      } catch { return structuredClone(defaultState); }
+      try { const raw = localStorage.getItem(STORAGE_KEY); const p = raw ? JSON.parse(raw) : {}; return { ...defaultState, ...p, profile: { ...defaultState.profile, ...(p.profile || {}) }, readiness: { ...defaultState.readiness, ...(p.readiness || {}) } }; }
+      catch { return structuredClone(defaultState); }
     }
 
     async function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (fbDb && currentUser && fb) {
-        try {
-          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true });
-          setSyncBadge("Nuvem sincronizada");
-        } catch { setSyncBadge("Offline (local)"); }
+        try { await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), state, { merge: true }); setSyncBadge("Nuvem sincronizada"); }
+        catch { setSyncBadge("Offline (local)"); }
       }
     }
 
     function setSyncBadge(text) {
       document.getElementById("sidebarSyncStatus").textContent = text;
-      const b = document.getElementById("connBadge");
-      if (b) b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> ${escapeHtml(text)}`;
+      const b = document.getElementById("connBadge"); if (b) b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#E2E8F0]"></span> ${escapeHtml(text)}`;
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove("hidden");
-      requestAnimationFrame(() => el.classList.add("modal-open"));
-      if (id === "plateModal") calcPlates();
-    }
-
+    function openModal(id) { const el = document.getElementById(id); if (!el) return; el.classList.remove("hidden"); requestAnimationFrame(() => el.classList.add("modal-open")); if (id === "plateModal") calcPlates(); }
     function closeModal(id) {
       if (id === "ageGateModal" && currentUser && !hasLockedAge()) return;
-      const el = document.getElementById(id);
-      if (!el) return;
+      const el = document.getElementById(id); if (!el) return;
       if (id === "apexPickerModal") pickerCallback = null;
       if (id === "videoModal" && window.stopExerciseMedia) window.stopExerciseMedia();
-      el.classList.remove("modal-open");
-      setTimeout(() => el.classList.add("hidden"), 180);
+      el.classList.remove("modal-open"); setTimeout(() => el.classList.add("hidden"), 180);
       if (id === "commentsModal" && unsubscribeModalComments) { unsubscribeModalComments(); unsubscribeModalComments = null; activeCommentPostId = null; }
     }
 
@@ -1034,120 +867,50 @@
       document.getElementById("videoModalTitle").textContent = exerciseName;
       document.getElementById("videoModalMeta").textContent = `${meta.machine} • Padrão: ${meta.group.toUpperCase()}`;
       document.getElementById("videoModalSteps").innerHTML = meta.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("");
-
-      const video = document.getElementById("exerciseVideoPlayer");
-      const canvas = document.getElementById("exerciseAnimCanvas");
-      const controls = document.getElementById("canvasControls");
-      const badge = document.getElementById("videoModalBadge");
-
-      const fallbackToCanvas = () => {
-        video.classList.add("hidden");
-        canvas.classList.remove("hidden");
-        controls.classList.remove("hidden");
-        controls.classList.add("flex");
-        badge.textContent = "Motor Canvas IK • Fallback";
-        if (window.startExerciseCanvas) window.startExerciseCanvas(exerciseName);
-      };
-
+      const video = document.getElementById("exerciseVideoPlayer"), canvas = document.getElementById("exerciseAnimCanvas"), controls = document.getElementById("canvasControls"), badge = document.getElementById("videoModalBadge");
+      const fallbackToCanvas = () => { video.classList.add("hidden"); canvas.classList.remove("hidden"); controls.classList.remove("hidden"); controls.classList.add("flex"); badge.textContent = "Motor Canvas IK • Fallback"; if (window.startExerciseCanvas) window.startExerciseCanvas(exerciseName); };
       openModal("videoModal");
-
-      if (meta.video) {
-        canvas.classList.add("hidden");
-        controls.classList.add("hidden");
-        controls.classList.remove("flex");
-        badge.textContent = "Vídeo 3D • Loop";
-        video.classList.remove("hidden");
-        video.onerror = fallbackToCanvas;
-        video.src = meta.video;
-        video.play().catch(fallbackToCanvas);
-      } else {
-        fallbackToCanvas();
-      }
+      if (meta.video) { canvas.classList.add("hidden"); controls.classList.add("hidden"); controls.classList.remove("flex"); badge.textContent = "Vídeo 3D • Loop"; video.classList.remove("hidden"); video.onerror = fallbackToCanvas; video.src = meta.video; video.play().catch(fallbackToCanvas); }
+      else fallbackToCanvas();
     }
 
     function switchTab(tab) {
-      const target = document.getElementById(`tab-${tab}`);
-      const current = document.querySelector(".tab-section:not(.hidden)");
-      if (!target || target === current || isSwitchingTab) return;
-      isSwitchingTab = true;
+      const target = document.getElementById(`tab-${tab}`), current = document.querySelector(".tab-section:not(.hidden)");
+      if (!target || target === current || isSwitchingTab) return; isSwitchingTab = true;
       const finish = () => {
         document.querySelectorAll(".tab-section").forEach(el => { el.classList.add("hidden"); el.classList.remove("tab-visible", "tab-leaving"); });
-        target.classList.remove("hidden");
-        requestAnimationFrame(() => target.classList.add("tab-visible"));
+        target.classList.remove("hidden"); requestAnimationFrame(() => target.classList.add("tab-visible"));
         const titles = { dashboard: "Painel", workout: "Treinos e registro", diet: "Dieta e macros", feed: "Comunidade", history: "Evolução e cópia" };
         document.getElementById("pageTitle").textContent = titles[tab] || "Apex Academy";
         document.querySelectorAll("#desktopNav .nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-        document.querySelectorAll(".nav-mob").forEach(btn => {
-          const active = btn.dataset.tab === tab;
-          btn.classList.toggle("silver-text", active); btn.classList.toggle("font-semibold", active); btn.classList.toggle("text-[#9AA6B2]", !active);
-        });
-        if (tab === "dashboard" || tab === "history") renderCharts();
-        isSwitchingTab = false;
+        document.querySelectorAll(".nav-mob").forEach(btn => { const active = btn.dataset.tab === tab; btn.classList.toggle("silver-text", active); btn.classList.toggle("font-semibold", active); btn.classList.toggle("text-[#9AA6B2]", !active); });
+        if (tab === "dashboard" || tab === "history") renderCharts(); isSwitchingTab = false;
       };
       if (current) { current.classList.add("tab-leaving"); setTimeout(finish, 150); } else finish();
     }
 
     document.addEventListener("click", async (e) => {
-      const tabBtn = e.target.closest("[data-tab]");
-      if (tabBtn) { e.preventDefault(); switchTab(tabBtn.dataset.tab); return; }
-      const openBtn = e.target.closest("[data-open-modal]");
-      if (openBtn) { e.preventDefault(); openModal(openBtn.dataset.openModal); return; }
-      const closeBtn = e.target.closest("[data-close-modal]");
-      if (closeBtn) { e.preventDefault(); closeModal(closeBtn.dataset.closeModal); return; }
-      const actBtn = e.target.closest("[data-action]");
-      if (!actBtn) return;
-      e.preventDefault();
-      const act = actBtn.dataset.action;
+      const tabBtn = e.target.closest("[data-tab]"); if (tabBtn) { e.preventDefault(); switchTab(tabBtn.dataset.tab); return; }
+      const openBtn = e.target.closest("[data-open-modal]"); if (openBtn) { e.preventDefault(); openModal(openBtn.dataset.openModal); return; }
+      const closeBtn = e.target.closest("[data-close-modal]"); if (closeBtn) { e.preventDefault(); closeModal(closeBtn.dataset.closeModal); return; }
+      const actBtn = e.target.closest("[data-action]"); if (!actBtn) return; e.preventDefault(); const act = actBtn.dataset.action;
 
-      if (act === "seed-demo") {
-        state.sessions = [
-          { date: "22/12", name: "Treino A — Peito", volume: 4820, sets: 16, duration: 60, density: 80 },
-          { date: "24/12", name: "Treino B — Costas", volume: 5310, sets: 17, duration: 65, density: 82 },
-          { date: "27/12", name: "Treino C — Pernas", volume: 6940, sets: 18, duration: 70, density: 99 }
-        ];
-        state.exerciseHistory = { "Supino reto": [78, 84, 90], "Agachamento livre": [105, 112, 120] };
-        persistState(); renderAll(); notify("Exemplo carregado para testar os gráficos.");
-      }
-      else if (act === "pick-set-kind") {
-        const ei = Number(actBtn.dataset.ei), si = Number(actBtn.dataset.si);
-        const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
-        if (!ex) return;
-        openApexPicker({
-          title: `Tipo de série — ${ex.name}`,
-          options: SET_KIND_OPTIONS,
-          currentValue: ex.sets[si].kind,
-          onSelect: (val) => { ex.sets[si].kind = val; persistState(); renderWorkout(); }
-        });
-      }
+      if (act === "seed-demo") { state.sessions = [{ date: "22/12", name: "Treino A — Peito", volume: 4820, sets: 16, duration: 60, density: 80 }, { date: "24/12", name: "Treino B — Costas", volume: 5310, sets: 17, duration: 65, density: 82 }, { date: "27/12", name: "Treino C — Pernas", volume: 6940, sets: 18, duration: 70, density: 99 }]; state.exerciseHistory = { "Supino reto": [78, 84, 90], "Agachamento livre": [105, 112, 120] }; persistState(); renderAll(); notify("Exemplo carregado."); }
+      else if (act === "pick-set-kind") { const ei = Number(actBtn.dataset.ei), si = Number(actBtn.dataset.si), ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei]; if (!ex) return; openApexPicker({ title: `Tipo de série — ${ex.name}`, options: SET_KIND_OPTIONS, currentValue: ex.sets[si].kind, onSelect: (val) => { ex.sets[si].kind = val; persistState(); renderWorkout(); } }); }
       else if (act === "open-video") openVideoModal(actBtn.dataset.exercise || "");
       else if (act === "open-workout-quiz") { switchTab("workout"); document.getElementById("workoutQuizBox").classList.remove("hidden"); }
       else if (act === "close-workout-quiz") document.getElementById("workoutQuizBox").classList.add("hidden");
       else if (act === "open-diet-quiz") { switchTab("diet"); document.getElementById("dietQuizBox").classList.remove("hidden"); }
       else if (act === "close-diet-quiz") document.getElementById("dietQuizBox").classList.add("hidden");
       else if (act === "select-split") { state.activeSplit = Number(actBtn.dataset.index) || 0; renderWorkout(); }
-      else if (act === "toggle-focus") { state.focusMode = !state.focusMode; document.body.classList.toggle("focus-mode", state.focusMode); persistState(); notify(state.focusMode ? "Modo foco ligado." : "Modo foco desligado."); }
+      else if (act === "toggle-focus") { state.focusMode = !state.focusMode; document.body.classList.toggle("focus-mode", state.focusMode); persistState(); }
       else if (act === "toggle-day-type") { state.dayType = state.dayType === "training" ? "rest" : "training"; persistState(); renderDiet(); renderDashboard(); }
-      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); notify(`+${actBtn.dataset.ml} ml registrados.`); }
+      else if (act === "add-water") { state.waterMl = (state.waterMl || 0) + Number(actBtn.dataset.ml || 250); persistState(); renderDiet(); }
       else if (act === "reset-water") { state.waterMl = 0; persistState(); renderDiet(); }
       else if (act === "finish-workout") finishWorkoutSession();
-      else if (act === "swap-meal") {
-        const m = state.diet?.meals?.[Number(actBtn.dataset.index)];
-        if (!m) return;
-        m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length;
-        persistState(); renderDiet();
-      }
-      else if (act === "attach-session") {
-        const last = state.sessions[state.sessions.length - 1];
-        if (!last) return notify("Conclua uma sessão primeiro.", "warn");
-        const ta = document.getElementById("postText");
-        ta.value = `${ta.value ? ta.value + " — " : ""}${last.name}: ${last.volume.toLocaleString("pt-BR")} kg em ${last.sets} séries (${last.density} kg/min).`;
-        notify("Resumo do último treino anexado.");
-      }
-      else if (act === "export-backup") {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-copia-${new Date().toISOString().slice(0,10)}.json`; a.click();
-        notify("Cópia JSON exportada.");
-      }
+      else if (act === "swap-meal") { const m = state.diet?.meals?.[Number(actBtn.dataset.index)]; if (!m) return; m.optionIdx = (m.optionIdx + 1) % mealSwaps[m.title].length; persistState(); renderDiet(); }
+      else if (act === "attach-session") { const last = state.sessions[state.sessions.length - 1]; if (!last) return notify("Conclua uma sessão primeiro.", "warn"); const ta = document.getElementById("postText"); ta.value = `${ta.value ? ta.value + " — " : ""}${last.name}: ${last.volume.toLocaleString("pt-BR")} kg em ${last.sets} séries (${last.density} kg/min).`; }
+      else if (act === "export-backup") { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `apex-copia-${new Date().toISOString().slice(0,10)}.json`; a.click(); }
       else if (act === "toggle-like") await togglePostLike(actBtn.dataset.id);
       else if (act === "delete-post") await deletePost(actBtn.dataset.id);
       else if (act === "open-comments") openCommentsModal(actBtn.dataset.id);
@@ -1155,236 +918,82 @@
       else if (act === "toggle-timer") { timerPaused = !timerPaused; document.getElementById("timerPauseIcon").setAttribute("data-lucide", timerPaused ? "play" : "pause"); lucide.createIcons(); }
       else if (act === "add-timer") { timerSeconds += 30; updateTimerDisplay(); }
       else if (act === "stop-timer") stopTimer();
-      else if (act === "google-login") {
-        if (!ensureAuthReady()) return;
-        try {
-          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
-          await fb.authMod.signInWithPopup(fbAuth, new fb.authMod.GoogleAuthProvider());
-          closeModal("authModal");
-        } catch (err) {
-          setAuthMsg(formatAuthError(err, "Falha no login Google."));
-        }
-      }
-      else if (act === "email-register") {
-        if (!ensureAuthReady()) return;
-        const email = document.getElementById("authEmail").value.trim();
-        const pass = document.getElementById("authPassword").value;
-        const age = Number(document.getElementById("authAge").value);
-        if (!age || age < 12 || age > 100) return setAuthMsg("Indique uma idade entre 12 e 100.");
-        try {
-          await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
-          const cred = await fb.authMod.createUserWithEmailAndPassword(fbAuth, email, pass);
-          state.profile.age = age; state.profile.ageLocked = true;
-          await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          closeModal("authModal");
-        } catch (err) {
-          setAuthMsg(formatAuthError(err, "Falha ao criar conta."));
-        }
-      }
-      else if (act === "logout") {
-        if (fbAuth && fb) await fb.authMod.signOut(fbAuth);
-        document.getElementById("ageGateModal").classList.add("hidden");
-        closeModal("authModal");
-      }
+      else if (act === "google-login") { if (!ensureAuthReady()) return; try { await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence); await fb.authMod.signInWithPopup(fbAuth, new fb.authMod.GoogleAuthProvider()); closeModal("authModal"); } catch (err) { setAuthMsg(formatAuthError(err, "Falha no login Google.")); } }
+      else if (act === "email-register") { if (!ensureAuthReady()) return; const email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPassword").value, age = Number(document.getElementById("authAge").value); if (!age || age < 12 || age > 100) return setAuthMsg("Indique uma idade entre 12 e 100."); try { await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence); const cred = await fb.authMod.createUserWithEmailAndPassword(fbAuth, email, pass); state.profile.age = age; state.profile.ageLocked = true; await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", cred.user.uid), { profile: state.profile }, { merge: true }); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); closeModal("authModal"); } catch (err) { setAuthMsg(formatAuthError(err, "Falha ao criar conta.")); } }
+      else if (act === "logout") { if (fbAuth && fb) await fb.authMod.signOut(fbAuth); document.getElementById("ageGateModal").classList.add("hidden"); closeModal("authModal"); }
     });
 
     document.getElementById("importBackupInput").addEventListener("change", (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido para restauração.", "warn");
-          state = { ...defaultState, ...parsed, profile: { ...defaultState.profile, ...parsed.profile } };
-          persistState(); renderAll(); notify("Cópia restaurada com sucesso.");
-        } catch { notify("Falha ao ler o arquivo JSON.", "warn"); }
-      };
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try { const parsed = JSON.parse(r.result); if (!Array.isArray(parsed.sessions) || !parsed.profile) return notify("JSON inválido.", "warn"); state = { ...defaultState, ...parsed, profile: { ...defaultState.profile, ...parsed.profile } }; persistState(); renderAll(); notify("Cópia restaurada."); } catch { notify("Falha ao ler JSON.", "warn"); } };
       r.readAsText(f);
     });
 
-    ["rSleep", "rRecovery", "rStress"].forEach(id => {
-      document.getElementById(id).addEventListener("input", () => {
-        state.readiness.sleep = Number(document.getElementById("rSleep").value);
-        state.readiness.recovery = Number(document.getElementById("rRecovery").value);
-        state.readiness.stress = Number(document.getElementById("rStress").value);
-        persistState(); renderReadiness();
-      });
-    });
-
+    ["rSleep", "rRecovery", "rStress"].forEach(id => document.getElementById(id).addEventListener("input", () => { state.readiness.sleep = Number(document.getElementById("rSleep").value); state.readiness.recovery = Number(document.getElementById("rRecovery").value); state.readiness.stress = Number(document.getElementById("rStress").value); persistState(); renderReadiness(); }));
     function renderReadiness() {
       const { sleep, recovery, stress } = state.readiness;
       document.getElementById("rSleep").value = sleep; document.getElementById("rRecovery").value = recovery; document.getElementById("rStress").value = stress;
       document.getElementById("valSleep").textContent = sleep; document.getElementById("valRecovery").textContent = recovery; document.getElementById("valStress").textContent = stress;
       const score = Math.round(((sleep + recovery + stress) / 30) * 100);
-      const tag = score >= 80 ? "Recorde liberado" : score >= 60 ? "Carga moderada" : "Controle ou descanso";
-      document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`;
-      document.getElementById("readinessScoreNum").textContent = `${score}/100`;
-      document.getElementById("readinessVerdict").textContent = tag;
+      document.getElementById("readinessBadge").textContent = `Prontidão: ${score}`; document.getElementById("readinessScoreNum").textContent = `${score}/100`;
+      document.getElementById("readinessVerdict").textContent = score >= 80 ? "Recorde liberado" : score >= 60 ? "Carga moderada" : "Controle ou descanso";
       document.getElementById("readinessRing").style.strokeDashoffset = String(201 - (201 * score) / 100);
     }
 
-    document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => {
-      const t = e.target, ei = Number(t.dataset.ei);
-      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei];
-      if (!ex) return;
-      if (t.dataset.field === "tut") { ex.tut = t.value; persistState(); }
-      if (t.dataset.field === "setup") { ex.setup = t.value; persistState(); }
-    });
-
-    document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => {
-      const t = e.target; if (!t.dataset.ei) return;
-      const ei = Number(t.dataset.ei), si = Number(t.dataset.si);
-      const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[ei]; if (!ex) return;
-      if (["weight", "reps", "rpe"].includes(t.dataset.field)) { ex.sets[si][t.dataset.field] = Number(t.value) || 0; persistState(); renderWorkout(); }
-      else if (t.type === "checkbox") { ex.sets[si].done = t.checked; persistState(); if (t.checked) startRestTimer(ex.compound ? 180 : 75, ex.compound ? "Composto (180s)" : "Isolado (75s)"); }
-    });
+    document.getElementById("workoutExercisesContainer").addEventListener("input", (e) => { const t = e.target, ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[Number(t.dataset.ei)]; if (!ex) return; if (t.dataset.field === "tut") { ex.tut = t.value; persistState(); } if (t.dataset.field === "setup") { ex.setup = t.value; persistState(); } });
+    document.getElementById("workoutExercisesContainer").addEventListener("change", (e) => { const t = e.target; if (!t.dataset.ei) return; const ex = state.workoutPlan?.[state.activeSplit]?.exercises?.[Number(t.dataset.ei)]; if (!ex) return; const si = Number(t.dataset.si); if (["weight", "reps", "rpe"].includes(t.dataset.field)) { ex.sets[si][t.dataset.field] = Number(t.value) || 0; persistState(); renderWorkout(); } else if (t.type === "checkbox") { ex.sets[si].done = t.checked; persistState(); if (t.checked) startRestTimer(ex.compound ? 180 : 75, ex.compound ? "Composto (180s)" : "Isolado (75s)"); } });
 
     function buildWorkoutPlan(goal, level, days) {
-      const setsCount = level === "iniciante" ? 3 : 4;
-      const reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
+      const setsCount = level === "iniciante" ? 3 : 4, reps = goal === "forca" ? "5–6" : goal === "emagrecimento" ? "12–15" : "8–12";
       const templates = [
         { name: "Treino A — Peito e tríceps", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Supino reto", compound: true }, { name: "Supino inclinado", compound: true }, { name: "Crucifixo na polia", compound: false }, { name: "Tríceps corda", compound: false }] },
         { name: "Treino B — Costas e bíceps", img: "https://images.unsplash.com/photo-1603287681836-b174ce5074c2?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Puxada frontal", compound: true }, { name: "Remada curvada", compound: true }, { name: "Remada baixa", compound: false }, { name: "Rosca direta", compound: false }] },
         { name: "Treino C — Pernas", img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Agachamento livre", compound: true }, { name: "Leg press 45°", compound: true }, { name: "Cadeira extensora", compound: false }, { name: "Mesa flexora", compound: false }] },
         { name: "Treino D — Ombros", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=70", exercises: [{ name: "Desenvolvimento militar", compound: true }, { name: "Elevação lateral", compound: false }, { name: "Crucifixo inverso", compound: false }] }
       ];
-      return templates.slice(0, Number(days)).map(t => ({
-        name: t.name, img: t.img,
-        exercises: t.exercises.map(ex => ({
-          name: ex.name, compound: ex.compound, targetReps: reps, tut: "3-1-1-0", setup: "",
-          sets: Array.from({ length: setsCount }, (_, idx) => ({ weight: 20, reps: 10, rpe: 8, kind: idx === 0 ? "warmup" : "normal", done: false }))
-        }))
-      }));
+      return templates.slice(0, Number(days)).map(t => ({ name: t.name, img: t.img, exercises: t.exercises.map(ex => ({ name: ex.name, compound: ex.compound, targetReps: reps, tut: "3-1-1-0", setup: "", sets: Array.from({ length: setsCount }, (_, idx) => ({ weight: 20, reps: 10, rpe: 8, kind: idx === 0 ? "warmup" : "normal", done: false })) })) }));
     }
 
-    document.getElementById("workoutQuizForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.workoutPlan = buildWorkoutPlan(document.getElementById("wqGoal").value, document.getElementById("wqLevel").value, document.getElementById("wqDays").value);
-      state.activeSplit = 0; document.getElementById("workoutQuizBox").classList.add("hidden");
-      persistState(); renderWorkout(); notify("Planilha gerada.");
-    });
-
-    function getSetKindLabel(kind) { return SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal"; }
+    document.getElementById("workoutQuizForm").addEventListener("submit", (e) => { e.preventDefault(); state.workoutPlan = buildWorkoutPlan(document.getElementById("wqGoal").value, document.getElementById("wqLevel").value, document.getElementById("wqDays").value); state.activeSplit = 0; document.getElementById("workoutQuizBox").classList.add("hidden"); persistState(); renderWorkout(); });
+    const getSetKindLabel = (kind) => SET_KIND_OPTIONS.find(o => o.value === kind)?.label || "Normal";
 
     function renderWorkout() {
       const tabsEl = document.getElementById("workoutSplitTabs"), contEl = document.getElementById("workoutExercisesContainer"), alertsEl = document.getElementById("plateauAlertsBox");
-      if (!state.workoutPlan) {
-        tabsEl.innerHTML = ""; alertsEl.innerHTML = "";
-        contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Nenhuma planilha ativa.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Criar planilha</button></div>`;
-        return;
-      }
+      if (!state.workoutPlan) { tabsEl.innerHTML = ""; alertsEl.innerHTML = ""; contEl.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-[#9AA6B2]">Nenhuma planilha ativa.</p><button type="button" data-action="open-workout-quiz" class="btn-primary text-sm">Criar planilha</button></div>`; return; }
       tabsEl.innerHTML = state.workoutPlan.map((sp, i) => `<button type="button" data-action="select-split" data-index="${i}" class="${i===state.activeSplit?'btn-primary':'btn-secondary'} text-xs whitespace-nowrap">${sp.name.split("—")[0].trim()}</button>`).join("");
       const current = state.workoutPlan[state.activeSplit];
-      const plateaus = current.exercises.filter(ex => { const h = state.exerciseHistory?.[ex.name] || []; return h.length >= 3 && h.slice(-3).every(v => v <= h[0]); });
-      alertsEl.innerHTML = plateaus.map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)}</span>`).join("");
-
-      contEl.innerHTML = `
-        <div class="hero-banner h-32 flex items-end p-5">
-          <img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" />
-          <div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8] text-left">${current.name}</h3></div>
-        </div>
-        ${current.exercises.map((ex, ei) => {
-          const validSets = ex.sets.filter(s => s.kind !== "warmup");
-          const bestE1RM = Math.max(0, ...validSets.map(s => calcE1RM(s.weight, s.reps)));
-          const avgRpe = validSets.length ? validSets.reduce((a, s) => a + (s.rpe || 8), 0) / validSets.length : 8;
-          const tip = avgRpe <= 7 ? "Sugestão: +2,5 kg" : avgRpe >= 9.5 ? "Sugestão: manter" : "Sugestão: +1–2 reps";
-          const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
-          return `
-            <div class="card p-5 space-y-3.5">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h4 class="font-bold text-[#F1F5F8] text-base">${escapeHtml(ex.name)}</h4>
-                  <p class="text-xs text-[#9AA6B2] font-mono">Máquina: ${escapeHtml(info.machine)}</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                  <span class="text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span>
-                  <span class="badge-silver">${tip}</span>
-                  <button type="button" data-action="open-video" data-exercise="${escapeHtml(ex.name)}" class="btn-secondary text-[11px] py-1 px-2.5">
-                    <i data-lucide="activity" class="w-3.5 h-3.5"></i> Execução
-                  </button>
-                </div>
-              </div>
-              <details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs">
-                <summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary>
-                <ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol>
-              </details>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" />
-                <input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste de banco/pegada" class="py-1.5 px-2.5" />
-              </div>
-              <div class="space-y-2">
-                ${ex.sets.map((s, si) => `
-                  <div class="grid grid-cols-12 items-center gap-1.5 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2 text-xs">
-                    <button type="button" data-action="pick-set-kind" data-ei="${ei}" data-si="${si}" class="col-span-3 apex-picker-btn py-1.5 px-2 text-[11px] justify-between">
-                      <span class="truncate">${escapeHtml(getSetKindLabel(s.kind))}</span>
-                      <i data-lucide="chevron-down" class="w-3 h-3 shrink-0 text-[#94A3B8]"></i>
-                    </button>
-                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-3 py-1 px-1.5" value="${s.weight}" />
-                    <input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-2 py-1 px-1.5" value="${s.reps}" />
-                    <input type="number" min="5" max="10" step="0.5" data-ei="${ei}" data-si="${si}" data-field="rpe" class="col-span-2 py-1 px-1" value="${s.rpe ?? 8}" />
-                    <div class="col-span-2 flex justify-center"><input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done?"checked":""} /></div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          `;
-        }).join("")}
-      `;
+      alertsEl.innerHTML = current.exercises.filter(ex => { const h = state.exerciseHistory?.[ex.name] || []; return h.length >= 3 && h.slice(-3).every(v => v <= h[0]); }).map(ex => `<span class="badge-silver text-[10px]">Platô: ${escapeHtml(ex.name)}</span>`).join("");
+      contEl.innerHTML = `<div class="hero-banner h-32 flex items-end p-5"><img src="${current.img}" alt="${current.name}" class="hero-img absolute inset-0 w-full h-full object-cover" /><div class="relative z-10"><p class="text-xs silver-text font-mono">Divisão ativa</p><h3 class="text-xl font-extrabold text-[#F1F5F8] text-left">${current.name}</h3></div></div>` + current.exercises.map((ex, ei) => {
+        const validSets = ex.sets.filter(s => s.kind !== "warmup"), bestE1RM = Math.max(0, ...validSets.map(s => calcE1RM(s.weight, s.reps)));
+        const info = EXERCISE_CATALOG[ex.name] || { machine: "Equipamento livre", steps: ["Mantenha postura neutra e controle na fase excêntrica."] };
+        return `<div class="card p-5 space-y-3.5"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-[#F1F5F8] text-base">${escapeHtml(ex.name)}</h4><p class="text-xs text-[#9AA6B2] font-mono">Máquina: ${escapeHtml(info.machine)}</p></div><div class="flex flex-wrap items-center gap-2 text-[11px] font-mono"><span class="text-[#9AA6B2]">1RM est.: <strong class="silver-text">${bestE1RM} kg</strong></span><button type="button" data-action="open-video" data-exercise="${escapeHtml(ex.name)}" class="btn-secondary text-[11px] py-1 px-2.5"><i data-lucide="activity" class="w-3.5 h-3.5"></i> Execução</button></div></div><details class="rounded-xl bg-[#0B0D0F] border border-[#2A3035] px-3.5 py-2.5 text-xs"><summary class="cursor-pointer font-semibold text-[#E2E8F0] select-none">Como fazer a execução correta</summary><ol class="mt-2 space-y-1.5 list-decimal list-inside text-[#9AA6B2]">${info.steps.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol></details><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><input type="text" data-ei="${ei}" data-field="tut" value="${escapeHtml(ex.tut || "3-1-1-0")}" placeholder="Cadência" class="py-1.5 px-2.5 font-mono" /><input type="text" data-ei="${ei}" data-field="setup" value="${escapeHtml(ex.setup || "")}" placeholder="Ajuste de banco/pegada" class="py-1.5 px-2.5" /></div><div class="space-y-2">${ex.sets.map((s, si) => `<div class="grid grid-cols-12 items-center gap-1.5 bg-[#0B0D0F] border border-[#2A3035] rounded-lg px-2 py-2 text-xs"><button type="button" data-action="pick-set-kind" data-ei="${ei}" data-si="${si}" class="col-span-3 apex-picker-btn py-1.5 px-2 text-[11px] justify-between"><span class="truncate">${escapeHtml(getSetKindLabel(s.kind))}</span><i data-lucide="chevron-down" class="w-3 h-3 shrink-0 text-[#94A3B8]"></i></button><input type="number" data-ei="${ei}" data-si="${si}" data-field="weight" class="col-span-3 py-1 px-1.5" value="${s.weight}" /><input type="number" data-ei="${ei}" data-si="${si}" data-field="reps" class="col-span-2 py-1 px-1.5" value="${s.reps}" /><input type="number" min="5" max="10" step="0.5" data-ei="${ei}" data-si="${si}" data-field="rpe" class="col-span-2 py-1 px-1" value="${s.rpe ?? 8}" /><div class="col-span-2 flex justify-center"><input type="checkbox" data-ei="${ei}" data-si="${si}" ${s.done?"checked":""} /></div></div>`).join("")}</div></div>`;
+      }).join("");
       lucide.createIcons();
     }
 
     function finishWorkoutSession() {
-      if (!state.workoutPlan) return;
-      const split = state.workoutPlan[state.activeSplit];
-      const duration = Math.max(10, Number(document.getElementById("sessionDurationInput").value) || 60);
+      if (!state.workoutPlan) return; const split = state.workoutPlan[state.activeSplit], duration = Math.max(10, Number(document.getElementById("sessionDurationInput").value) || 60);
       let volume = 0, completedSets = 0;
-      split.exercises.forEach(ex => {
-        let bestEx = 0;
-        ex.sets.forEach(s => {
-          if (s.done) {
-            if (s.kind !== "warmup") volume += s.weight * s.reps;
-            completedSets++;
-            bestEx = Math.max(bestEx, calcE1RM(s.weight, s.reps));
-            s.done = false;
-          }
-        });
-        if (bestEx > 0) { state.exerciseHistory[ex.name] = state.exerciseHistory[ex.name] || []; state.exerciseHistory[ex.name].push(bestEx); }
-      });
+      split.exercises.forEach(ex => { let bestEx = 0; ex.sets.forEach(s => { if (s.done) { if (s.kind !== "warmup") volume += s.weight * s.reps; completedSets++; bestEx = Math.max(bestEx, calcE1RM(s.weight, s.reps)); s.done = false; } }); if (bestEx > 0) { state.exerciseHistory[ex.name] = state.exerciseHistory[ex.name] || []; state.exerciseHistory[ex.name].push(bestEx); } });
       if (!completedSets) return notify("Marque pelo menos uma série concluída.", "warn");
-      const density = Math.round(volume / duration);
-      state.sessions.push({ date: new Date().toLocaleDateString("pt-BR"), name: split.name, volume, sets: completedSets, duration, density });
-      persistState(); renderAll();
-      notify(`Sessão salva: ${volume.toLocaleString("pt-BR")} kg (${density} kg/min).`);
+      state.sessions.push({ date: new Date().toLocaleDateString("pt-BR"), name: split.name, volume, sets: completedSets, duration, density: Math.round(volume / duration) });
+      persistState(); renderAll(); notify("Sessão salva.");
     }
 
-    function startRestTimer(sec, label = "Descanso") {
-      timerSeconds = sec; timerPaused = false;
-      document.getElementById("restTimerLabel").textContent = label;
-      document.getElementById("restTimer").classList.remove("hidden");
-      updateTimerDisplay(); clearInterval(timerInterval);
-      timerInterval = setInterval(() => { if (!timerPaused && --timerSeconds <= 0) { stopTimer(); notify("Descanso concluído."); } else updateTimerDisplay(); }, 1000);
-    }
+    function startRestTimer(sec, label = "Descanso") { timerSeconds = sec; timerPaused = false; document.getElementById("restTimerLabel").textContent = label; document.getElementById("restTimer").classList.remove("hidden"); updateTimerDisplay(); clearInterval(timerInterval); timerInterval = setInterval(() => { if (!timerPaused && --timerSeconds <= 0) { stopTimer(); notify("Descanso concluído."); } else updateTimerDisplay(); }, 1000); }
     const updateTimerDisplay = () => { document.getElementById("restTimerDisplay").textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,"0")}:${String(timerSeconds%60).padStart(2,"0")}`; };
     const stopTimer = () => { clearInterval(timerInterval); document.getElementById("restTimer").classList.add("hidden"); };
 
-    const mealSwaps = {
-      "Café da manhã": ["3 ovos mexidos + pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"],
-      "Almoço": ["150g frango + 180g arroz + feijão", "150g patinho + 180g arroz + brócolis", "160g peixe + 200g batata-doce"],
-      "Lanche": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche integral de frango"],
-      "Jantar": ["150g carne magra + legumes", "150g frango + massa integral", "Omelete de 3 ovos + batata-doce"]
-    };
+    const mealSwaps = { "Café da manhã": ["3 ovos mexidos + pão integral + café", "Crepioca + queijo minas", "Iogurte natural + aveia + banana"], "Almoço": ["150g frango + 180g arroz + feijão", "150g patinho + 180g arroz + brócolis", "160g peixe + 200g batata-doce"], "Lanche": ["Whey + banana + 30g aveia", "2 ovos cozidos + maçã + castanhas", "Sanduíche integral de frango"], "Jantar": ["150g carne magra + legumes", "150g frango + massa integral", "Omelete de 3 ovos + batata-doce"] };
     const goalLabels = { cut: "SECAGEM", recomp: "RECOMPOSIÇÃO", bulk: "GANHO" };
 
     document.getElementById("dietQuizForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const sex = document.getElementById("dqSex").value, age = Number(document.getElementById("dqAge").value), weight = Number(document.getElementById("dqWeight").value), height = Number(document.getElementById("dqHeight").value), act = Number(document.getElementById("dqActivity").value), goal = document.getElementById("dqGoal").value;
+      e.preventDefault(); const sex = document.getElementById("dqSex").value, age = Number(document.getElementById("dqAge").value), weight = Number(document.getElementById("dqWeight").value), height = Number(document.getElementById("dqHeight").value), act = Number(document.getElementById("dqActivity").value), goal = document.getElementById("dqGoal").value;
       const tmb = sex === "m" ? 10*weight + 6.25*height - 5*age + 5 : 10*weight + 6.25*height - 5*age - 161;
       const kcal = Math.round(tmb * act) + (goal === "cut" ? -400 : goal === "bulk" ? 350 : 0);
       const protein = Math.round(weight * 2), fat = Math.round(weight * 0.85), carbs = Math.max(80, Math.round((kcal - protein*4 - fat*9)/4));
       state.diet = { goal, kcal, protein, carbs, fat, waterMl: Math.round(weight * 40), meals: Object.keys(mealSwaps).map(title => ({ title, optionIdx: 0 })) };
-      state.profile.weight = weight; document.getElementById("dietQuizBox").classList.add("hidden");
-      persistState(); renderAll(); notify("Dieta calculada.");
+      state.profile.weight = weight; document.getElementById("dietQuizBox").classList.add("hidden"); persistState(); renderAll();
     });
 
     const getCycledMacros = () => !state.diet ? null : ({ ...state.diet, kcal: state.dayType === "rest" ? Math.round(state.diet.kcal * 0.88) : state.diet.kcal, carbs: state.dayType === "rest" ? Math.max(60, Math.round(state.diet.carbs * 0.68)) : state.diet.carbs });
@@ -1393,25 +1002,14 @@
       const sumEl = document.getElementById("dietSummary"), mealsEl = document.getElementById("dietMealsContainer");
       document.getElementById("dayTypeBtn").textContent = state.dayType === "rest" ? "Dia: Descanso" : "Dia: Treino";
       const goalWater = state.diet?.waterMl || Math.round((state.profile.weight || 70) * 40), curWater = state.waterMl || 0;
-      document.getElementById("hydrationLabel").textContent = `${curWater} / ${goalWater} ml`;
-      document.getElementById("hydrationBar").style.width = `${Math.min(100, Math.round((curWater / goalWater) * 100))}%`;
+      document.getElementById("hydrationLabel").textContent = `${curWater} / ${goalWater} ml`; document.getElementById("hydrationBar").style.width = `${Math.min(100, Math.round((curWater / goalWater) * 100))}%`;
       const m = getCycledMacros();
       if (!m) { sumEl.innerHTML = ""; mealsEl.innerHTML = `<div class="card p-8 text-center md:col-span-2"><button type="button" data-action="open-diet-quiz" class="btn-primary text-sm">Calcular dieta</button></div>`; return; }
-      sumEl.innerHTML = `
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono">${m.protein} g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidratos</p><p class="text-2xl font-extrabold font-mono">${m.carbs} g</p></div>
-        <div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura</p><p class="text-2xl font-extrabold font-mono">${m.fat} g</p></div>
-      `;
+      sumEl.innerHTML = `<div class="card p-4"><p class="text-xs text-[#7D8994]">Calorias</p><p class="text-2xl font-extrabold font-mono silver-text">${m.kcal}</p></div><div class="card p-4"><p class="text-xs text-[#7D8994]">Proteína</p><p class="text-2xl font-extrabold font-mono">${m.protein} g</p></div><div class="card p-4"><p class="text-xs text-[#7D8994]">Carboidratos</p><p class="text-2xl font-extrabold font-mono">${m.carbs} g</p></div><div class="card p-4"><p class="text-xs text-[#7D8994]">Gordura</p><p class="text-2xl font-extrabold font-mono">${m.fat} g</p></div>`;
       mealsEl.innerHTML = m.meals.map((meal, i) => `<div class="card p-5 space-y-3"><div class="flex items-center justify-between"><h4 class="font-bold">${meal.title}</h4><button type="button" data-action="swap-meal" data-index="${i}" class="btn-secondary text-[11px] py-1 px-2.5">Trocar</button></div><p class="text-sm text-[#9AA6B2]">${mealSwaps[meal.title][meal.optionIdx]}</p></div>`).join("");
     }
 
-    document.getElementById("weightForm").addEventListener("submit", (e) => {
-      e.preventDefault(); const w = Number(document.getElementById("newWeightInput").value); if (!w) return;
-      state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w });
-      e.target.reset(); persistState(); renderAll(); notify("Peso salvo.");
-    });
-
+    document.getElementById("weightForm").addEventListener("submit", (e) => { e.preventDefault(); const w = Number(document.getElementById("newWeightInput").value); if (!w) return; state.profile.weight = w; state.weightHistory.push({ date: new Date().toLocaleDateString("pt-BR"), weight: w }); e.target.reset(); persistState(); renderAll(); });
     ["plateTotal", "plateBar", "plateCollars"].forEach(id => document.getElementById(id).addEventListener("input", calcPlates));
     function calcPlates() {
       const total = Number(document.getElementById("plateTotal").value) || 0, bar = Number(document.getElementById("plateBar").value) || 0, collars = document.getElementById("plateCollars").checked ? 2.5 : 0;
@@ -1423,19 +1021,14 @@
     }
 
     function renderDashboard() {
-      const totalVol = state.sessions.reduce((a, s) => a + (s.volume || 0), 0);
-      const last = state.sessions[state.sessions.length - 1], prev = state.sessions[state.sessions.length - 2];
+      const totalVol = state.sessions.reduce((a, s) => a + (s.volume || 0), 0), last = state.sessions[state.sessions.length - 1], prev = state.sessions[state.sessions.length - 2];
       const deltaText = last && prev && prev.volume ? `${last.volume >= prev.volume ? "+" : ""}${Math.round(((last.volume - prev.volume) / prev.volume) * 100)}% vs. anterior` : "Comparação: —";
-      const avgDensity = state.sessions.length ? Math.round(state.sessions.reduce((a, s) => a + (s.density || 0), 0) / state.sessions.length) : 0;
-      const m = getCycledMacros();
-      document.getElementById("kpiWorkouts").textContent = state.sessions.length;
-      document.getElementById("kpiDelta").textContent = deltaText;
-      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`;
-      document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
+      const avgDensity = state.sessions.length ? Math.round(state.sessions.reduce((a, s) => a + (s.density || 0), 0) / state.sessions.length) : 0, m = getCycledMacros();
+      document.getElementById("kpiWorkouts").textContent = state.sessions.length; document.getElementById("kpiDelta").textContent = deltaText;
+      document.getElementById("kpiVolume").innerHTML = `${totalVol.toLocaleString("pt-BR")} <span class="text-sm text-[#9AA6B2]">kg</span>`; document.getElementById("kpiDensity").textContent = state.sessions.length ? `Densidade: ${avgDensity} kg/min` : "Densidade: — kg/min";
       document.getElementById("kpiKcal").innerHTML = m ? `${m.kcal} <span class="text-sm text-[#9AA6B2]">kcal</span>` : `— <span class="text-sm text-[#9AA6B2]">kcal</span>`;
       document.getElementById("kpiGoalLabel").textContent = m ? `${goalLabels[m.goal] || m.goal.toUpperCase()} (${state.dayType === "rest" ? "DESCANSO" : "TREINO"})` : "Configure a dieta";
-      document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`;
-      document.getElementById("volumeChartTag").textContent = state.sessions.length ? `${state.sessions.length} sessões` : "Sem sessões";
+      document.getElementById("kpiWeight").innerHTML = `${state.profile.weight} <span class="text-sm text-[#9AA6B2]">kg</span>`; document.getElementById("volumeChartTag").textContent = state.sessions.length ? `${state.sessions.length} sessões` : "Sem sessões";
       document.getElementById("sessionHistoryList").innerHTML = state.sessions.length ? state.sessions.slice().reverse().map(s => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#0B0D0F] border border-[#2A3035]"><div><p class="font-semibold">${s.name}</p><p class="text-[11px] text-[#7D8994]">${s.date} • ${s.sets} séries • ${s.density || 0} kg/min</p></div><span class="font-mono font-bold silver-text">${s.volume.toLocaleString("pt-BR")} kg</span></div>`).join("") : `<p class="text-[#7D8994]">Nenhuma sessão concluída.</p>`;
     }
 
@@ -1450,7 +1043,6 @@
       const r = state.sessions.slice(-7);
       mk("volumeChart", "line", r.length ? r.map(s => s.date) : ["Sem dados"], r.length ? r.map(s => s.volume) : [0], "Volume");
       mk("weightChart", "line", state.weightHistory.map(h => h.date), state.weightHistory.map(h => h.weight), "Peso");
-
       const keys = Object.keys(state.exerciseHistory || {});
       if (!keys.includes(selectedExerciseChartKey)) selectedExerciseChartKey = keys[0] || "";
       document.getElementById("exerciseSelectLabel").textContent = selectedExerciseChartKey || "Sem histórico";
@@ -1461,48 +1053,28 @@
     async function initFirebase() {
       setAuthMsg("A inicializar o Firebase...");
       try {
-        if (!DEFAULT_FB_CONFIG?.apiKey || !DEFAULT_FB_CONFIG?.projectId) {
-          throw new Error("Configuração do Firebase incompleta.");
-        }
+        if (!DEFAULT_FB_CONFIG?.apiKey || !DEFAULT_FB_CONFIG?.projectId) throw new Error("Configuração do Firebase incompleta.");
         fb = await loadFirebaseModules();
         const { appMod, authMod, fsMod } = fb;
         fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(DEFAULT_FB_CONFIG);
-        fbAuth = authMod.getAuth(fbApp);
-        fbDb = fsMod.getFirestore(fbApp);
-        fbInitError = "";
-        setAuthMsg("");
-
+        fbAuth = authMod.getAuth(fbApp); fbDb = fsMod.getFirestore(fbApp); fbInitError = ""; setAuthMsg("");
         authMod.onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user;
-          updateAuthUI();
+          currentUser = user; updateAuthUI();
           if (user) {
             setSyncBadge("Nuvem ligada");
-            try {
-              const snap = await fsMod.getDoc(fsMod.doc(fbDb, "apex_academy_users", user.uid));
-              if (snap.exists()) {
-                state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                renderAll();
-              }
-            } catch { setSyncBadge("Nuvem (leitura pendente)"); }
-            if (!hasLockedAge()) openModal("ageGateModal");
-            else document.getElementById("ageGateModal").classList.add("hidden");
+            try { const snap = await fsMod.getDoc(fsMod.doc(fbDb, "apex_academy_users", user.uid)); if (snap.exists()) { state = { ...defaultState, ...snap.data(), profile: { ...defaultState.profile, ...(snap.data().profile || {}) } }; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } }
+            catch { setSyncBadge("Nuvem (leitura pendente)"); }
+            if (!hasLockedAge()) openModal("ageGateModal"); else document.getElementById("ageGateModal").classList.add("hidden");
           }
           subscribeFeedRealtime();
         });
-      } catch (err) {
-        fb = null; fbAuth = null; fbDb = null;
-        fbInitError = formatAuthError(err, "Falha ao iniciar Firebase");
-        setSyncBadge("Modo local");
-        setAuthMsg(`Erro ao iniciar: ${fbInitError}`);
-      }
+      } catch (err) { fb = null; fbAuth = null; fbDb = null; fbInitError = formatAuthError(err, "Falha ao iniciar Firebase"); setSyncBadge("Modo local"); setAuthMsg(`Erro ao iniciar: ${fbInitError}`); }
     }
 
     const updateAgeBadge = () => { const b = document.getElementById("feedProfileAgeBadge"); if (b) b.textContent = hasLockedAge() ? `Idade: ${state.profile.age} anos` : "Idade não definida"; };
     function updateAuthUI() {
       const signedIn = !!currentUser;
-      document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn);
-      document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
+      document.getElementById("authSignedInView").classList.toggle("hidden", !signedIn); document.getElementById("authFormsView").classList.toggle("hidden", signedIn);
       const name = signedIn ? (currentUser.displayName || currentUser.email.split("@")[0]) : (state.profile.name || "Hécate");
       document.getElementById("sidebarUserName").textContent = name; document.getElementById("heroUserName").textContent = name; document.getElementById("sidebarAvatar").textContent = name.charAt(0).toUpperCase();
       if (signedIn) { document.getElementById("modalUserName").textContent = name; document.getElementById("modalUserEmail").textContent = currentUser.email; document.getElementById("modalLockedAge").textContent = hasLockedAge() ? `${state.profile.age} anos` : "Pendente"; }
@@ -1510,82 +1082,30 @@
     }
     const setAuthMsg = (m) => { document.getElementById("authFeedback").textContent = m; };
 
-    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!ensureAuthReady()) return;
-      try {
-        await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence);
-        await fb.authMod.signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value);
-        closeModal("authModal");
-      } catch (err) {
-        setAuthMsg(formatAuthError(err, "Falha ao entrar."));
-      }
-    });
+    document.getElementById("emailAuthForm").addEventListener("submit", async (e) => { e.preventDefault(); if (!ensureAuthReady()) return; try { await fb.authMod.setPersistence(fbAuth, fb.authMod.browserLocalPersistence); await fb.authMod.signInWithEmailAndPassword(fbAuth, document.getElementById("authEmail").value.trim(), document.getElementById("authPassword").value); closeModal("authModal"); } catch (err) { setAuthMsg(formatAuthError(err, "Falha ao entrar.")); } });
+    document.getElementById("ageGateForm").addEventListener("submit", async (e) => { e.preventDefault(); if (!ensureAuthReady() || !currentUser) return; const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return; state.profile.age = age; state.profile.ageLocked = true; await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true }); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden"); });
+    document.getElementById("postImageInput").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, 900 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); pendingPostImage = c.toDataURL("image/jpeg", 0.72); const pv = document.getElementById("postImgPreview"); pv.src = pendingPostImage; pv.classList.remove("hidden"); }; img.src = r.result; }; r.readAsDataURL(f); });
+    document.getElementById("feedForm").addEventListener("submit", async (e) => { e.preventDefault(); if (!fbDb || !currentUser || !fb) return notify("Faça login para publicar.", "warn"); if (!hasLockedAge()) return openModal("ageGateModal"); const text = document.getElementById("postText").value.trim(); if (!text) return; await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: fb.fsMod.serverTimestamp() }); pendingPostImage = null; e.target.reset(); document.getElementById("postImgPreview").classList.add("hidden"); });
 
-    document.getElementById("ageGateForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!ensureAuthReady() || !currentUser) return;
-      const age = Number(document.getElementById("ageGateInput").value); if (!age || age < 12 || age > 100) return;
-      state.profile.age = age; state.profile.ageLocked = true;
-      await fb.fsMod.setDoc(fb.fsMod.doc(fbDb, "apex_academy_users", currentUser.uid), { profile: state.profile }, { merge: true });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAgeBadge(); updateAuthUI(); document.getElementById("ageGateModal").classList.add("hidden");
-    });
-
-    document.getElementById("postImageInput").addEventListener("change", (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, 900 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); pendingPostImage = c.toDataURL("image/jpeg", 0.72); const pv = document.getElementById("postImgPreview"); pv.src = pendingPostImage; pv.classList.remove("hidden"); }; img.src = r.result; }; r.readAsDataURL(f);
-    });
-
-    document.getElementById("feedForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!fbDb || !currentUser || !fb) return notify("Faça login para publicar.", "warn");
-      if (!hasLockedAge()) return openModal("ageGateModal");
-      const text = document.getElementById("postText").value.trim(); if (!text) return;
-      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, image: pendingPostImage || null, likesCount: 0, likedBy: [], createdAt: fb.fsMod.serverTimestamp() });
-      pendingPostImage = null; e.target.reset(); document.getElementById("postImgPreview").classList.add("hidden"); notify("Publicação enviada.");
-    });
-
-    async function togglePostLike(id) {
-      if (!currentUser || !fbDb || !fb) return;
-      const ref = fb.fsMod.doc(fbDb, "apex_academy_posts", id);
-      const snap = await fb.fsMod.getDoc(ref); if (!snap.exists()) return;
-      const liked = (snap.data().likedBy||[]).includes(currentUser.uid);
-      await fb.fsMod.updateDoc(ref, { likedBy: liked?fb.fsMod.arrayRemove(currentUser.uid):fb.fsMod.arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 });
-    }
+    async function togglePostLike(id) { if (!currentUser || !fbDb || !fb) return; const ref = fb.fsMod.doc(fbDb, "apex_academy_posts", id), snap = await fb.fsMod.getDoc(ref); if (!snap.exists()) return; const liked = (snap.data().likedBy||[]).includes(currentUser.uid); await fb.fsMod.updateDoc(ref, { likedBy: liked?fb.fsMod.arrayRemove(currentUser.uid):fb.fsMod.arrayUnion(currentUser.uid), likesCount: liked?Math.max(0,(snap.data().likesCount||0)-1):(snap.data().likesCount||0)+1 }); }
     const deletePost = (id) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", id));
     const deleteComment = (pid, cid) => currentUser && fbDb && fb && fb.fsMod.deleteDoc(fb.fsMod.doc(fbDb, "apex_academy_posts", pid, "comments", cid));
 
     function openCommentsModal(postId) {
-      if (!fbDb || !fb) return; activeCommentPostId = postId; openModal("commentsModal");
-      if (unsubscribeModalComments) unsubscribeModalComments();
+      if (!fbDb || !fb) return; activeCommentPostId = postId; openModal("commentsModal"); if (unsubscribeModalComments) unsubscribeModalComments();
       const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts", postId, "comments"), fb.fsMod.orderBy("createdAt", "asc"));
-      unsubscribeModalComments = fb.fsMod.onSnapshot(q, (snap) => {
-        document.getElementById("commentsModalCount").textContent = `${snap.size} comentários`;
-        document.getElementById("commentsModalList").innerHTML = snap.docs.map(d => { const cd = d.data(); return `<div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex justify-between text-xs"><div><p class="font-semibold silver-text">${escapeHtml(cd.authorName||"Atleta")}</p><p>${escapeHtml(cd.text||"")}</p></div>${currentUser && cd.authorUid === currentUser.uid ? `<button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div>`; }).join("");
-        lucide.createIcons();
-      });
+      unsubscribeModalComments = fb.fsMod.onSnapshot(q, (snap) => { document.getElementById("commentsModalCount").textContent = `${snap.size} comentários`; document.getElementById("commentsModalList").innerHTML = snap.docs.map(d => { const cd = d.data(); return `<div class="p-3 rounded-xl bg-[#121517] border border-[#2A3035] flex justify-between text-xs"><div><p class="font-semibold silver-text">${escapeHtml(cd.authorName||"Atleta")}</p><p>${escapeHtml(cd.text||"")}</p></div>${currentUser && cd.authorUid === currentUser.uid ? `<button type="button" data-action="delete-comment" data-post-id="${escapeHtml(postId)}" data-comment-id="${escapeHtml(d.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div>`; }).join(""); lucide.createIcons(); });
     }
 
-    document.getElementById("commentsModalForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb || !fb) return;
-      const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return;
-      await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: fb.fsMod.serverTimestamp() });
-      inp.value = "";
-    });
+    document.getElementById("commentsModalForm").addEventListener("submit", async (e) => { e.preventDefault(); if (!activeCommentPostId || !currentUser || !fbDb || !fb) return; const inp = document.getElementById("commentsModalInput"), text = inp.value.trim(); if (!text) return; await fb.fsMod.addDoc(fb.fsMod.collection(fbDb, "apex_academy_posts", activeCommentPostId, "comments"), { authorUid: currentUser.uid, authorName: currentUser.displayName || currentUser.email.split("@")[0], authorAge: String(state.profile.age), text, createdAt: fb.fsMod.serverTimestamp() }); inp.value = ""; });
 
     function subscribeFeedRealtime() {
       if (!fbDb || !fb) return; if (unsubscribeFeed) unsubscribeFeed();
       const q = fb.fsMod.query(fb.fsMod.collection(fbDb, "apex_academy_posts"), fb.fsMod.orderBy("createdAt", "desc"));
-      unsubscribeFeed = fb.fsMod.onSnapshot(q, (snap) => {
-        latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        document.getElementById("feedPostsContainer").innerHTML = latestPosts.length ? latestPosts.map(p => `<article class="card p-5 space-y-3"><div class="flex justify-between"><div><p class="font-bold text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p></div>${currentUser && p.authorUid === currentUser.uid ? `<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div><p class="text-sm">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Publicação" />` : ""}<div class="flex gap-2"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Comentários</button></div></article>`).join("") : `<p class="text-center text-[#7D8994] py-6">Sem publicações.</p>`;
-        lucide.createIcons();
-      });
+      unsubscribeFeed = fb.fsMod.onSnapshot(q, (snap) => { latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); document.getElementById("feedPostsContainer").innerHTML = latestPosts.length ? latestPosts.map(p => `<article class="card p-5 space-y-3"><div class="flex justify-between"><div><p class="font-bold text-sm">${escapeHtml(p.authorName||"Atleta")}, ${escapeHtml(p.authorAge||"—")} anos</p></div>${currentUser && p.authorUid === currentUser.uid ? `<button type="button" data-action="delete-post" data-id="${escapeHtml(p.id)}" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}</div><p class="text-sm">${escapeHtml(p.text||"")}</p>${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-80 object-cover rounded-xl border border-[#2A3035]" alt="Publicação" />` : ""}<div class="flex gap-2"><button type="button" data-action="toggle-like" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${Number(p.likesCount)||0}</button><button type="button" data-action="open-comments" data-id="${escapeHtml(p.id)}" class="btn-secondary text-xs py-1.5 px-3"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Comentários</button></div></article>`).join("") : `<p class="text-center text-[#7D8994] py-6">Sem publicações.</p>`; lucide.createIcons(); });
     }
 
-    function renderAll() {
-      document.body.classList.toggle("focus-mode", Boolean(state.focusMode));
-      renderReadiness(); renderDashboard(); renderWorkout(); renderDiet(); renderCharts(); updateAuthUI(); lucide.createIcons();
-    }
+    function renderAll() { document.body.classList.toggle("focus-mode", Boolean(state.focusMode)); renderReadiness(); renderDashboard(); renderWorkout(); renderDiet(); renderCharts(); updateAuthUI(); lucide.createIcons(); }
     renderAll(); initFirebase();
   </script>
 </body>
